@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sommelin — 持ち寄りブラインド対決</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="assets/sommelin-ui.css?v=20260730">
+<style>
+/* 仮の見た目。部品の名前（.bd-…）と data-screen / data-tab はそのままに、色と形だけを差し替えられる */
+:root {
+  --bd-bg: var(--paper, #FBF7F0);
+  --bd-card: #ffffff;
+  --bd-ink: var(--wine-ink, #2A161B);
+  --bd-main: var(--wine, #7A1F3D);
+  --bd-deep: var(--wine-dark, #5C0E2A);
+  --bd-gold: var(--foil, #B8923D);
+  --bd-line: var(--line, #E5D9C9);
+  --bd-sub: var(--text-sub, #8A7A6E);
+  --bd-ok: #1f8a4c;
+  --bd-near: #b7791f;
+  --bd-ng: #b3261e;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif);
+  background: var(--bd-bg); color: var(--bd-ink);
+  max-width: 480px; margin: 0 auto; min-height: 100vh;
+  font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%;
+}
+body.bd-lock { overflow: hidden; }
+h1, h2, h3, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+
+.bd-screen { padding: 20px 16px 40px; }
+.bd-brand { font-size: 13px; letter-spacing: .08em; color: var(--bd-sub); }
+.bd-screen h1 { font-size: 22px; margin: 4px 0 12px; }
+.bd-h { font-size: 16px; margin: 20px 0 6px; }
+.bd-p { margin: 0 0 12px; }
+.bd-note { display: block; font-size: 13px; color: var(--bd-sub); margin: 4px 0; }
+.bd-card { background: var(--bd-card); border: 1px solid var(--bd-line); border-radius: 12px; padding: 14px; margin: 0 0 12px; }
+.bd-card h3 { font-size: 16px; margin: 0 0 8px; }
+
+.bd-field { margin: 0 0 14px; }
+.bd-label { font-size: 14px; font-weight: 700; margin: 0 0 4px; }
+.bd-input { display: block; width: 100%; min-height: 48px; padding: 10px 12px; font-size: 16px; background: #fff; border: 1px solid var(--bd-line); border-radius: 10px; }
+.bd-input:disabled { background: #f1ece4; color: var(--bd-sub); }
+.bd-input + .bd-input { margin-top: 8px; }
+.bd-check { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 15px; }
+.bd-check input { width: 22px; height: 22px; }
+
+.bd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 16px; font-size: 16px; font-weight: 700; background: #fff; color: var(--bd-main); border: 1px solid var(--bd-main); border-radius: 10px; cursor: pointer; }
+.bd-btn:disabled { opacity: .5; cursor: default; }
+.bd-primary { background: var(--bd-main); color: #fff; }
+.bd-danger { background: #fff; color: var(--bd-ng); border-color: var(--bd-ng); }
+.bd-quiet { border-color: var(--bd-line); color: var(--bd-sub); font-weight: 400; }
+.bd-small { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+.bd-wide { width: 100%; }
+.bd-big { width: 100%; min-height: 64px; font-size: 20px; }
+.bd-link { background: none; border: 0; padding: 8px 0; color: var(--bd-sub); text-decoration: underline; font-size: 14px; cursor: pointer; }
+.bd-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.bd-row > .bd-btn { flex: 1 1 auto; }
+
+.bd-head { position: sticky; top: 0; z-index: 20; background: var(--bd-deep); color: #fff; padding: 10px 16px; }
+.bd-head-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bd-title { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-icon-btn { width: 44px; height: 44px; background: none; border: 0; color: #fff; font-size: 24px; cursor: pointer; }
+.bd-head-sub { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.bd-chip { padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: #fff; color: var(--bd-deep); }
+.bd-chip-open { background: var(--bd-gold); color: #fff; }
+.bd-me { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-pts { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.bd-offline { background: #fde8e6; color: var(--bd-ng); font-size: 13px; padding: 6px 16px; }
+
+.bd-body { padding: 14px 16px calc(96px + env(safe-area-inset-bottom)); }
+.bd-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-width: 480px; margin: 0 auto; display: flex; background: #fff; border-top: 1px solid var(--bd-line); padding-bottom: env(safe-area-inset-bottom); }
+.bd-tab { flex: 1 1 auto; min-width: 0; white-space: nowrap; min-height: 56px; padding: 4px 2px; background: none; border: 0; border-top: 3px solid transparent; font-size: 13px; color: var(--bd-sub); cursor: pointer; }
+.bd-tab.on { color: var(--bd-main); font-weight: 700; border-top-color: var(--bd-main); }
+
+.bd-cool { background: #fff7e6; border: 1px solid var(--bd-gold); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 15px; }
+.bd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 12px; }
+.bd-no { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 92px; padding: 6px 4px; background: #fff; border: 2px solid var(--bd-main); border-radius: 12px; cursor: pointer; }
+.bd-no-n { font-size: 30px; font-weight: 800; line-height: 1.1; color: var(--bd-main); }
+.bd-no-label, .bd-no-owner { max-width: 100%; font-size: 12px; color: var(--bd-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.bd-bottle-head, .bd-try-head { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }
+.bd-bigno { flex: 0 0 auto; min-width: 64px; text-align: center; font-size: 30px; font-weight: 800; line-height: 1.1; color: var(--bd-main); }
+.bd-bigno small { display: block; font-size: 11px; font-weight: 400; color: var(--bd-sub); }
+.bd-ans-main { font-weight: 700; }
+.bd-try-who { flex: 1 1 auto; font-size: 14px; }
+.bd-total { flex: 0 0 auto; font-size: 20px; font-weight: 800; color: var(--bd-main); }
+.bd-hero { text-align: center; padding: 8px 0 14px; }
+.bd-hero-no { font-size: 72px; font-weight: 800; line-height: 1; color: var(--bd-main); }
+
+.bd-cmp { margin: 0 0 8px; font-size: 15px; }
+.bd-cmp-row { padding: 8px 0; border-top: 1px solid var(--bd-line); }
+.bd-cmp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.bd-cmp-label { font-weight: 700; }
+.bd-cmp-mine, .bd-cmp-right { overflow-wrap: anywhere; }
+.bd-cmp-right { font-size: 14px; color: var(--bd-sub); }
+.bd-num { text-align: right; white-space: nowrap; font-weight: 700; }
+.bd-mark { font-weight: 800; }
+.bd-mark.ok { color: var(--bd-ok); }
+.bd-mark.near { color: var(--bd-near); }
+.bd-mark.ng { color: var(--bd-ng); }
+.bd-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 8px; font-size: 14px; }
+.bd-kv dt { color: var(--bd-sub); white-space: nowrap; }
+.bd-kv dd { margin: 0; overflow-wrap: anywhere; }
+
+.bd-vote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.bd-vote-q { flex: 1 1 100%; font-size: 14px; font-weight: 700; }
+.bd-vote-btn { flex: 1 1 0; }
+.bd-vote-btn.on { background: var(--bd-main); color: #fff; }
+
+.bd-photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.bd-photo { margin: 0; flex: 1 1 30%; max-width: 100%; }
+.bd-photo img, .bd-slot-view img { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--bd-line); }
+.bd-photo figcaption { font-size: 12px; color: var(--bd-sub); text-align: center; }
+.bd-slot { margin: 0 0 16px; }
+.bd-slot-view { min-height: 60px; display: flex; align-items: center; justify-content: center; background: #f6f1e9; border-radius: 8px; margin: 0 0 8px; }
+.bd-slot-view img { max-height: 320px; width: auto; max-width: 100%; }
+.bd-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.bd-file-label { position: relative; }
+
+.bd-board, .bd-list, .bd-feed, .bd-award { list-style: none; margin: 0; padding: 0; }
+.bd-board li, .bd-list li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--bd-line); }
+.bd-board li:first-child, .bd-list li:first-child { border-top: 0; }
+.bd-board li.me { background: #fdf6e8; margin: 0 -8px; padding: 8px; border-radius: 8px; }
+.bd-rank { flex: 0 0 44px; font-weight: 800; color: var(--bd-main); }
+.bd-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-list-main { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.bd-sub { font-size: 12px; color: var(--bd-sub); white-space: nowrap; }
+.bd-list-act { flex: 0 0 auto; display: flex; gap: 6px; }
+.bd-feed li, .bd-award li { font-size: 14px; padding: 4px 0; }
+.bd-award-title { font-size: 14px; font-weight: 700; color: var(--bd-main); margin: 10px 0 2px; }
+
+.bd-qr { display: flex; align-items: center; justify-content: center; min-height: 220px; margin: 8px 0; }
+.bd-qr img, .bd-qr canvas { max-width: 100%; height: auto; }
+.bd-code { text-align: center; font-size: 26px; font-weight: 800; letter-spacing: .12em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0 0 8px; }
+.bd-recover-code { text-align: center; font-size: 40px; font-weight: 800; letter-spacing: .1em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--bd-main); margin: 12px 0; }
+
+.bd-field-auto { position: relative; }
+.bd-sugg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.bd-sugg-item { min-height: 40px; padding: 6px 12px; font-size: 15px; background: #fdf6e8; border: 1px solid var(--bd-gold); border-radius: 99px; cursor: pointer; }
+.bd-sugg-item small { color: var(--bd-sub); margin-left: 4px; }
+details.bd-more { margin: 16px 0 0; border-top: 1px solid var(--bd-line); padding-top: 12px; }
+details.bd-more > summary { cursor: pointer; font-weight: 700; color: var(--bd-main); min-height: 44px; display: flex; align-items: center; }
+
+.bd-sheet { position: fixed; inset: 0; z-index: 50; background: rgba(42, 22, 27, .55); display: flex; align-items: flex-end; justify-content: center; }
+.bd-sheet-box { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bd-bg); border-radius: 16px 16px 0 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+.bd-sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bd-bg); padding: 12px 0 8px; }
+.bd-sheet-head h2 { font-size: 18px; }
+.bd-sheet-close { width: 44px; height: 44px; background: none; border: 0; font-size: 26px; color: var(--bd-sub); cursor: pointer; }
+
+.bd-toast { position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); z-index: 60; transform: translateX(-50%); width: max-content; max-width: min(440px, 92vw); padding: 10px 16px; border-radius: 10px; background: #2A161B; color: #fff; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.bd-toast.show { opacity: .96; }
+.bd-toast.bad { background: var(--bd-ng); }
+</style>
+</head>
+<body>
+<div id="app"><div class="bd-screen"><p class="bd-note">読み込み中…</p></div></div>
+<div id="toast" class="bd-toast" role="status" aria-live="polite"></div>
+<noscript><div class="bd-screen"><p>この画面は JavaScript を使います。ブラウザの設定で有効にしてください。</p></div></noscript>
+<script>
+(function () {
+'use strict';
+
+// ── 設定 ──
+var PROD_API = 'https://sommelin-trade-platform-1076605563046.asia-northeast1.run.app';
+var LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+var PUBLIC_PAGE = 'https://sommelintp.github.io/sommelin-app/blind.html'; // QR に入れる住所。画面の住所を移すときは、ここを直す
+var SB_URL = 'https://gkhdpzfmqraliwaiubwl.supabase.co';
+var SB_KEY = 'sb_publishable_p-8MZjT4azg59TAtQgChhA___PLMlDV';
+var QR_LIB = { src: 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', integrity: 'sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==' };
+var MAX_BOTTLES = 3;
+var STATUS = { prep: '準備中', open: '受付中', closed: '終わり' };
+var ROLE = { front: '表のラベル', back: '裏のラベル', whole: 'ボトル全体' };
+var CODE_RE = /^[A-HJKMNP-Z2-9]{10}$/;
+
+var mem = {};
+var store = {
+  get: function (k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+};
+// 手元で試すときだけ、?api= でサーバーの住所を差し替えられる（公開の住所では固定）
+var API = (function () {
+  if (!LOCAL) return PROD_API;
+  var p = new URLSearchParams(location.search).get('api');
+  if (p) store.set('somm_api_base', p.replace(/\/$/, ''));
+  return store.get('somm_api_base') || PROD_API;
+})() + '/api/blind';
+
+// ── 画面の部品を作る。文字は必ず文字として入れる（HTML として解釈させない） ──
+function h(tag, props) {
+  var el = document.createElement(tag), k, v, i;
+  if (props) for (k in props) {
+    v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'on') { for (i in v) el.addEventListener(i, v[i]); }
+    else if (k === 'data') { for (i in v) el.dataset[i] = v[i]; }
+    else if (k !== 'list' && k in el) el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, kid) {
+  if (kid == null || kid === false) return;
+  if (Array.isArray(kid)) { kid.forEach(function (x) { add(el, x); }); return; }
+  el.appendChild(kid.nodeType ? kid : document.createTextNode(String(kid)));
+}
+function card() { return h('section', { class: 'bd-card' }, Array.prototype.slice.call(arguments)); }
+function note(t) { return h('p', { class: 'bd-note' }, t); }
+function para(t) { return h('p', { class: 'bd-p' }, t); }
+function field(label, control, hint) { return h('div', { class: 'bd-field' }, h('div', { class: 'bd-label' }, label), control, hint ? h('span', { class: 'bd-note' }, hint) : null); }
+function txt(value, max, placeholder, label) {
+  var i = h('input', { class: 'bd-input', type: 'text', maxLength: max, placeholder: placeholder || '', 'aria-label': label || null, autocomplete: 'off' });
+  i.value = value || '';
+  return i;
+}
+function kv(rows) {
+  var dl = h('dl', { class: 'bd-kv' });
+  rows.forEach(function (r) { if (r[1] != null && r[1] !== '') { dl.appendChild(h('dt', null, r[0])); dl.appendChild(h('dd', null, String(r[1]))); } });
+  return dl;
+}
+// 押しているあいだは、同じボタンをもう一度押せないようにする
+function act(button, fn) {
+  if (button && button._busy) return Promise.resolve();
+  if (button) { button._busy = true; button.disabled = true; }
+  return Promise.resolve().then(fn).catch(fail).then(function () {
+    if (button) { button._busy = false; button.disabled = false; }
+    tickCooldown();
+  });
+}
+function btn(label, fn, cls) {
+  var b = h('button', { type: 'button', class: 'bd-btn ' + (cls || '') }, label);
+  b.addEventListener('click', function () { act(b, fn); });
+  return b;
+}
+
+// ── お知らせ ──
+var toastTimer = null;
+function toast(msg, bad) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'bd-toast show' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = 'bd-toast'; }, bad ? 6000 : 3000);
+}
+
+// ── 下から出る小窓 ──
+var sheetEl = null;
+function openSheet(title, body, opts) {
+  closeSheet();
+  opts = opts || {};
+  var box = h('div', { class: 'bd-sheet-box' },
+    h('div', { class: 'bd-sheet-head' }, h('h2', null, title),
+      opts.noClose ? null : h('button', { class: 'bd-sheet-close', type: 'button', 'aria-label': '閉じる', on: { click: function () { closeSheet(); } } }, '×')),
+    h('div', { class: 'bd-sheet-body' }, body));
+  sheetEl = h('div', { class: 'bd-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, box);
+  sheetEl._onClose = opts.onClose || null; sheetEl._noClose = !!opts.noClose;
+  document.body.appendChild(sheetEl);
+  document.body.classList.add('bd-lock');
+  return sheetEl;
+}
+function closeSheet() {
+  if (!sheetEl) return;
+  var el = sheetEl; sheetEl = null;
+  el.remove(); document.body.classList.remove('bd-lock');
+  if (el._onClose) el._onClose();
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetEl && !sheetEl._noClose) closeSheet(); });
+function setSheet(el, body) {
+  if (!el || sheetEl !== el) return false;
+  el.querySelector('.bd-sheet-body').replaceChildren(body);
+  el.querySelector('.bd-sheet-box').scrollTop = 0;
+  tickCooldown();
+  return true;
+}
+function ask(title, text, okLabel, danger) {
+  return new Promise(function (resolve) {
+    var done = false;
+    function finish(v) { if (done) return; done = true; resolve(v); closeSheet(); }
+    openSheet(title, h('div', null, para(text), h('div', { class: 'bd-row' },
+      h('button', { type: 'button', class: 'bd-btn ' + (danger ? 'bd-danger' : 'bd-primary'), on: { click: function () { finish(true); } } }, okLabel),
+      h('button', { type: 'button', class: 'bd-btn bd-quiet', on: { click: function () { finish(false); } } }, 'やめる'))),
+      { onClose: function () { if (!done) { done = true; resolve(false); } } });
+  });
+}
+
+// ── サーバーとのやり取り ──
+function ApiError(status, code, message) { this.status = status; this.code = code; this.message = message; }
+function api(method, path, body, auth) {
+  var headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (auth) headers.Authorization = auth;
+  return fetch(API + path, { method: method, headers: headers, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store' })
+    .catch(function () { throw new ApiError(0, 'offline', '通信できませんでした。電波のよい所で、もう一度お試しください。'); })
+    .then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) {
+        if (!r.ok) throw new ApiError(r.status, (j && j.error) || 'error', (j && j.message) || 'うまくいきませんでした。もう一度お試しください。');
+        return j || {};
+      });
+    });
+}
+// 参加の鍵を付けて呼ぶ。鍵が使えなくなっていたら、手元の鍵を捨てる
+function mine(method, path, body) {
+  var code = S.code;
+  return api(method, path, body, 'Blind ' + S.key).catch(function (e) {
+    if (e.code === 'key_required' && S.code === code) { saveKey(code, null); S.key = null; stopPolling(); }
+    throw e;
+  });
+}
+function fail(e) {
+  if (!(e instanceof ApiError)) { if (window.console) console.error(e); toast('うまくいきませんでした。もう一度お試しください。', true); return; }
+  toast(e.message, true);
+  if (e.code === 'key_required') boot();
+}
+
+// ── 手元に置くもの：会ごとの参加の鍵だけ ──
+function savedKeys() { try { return JSON.parse(store.get('blind_keys') || '{}') || {}; } catch (e) { return {}; } }
+function saveKey(code, key) {
+  var m = savedKeys();
+  if (key) m[code] = key; else delete m[code];
+  store.set('blind_keys', JSON.stringify(m));
+  if (key) store.set('blind_last', code); else if (store.get('blind_last') === code) store.del('blind_last');
+}
+
+// ── ログイン（会を作るとき・記録をアカウントに結びつけるときだけ使う） ──
+function session() { try { return JSON.parse(store.get('sommelin_session') || 'null'); } catch (e) { return null; } }
+function tokenExp(t) {
+  try { var p = JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return p.exp ? p.exp * 1000 : null; } catch (e) { return null; }
+}
+function loginToken() {
+  var s = session();
+  if (!s || !s.access_token) return Promise.resolve(null);
+  var exp = tokenExp(s.access_token);
+  if (!exp || exp - Date.now() > 60000) return Promise.resolve(s.access_token);
+  if (!s.refresh_token) return Promise.resolve(null);
+  return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify({ refresh_token: s.refresh_token }) })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (ns) { if (!ns || !ns.access_token) return null; store.set('sommelin_session', JSON.stringify(ns)); return ns.access_token; })
+    .catch(function () { return null; });
+}
+
+// ── いまの様子 ──
+var S = { code: null, key: null, info: null, st: null, sig: '', lists: null, tab: 'play', offset: 0, offline: false };
+var app = document.getElementById('app');
+
+function codeFromHash() {
+  var c = '';
+  try { c = decodeURIComponent(location.hash.replace(/^#/, '')); } catch (e) {}
+  c = c.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return CODE_RE.test(c) ? c : null;
+}
+function nowMs() { return Date.now() + S.offset; }
+function thisYear() { return new Date(nowMs() + 9 * 3600e3).getUTCFullYear(); }
+
+function applyState(st, force) {
+  if (!st) return;
+  if (S.st && st.asOf < S.st.asOf) return; // 前の様子へ戻らないように、古い返事は捨てる
+  var before = S.st && S.st.event.status;
+  S.offset = Date.parse(st.serverTime) - Date.now();
+  var sig = JSON.stringify([st.event, st.stats, st.bottles, st.board, st.feed, st.me, st.reveal, st.awards, st.host]);
+  var changed = sig !== S.sig;
+  S.st = st; S.sig = sig; S.info = st.event;
+  if (before && before !== st.event.status) {
+    if (st.event.status === 'open') toast(before === 'closed' ? '受付中に戻りました。また答えられます。' : '始まりました。「答える」から答えられます。');
+    else if (st.event.status === 'closed') { toast('終わりました。「順位」で結果と全部の答えを見られます。'); if (!sheetEl) S.tab = 'rank'; }
+    else toast('準備中に戻りました。');
+  }
+  if (changed || force) render();
+}
+
+// ── 10秒ごとに様子を聞く。画面を見ていないあいだは聞かない ──
+var pollTimer = null, pollFails = 0;
+function startPolling() { stopPolling(); pollTimer = setTimeout(poll, 9000 + Math.random() * 2000); }
+function stopPolling() { clearTimeout(pollTimer); pollTimer = null; }
+function poll() {
+  pollTimer = null;
+  var key = S.key;
+  if (!key) return;
+  if (document.hidden) { startPolling(); return; }
+  mine('GET', '/state').then(function (r) {
+    if (S.key !== key) return;
+    pollFails = 0; setOffline(false); applyState(r.state);
+  }).catch(function (e) {
+    if (S.key !== key && e.code !== 'key_required') return;
+    if (e.code === 'key_required') { fail(e); return; }
+    if (++pollFails >= 2) setOffline(true);
+  }).then(function () { if (S.key) startPolling(); });
+}
+function refresh() { stopPolling(); poll(); }
+function setOffline(v) { if (S.offline === v) return; S.offline = v; var el = document.getElementById('bdOffline'); if (el) el.hidden = !v; }
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.key) refresh(); });
+
+// ── 次の挑戦までの秒数 ──
+function coolLeft() {
+  var st = S.st, u = st && st.event.status === 'open' && st.me.cooldownUntil;
+  return u ? Math.max(0, Math.ceil((Date.parse(u) - nowMs()) / 1000)) : 0;
+}
+function tickCooldown() {
+  var left = coolLeft();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cool]'), function (el) {
+    el.hidden = left <= 0;
+    var n = el.querySelector('[data-cool-n]'); if (n) n.textContent = String(left);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cool-btn]'), function (el) { el.disabled = left > 0 || !!el._busy; });
+}
+setInterval(tickCooldown, 500);
+function coolBanner() {
+  return h('div', { class: 'bd-cool', data: { cool: '1' }, hidden: true }, '次の挑戦まで あと ', h('b', { data: { coolN: '1' } }, '0'), ' 秒です（味わってから答えてください）');
+}
+
+// ── 品種・国・年の入れ方 ──
+function normKey(s) {
+  return String(s == null ? '' : s).normalize('NFKC').toLowerCase()
+    .replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); })
+    .replace(/[\s・\-‐–—=.,'’"“”()（）「」]/g, '');
+}
+function loadLists() {
+  if (S.lists) return Promise.resolve(S.lists);
+  return api('GET', '/lists').then(function (r) { S.lists = r; return r; })
+    .catch(function () { return { grapes: [], countries: [] }; }); // 一覧が取れなくても、手で書けば進める
+}
+function grapeInput(lists, value, placeholder, label) {
+  var input = txt(value, 30, placeholder, label), box = h('div', { class: 'bd-sugg' });
+  function show() {
+    var q = normKey(input.value), hits = [];
+    box.replaceChildren();
+    if (!q) return;
+    lists.grapes.forEach(function (g) {
+      var rank = 9, via = null;
+      [g.name].concat(g.aliases || []).forEach(function (n) {
+        var i = normKey(n).indexOf(q); if (i < 0) return;
+        var r = (i === 0 ? 0 : 2) + (n === g.name ? 0 : 1);
+        if (r < rank) { rank = r; via = n === g.name ? null : n; }
+      });
+      if (rank < 9) hits.push({ name: g.name, rank: rank, via: via });
+    });
+    hits.sort(function (a, b) { return a.rank - b.rank; });
+    if (hits.length === 1 && hits[0].name === input.value.trim()) return;
+    hits.slice(0, 8).forEach(function (x) {
+      box.appendChild(h('button', { type: 'button', class: 'bd-sugg-item', on: { click: function () { input.value = x.name; box.replaceChildren(); } } },
+        x.name, x.via ? h('small', null, '（' + x.via + '）') : null));
+    });
+  }
+  input.addEventListener('input', show);
+  return { el: h('div', { class: 'bd-field-auto' }, input, box), input: input };
+}
+function countryField(lists, value, onChange) {
+  var names = lists.countries.map(function (c) { return c.name; }), OTHER = '__other';
+  var known = !!names.length && (!value || names.indexOf(value) >= 0);
+  var sel = h('select', { class: 'bd-input', 'aria-label': '国' }, h('option', { value: '' }, '選んでください'),
+    names.map(function (n) { return h('option', { value: n }, n); }), h('option', { value: OTHER }, 'その他（書く）'));
+  var other = txt(known ? '' : value, 30, '国の名前', '国の名前');
+  sel.value = known ? (value || '') : OTHER;
+  sel.hidden = !names.length; other.hidden = known;
+  sel.addEventListener('change', function () { other.hidden = sel.value !== OTHER; if (!other.hidden) other.focus(); if (onChange) onChange(); });
+  other.addEventListener('input', function () { if (onChange) onChange(); });
+  return { el: h('div', null, sel, other), get: function () { return sel.value === OTHER ? other.value.trim() : sel.value; } };
+}
+function tryVintageField(value, old) {
+  var sel = h('select', { class: 'bd-input', 'aria-label': '年' }, h('option', { value: '' }, '選んでください'), h('option', { value: 'NV' }, 'NV（年の無いワイン）')), y;
+  for (y = thisYear(); y >= 2000; y--) sel.appendChild(h('option', { value: String(y) }, String(y)));
+  sel.appendChild(h('option', { value: old }, old));
+  sel.value = value || '';
+  return sel;
+}
+
+// ════════════ 入口：会の番号がまだ無いとき ════════════
+function showStart(msg) {
+  stopPolling(); closeSheet();
+  var code = txt('', 12, '例：ABCDE23456', '会の番号'), last = store.get('blind_last'), sess = session();
+  code.autocapitalize = 'characters';
+  function go() {
+    var c = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!CODE_RE.test(c)) { toast('会の番号は、英数字10文字です。QR の下に書いてあります。', true); return; }
+    location.hash = c;
+  }
+  var kids = [
+    h('div', { class: 'bd-brand' }, 'SOMMELIN'), h('h1', null, '持ち寄りブラインド対決'),
+    msg ? h('p', { class: 'bd-cool' }, msg) : null,
+    para('会場の QR をスマホのカメラで読むと、参加の画面が開きます。QR が読めないときは、QR の下の番号を入れてください。'),
+    field('会の番号', code), h('button', { type: 'button', class: 'bd-btn bd-primary bd-wide', on: { click: go } }, '進む'),
+    last && savedKeys()[last] ? h('button', { type: 'button', class: 'bd-link', on: { click: function () { location.hash = last; } } }, '前に参加した会に戻る') : null
+  ];
+  if (sess && sess.access_token) kids.push(createBox());
+  app.replaceChildren(h('div', { class: 'bd-screen', data: { screen: 'start' } }, kids));
+}
+function createBox() {
+  var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  var title = txt('', 60, '例：12月の持ち寄り会', '会の名前'), date = h('input', { class: 'bd-input', type: 'date', 'aria-label': '日付' }), nick = txt(store.get('blind_nick') || '', 20, '例：たろう', 'ニックネーム');
+  date.value = today;
+  return h('details', { class: 'bd-more' }, h('summary', null, '会を作る（主催する人）'),
+    note('会を作れるのは、いまは管理者のアカウントだけです。'),
+    field('会の名前', title), field('日付', date), field('あなたのニックネーム', nick, '主催も、ほかの人と同じように遊べます。'),
+    btn('会を作る', function () {
+      var t = title.value.trim(), n = nick.value.trim();
+      if (!t || !n) { toast('会の名前とニックネームを入れてください。', true); return; }
+      return loginToken().then(function (token) {
+        if (!token) throw new ApiError(401, 'login_required', 'ログインの期限が切れています。ログインし直してください。');
+        return api('POST', '/events', { title: t, heldOn: date.value || null, nickname: n }, 'Bearer ' + token);
+      }).then(function (r) {
+        S.code = r.state.event.code;
+        history.replaceState(null, '', '#' + S.code);
+        entered(r, n);
+      });
+    }, 'bd-primary bd-wide'));
+}
+
+// ════════════ 参加する・戻る ════════════
+function showJoin() {
+  stopPolling(); closeSheet();
+  var info = S.info, sess = session(), closed = info.status === 'closed';
+  var nick = txt(store.get('blind_nick') || '', 20, '例：たろう', 'ニックネーム');
+  var link = sess && sess.access_token ? h('input', { type: 'checkbox', checked: true }) : null;
+  var rNick = txt('', 20, '参加したときのニックネーム', '参加したときのニックネーム');
+  var rCode = txt('', 7, '6けたの番号', '戻るための番号'); rCode.inputMode = 'numeric';
+  var back = h('details', { class: 'bd-more' }, h('summary', null, '前に参加した人（開き直した・スマホを替えた）'),
+    note('参加したときに出た「戻るための番号」を入れると、同じ人として戻れます。'),
+    field('ニックネーム', rNick), field('戻るための番号', rCode),
+    btn('戻る', function () {
+      var n = rNick.value.trim(), c = rCode.value.replace(/\D/g, '');
+      if (!n || c.length !== 6) { toast('ニックネームと、6けたの番号を入れてください。', true); return; }
+      return api('POST', '/e/' + S.code + '/recover', { nickname: n, recoverCode: c }).then(function (r) { entered(r, n); });
+    }, 'bd-wide'));
+  var join = btn('参加する', function () {
+    var n = nick.value.trim();
+    if (!n) { toast('ニックネームを入れてください。', true); return; }
+    return (link && link.checked ? loginToken() : Promise.resolve(null)).then(function (token) {
+      return api('POST', '/e/' + S.code + '/join', { nickname: n }, token ? 'Bearer ' + token : undefined);
+    }).then(function (r) { entered(r, n); }, function (e) {
+      if (e.code === 'name_taken') { back.open = true; if (!rNick.value) rNick.value = n; }
+      throw e;
+    });
+  }, 'bd-primary bd-wide');
+  app.replaceChildren(h('div', { class: 'bd-screen', data: { screen: 'join' } },
+    h('div', { class: 'bd-brand' }, '持ち寄りブラインド対決'), h('h1', null, info.title),
+    note((info.heldOn ? info.heldOn.replace(/-/g, '/') + '・' : '') + STATUS[info.status]),
+    closed ? para('この会は終わりました。参加していた人は、下から戻ると結果を見られます。') : [
+      para('持ってきたワインを登録して、ほかの人のワインの品種・国・年を当て合います。'),
+      field('ニックネーム', nick, '20文字まで。順位の表に出ます。本名でなくてかまいません。'),
+      link ? h('label', { class: 'bd-check' }, link, 'ログイン中のアカウントに、この会の記録を結びつける') : null,
+      join
+    ],
+    back,
+    h('button', { type: 'button', class: 'bd-link', on: { click: function () { location.hash = ''; } } }, '別の会の番号を入れる')));
+  if (closed) back.open = true;
+}
+function entered(r, nickname) {
+  S.key = r.key; saveKey(S.code, r.key);
+  if (nickname) store.set('blind_nick', nickname);
+  var st = r.state;
+  S.tab = st.event.status === 'prep' ? (st.me.host ? 'host' : 'mine') : st.event.status === 'open' ? 'play' : 'rank';
+  S.st = null; S.sig = '';
+  applyState(st, true); startPolling(); window.scrollTo(0, 0);
+  if (r.recoverCode) showRecoverCode(r.recoverCode, true);
+}
+function recoverView(code) { return h('div', { class: 'bd-recover-code' }, code.slice(0, 3) + ' ' + code.slice(3)); }
+function showRecoverCode(code, first) {
+  openSheet('戻るための番号', h('div', null,
+    first ? para('参加しました。先に、この番号を控えてください。') : null, recoverView(code),
+    para('スマホを替えたときや、開き直して入れなくなったときに、ニックネームと一緒に入れると戻れます。画面の写真（スクリーンショット）を撮っておくと安心です。'),
+    h('button', { type: 'button', class: 'bd-btn bd-primary bd-wide', on: { click: function () { closeSheet(); } } }, '控えた')));
+}
+
+// ════════════ 参加したあとの画面 ════════════
+function render() {
+  var st = S.st; if (!st) return;
+  if (S.tab === 'host' && !st.me.host) S.tab = 'play';
+  var y = window.scrollY;
+  var tabs = [['play', '答える'], ['mine', '自分のワイン'], ['log', '記録'], ['rank', '順位']];
+  if (st.me.host) tabs.push(['host', '主催']);
+  var body = { play: tabPlay, mine: tabMine, log: tabLog, rank: tabRank, host: tabHost }[S.tab](st);
+  app.replaceChildren(h('div', { class: 'bd-main', data: { screen: 'main', status: st.event.status } },
+    h('header', { class: 'bd-head' },
+      h('div', { class: 'bd-head-top' }, h('div', { class: 'bd-title' }, st.event.title),
+        h('button', { type: 'button', class: 'bd-icon-btn', 'aria-label': '設定', on: { click: openSettings } }, '⋯')),
+      h('div', { class: 'bd-head-sub' }, h('span', { class: 'bd-chip bd-chip-' + st.event.status }, STATUS[st.event.status]),
+        h('span', { class: 'bd-me' }, st.me.nickname + 'さん'),
+        h('span', { class: 'bd-pts' }, st.me.pts + '点' + (st.me.rank ? '・' + st.me.rank + '位' : '')))),
+    h('div', { class: 'bd-offline', id: 'bdOffline', hidden: !S.offline }, '通信が切れています。つながると、自動で新しくなります。'),
+    h('main', { class: 'bd-body', data: { tab: S.tab } }, body),
+    h('nav', { class: 'bd-tabs' }, tabs.map(function (t) {
+      return h('button', { type: 'button', class: 'bd-tab' + (S.tab === t[0] ? ' on' : ''), 'aria-current': S.tab === t[0] ? 'page' : null,
+        on: { click: function () { S.tab = t[0]; render(); window.scrollTo(0, 0); } } }, t[1]);
+    }))));
+  window.scrollTo(0, y);
+  tickCooldown();
+}
+
+// ── 答える ──
+function tabPlay(st) {
+  var s = st.event.status;
+  if (s === 'prep') return card(h('h3', null, 'まだ始まっていません'),
+    para('主催の人が始めると、ここに番号が並びます。待つあいだに、「自分のワイン」で持ってきたワインを登録してください。'),
+    note('いま登録されているワイン：' + st.stats.bottles + '本'));
+  if (s === 'closed') return card(h('h3', null, 'この会は終わりました'), para('結果と全部の答えは、「順位」で見られます。あなたの答えは「記録」に残っています。'));
+  var todo = st.bottles.filter(function (b) { return !b.mine && !b.done; });
+  var done = st.bottles.filter(function (b) { return b.done; }).length;
+  var own = st.bottles.filter(function (b) { return b.mine; }).map(function (b) { return b.no; });
+  return [
+    coolBanner(),
+    para('飲んだワインの番号を押して、品種・国・年を答えます。同じワインに答えられるのは1回だけです。'),
+    todo.length ? h('div', { class: 'bd-grid' }, todo.map(function (b) {
+      return h('button', { type: 'button', class: 'bd-no', 'aria-label': b.no + '番に答える', on: { click: function () { openAnswer(b.no); } } },
+        h('span', { class: 'bd-no-n' }, String(b.no)), b.label ? h('span', { class: 'bd-no-label' }, b.label) : null, h('span', { class: 'bd-no-owner' }, b.owner));
+    })) : card(para(st.bottles.length > own.length ? 'ほかの人のワインには、全部答えました。' : 'まだ、ほかの人のワインが登録されていません。')),
+    note('答えたワイン：' + done + '本' + (own.length ? '／自分のワイン：' + own.join('・') + '番（自分のワインには答えられません）' : ''))
+  ];
+}
+function openAnswer(no) {
+  var st = S.st, b = st.bottles.filter(function (x) { return x.no === no; })[0];
+  if (!b) return;
+  var v = { grape: '', country: '', vintage: '' };
+  var el = openSheet(no + '番に答える', note('読み込み中…'));
+  loadLists().then(form);
+
+  function form(lists) {
+    lists = lists || S.lists || { grapes: [], countries: [] };
+    var g = grapeInput(lists, v.grape, '例：ピノ・ノワール', '品種'), c = countryField(lists, v.country), y = tryVintageField(v.vintage, st.vintageOld);
+    setSheet(el, h('div', null,
+      note((b.label ? b.label + '・' : '') + b.owner + 'さんのワイン'),
+      field('品種', g.el, '打つと候補が出ます。一覧に無い品種は、そのまま書けます。ブレンドは、入っている品種のどれか1つで当たりです。'),
+      field('国', c.el), field('年', y),
+      h('button', { type: 'button', class: 'bd-btn bd-primary bd-wide', on: { click: function () {
+        v.grape = g.input.value.trim(); v.country = c.get(); v.vintage = y.value;
+        if (!v.grape || !v.country || !v.vintage) { toast('品種・国・年を入れてください。', true); return; }
+        confirmStep(lists);
+      } } }, '確かめる')));
+  }
+  function confirmStep(lists) {
+    var send = h('button', { type: 'button', class: 'bd-btn bd-primary', data: { coolBtn: '1' } }, 'この答えを出す');
+    send.addEventListener('click', function () {
+      act(send, function () {
+        return mine('POST', '/tries', { no: no, grape: v.grape, country: v.country, vintage: v.vintage }).then(function (r) {
+          applyState(r.state, true);
+          var x = r.state.me.list.filter(function (t) { return t.no === no; })[0];
+          if (!x || !setSheet(el, resultView(r.state, x))) closeSheet();
+        });
+      });
+    });
+    setSheet(el, h('div', null,
+      para(no + '番に、この答えを出します。出したあとは直せません。'),
+      kv([['品種', v.grape], ['国', v.country], ['年', v.vintage]]),
+      coolBanner(),
+      h('div', { class: 'bd-row' }, send, h('button', { type: 'button', class: 'bd-btn bd-quiet', on: { click: function () { form(lists); } } }, '直す'))));
+  }
+}
+function resultView(st, x) {
+  return h('div', null, tryCard(st, x, true),
+    h('button', { type: 'button', class: 'bd-btn bd-primary bd-wide', on: { click: function () { closeSheet(); } } }, '次のワインへ'));
+}
+function answerDetail(a) {
+  return kv([['生産者', a.producer], ['ワイン名', a.wineName], ['産地', a.region], ['輸入元', a.importer],
+    ['度数', a.abv != null ? a.abv + '%' : null], ['容量', a.sizeMl ? a.sizeMl + 'ml' : null]]);
+}
+function tryCard(st, x, autoPhotos) {
+  var p = x.points, r = st.rules, a = x.answer;
+  function row(label, mineText, right, ok, near, pts) {
+    return h('div', { class: 'bd-cmp-row' },
+      h('div', { class: 'bd-cmp-head' }, h('span', { class: 'bd-cmp-label' }, label), h('span', { class: 'bd-num' }, '+' + pts)),
+      h('div', { class: 'bd-cmp-mine' }, h('span', { class: 'bd-mark ' + (ok ? 'ok' : near ? 'near' : 'ng') }, ok ? '○' : near ? '△' : '×'), ' あなた：' + mineText),
+      h('div', { class: 'bd-cmp-right' }, '正解：' + right));
+  }
+  return card(
+    h('div', { class: 'bd-try-head' }, h('div', { class: 'bd-bigno' }, h('small', null, 'No.'), String(x.no)),
+      h('div', { class: 'bd-try-who' }, (x.label ? x.label + '・' : '') + x.owner + 'さんのワイン'), h('div', { class: 'bd-total' }, '+' + p.total + '点')),
+    h('div', { class: 'bd-cmp' },
+      row('品種', x.mine.grape, a.grapes.join('・'), p.g > 0, false, p.g),
+      row('国', x.mine.country, a.country, p.c > 0, false, p.c),
+      row('年', x.mine.vintage, a.vintage, p.v >= r.vintage, p.v > 0, p.v),
+      h('div', { class: 'bd-cmp-row' }, h('div', { class: 'bd-cmp-head' }, h('span', { class: 'bd-cmp-label' }, '答えた（当たり外れに関係なく）'), h('span', { class: 'bd-num' }, '+' + p.play)))),
+    p.v > 0 && p.v < r.vintage ? note('年は1年ちがいで、' + p.v + '点です。') : null,
+    answerDetail(a), voteRow(st, x), photoStrip(x.bottleId, autoPhotos));
+}
+function voteRow(st, x) {
+  if (st.event.status !== 'open') return x.vote ? note('あなたの投票：' + (x.vote === 'ari' ? 'アリ' : 'ナシ')) : null;
+  var wrap = h('div', { class: 'bd-vote' }, h('span', { class: 'bd-vote-q' }, 'このワイン、アリ？ ナシ？（あとで変えられます）')), buttons = {};
+  function paint(cur) { Object.keys(buttons).forEach(function (k) { buttons[k].className = 'bd-btn bd-vote-btn' + (k === cur ? ' on' : ''); buttons[k].setAttribute('aria-pressed', k === cur ? 'true' : 'false'); }); }
+  [['ari', 'アリ'], ['nashi', 'ナシ']].forEach(function (o) {
+    buttons[o[0]] = btn(o[1], function () {
+      return mine('POST', '/vote', { no: x.no, vote: o[0] }).then(function (r) { paint(o[0]); applyState(r.state); });
+    });
+    wrap.appendChild(buttons[o[0]]);
+  });
+  paint(x.vote);
+  return wrap;
+}
+function photoStrip(bottleId, auto) {
+  var box = h('div', { class: 'bd-photos' });
+  function load() {
+    box.replaceChildren(note('写真を読み込み中…'));
+    return mine('GET', '/bottles/' + bottleId + '/photos').then(function (r) {
+      box.replaceChildren();
+      if (!r.photos || !r.photos.length) { box.appendChild(note('写真は登録されていません。')); return; }
+      r.photos.forEach(function (p) {
+        if (!/^https?:\/\//.test(p.url)) return;
+        box.appendChild(h('figure', { class: 'bd-photo' }, h('img', { src: p.url, alt: ROLE[p.role] || '', loading: 'lazy' }), h('figcaption', null, ROLE[p.role] || '')));
+      });
+    }).catch(function (e) { box.replaceChildren(note('写真を読み込めませんでした。')); if (e.code === 'key_required') fail(e); });
+  }
+  if (auto) load(); else box.appendChild(h('button', { type: 'button', class: 'bd-btn bd-small bd-quiet', on: { click: load } }, '写真を見る'));
+  return box;
+}
+
+// ── 自分のワイン ──
+function nameLine(a) { var t = [a.producer, a.wineName].filter(Boolean).join(' '); return t ? h('div', { class: 'bd-note' }, t) : null; }
+function tabMine(st) {
+  var me = st.me, closed = st.event.status === 'closed';
+  return [
+    para('持ってきたワインを登録すると、番号が出ます。その番号を、ボトル（かぶせた袋）に書いてください。1人' + MAX_BOTTLES + '本までです。'),
+    me.bottles.map(function (b) {
+      var a = b.answer;
+      return card(
+        h('div', { class: 'bd-bottle-head' }, h('div', { class: 'bd-bigno' }, h('small', null, 'No.'), String(b.no)),
+          h('div', null, b.label ? h('div', { class: 'bd-note' }, '目印：' + b.label) : null, h('div', { class: 'bd-ans-main' }, a.grapes.join('・') + '／' + a.country + '／' + a.vintage), nameLine(a))),
+        note('答えた人 ' + b.tried + '人・品種を当てた人 ' + b.hits + '人・アリ ' + b.ari + '／ナシ ' + b.nashi),
+        b.locked && !closed ? note('もう答えた人がいるので、直せません。直したいときは、主催の人に声をかけてください。') : null,
+        h('div', { class: 'bd-row' },
+          !closed && !b.locked ? btn('直す', function () { openBottleForm(b); }) : null,
+          btn('写真', function () { openPhotos(b); }),
+          !closed && !b.locked && !b.tried ? btn('取り消す', function () {
+            return ask(b.no + '番を取り消しますか？', '登録と写真を消します。この番号は、ほかのワインには使われません。', '取り消す', true).then(function (ok) {
+              if (!ok) return null;
+              return mine('DELETE', '/bottles/' + b.id).then(function (r) { applyState(r.state, true); toast('取り消しました。'); });
+            });
+          }, 'bd-quiet') : null));
+    }),
+    closed ? null : me.bottles.length < MAX_BOTTLES
+      ? h('button', { type: 'button', class: 'bd-btn bd-primary bd-wide', on: { click: function () { openBottleForm(null); } } }, 'ワインを登録する')
+      : note(MAX_BOTTLES + '本、登録しました。')
+  ];
+}
+function openBottleForm(b) {
+  var a = b ? b.answer : null;
+  var v = {
+    grapes: a ? a.grapes.slice(0, 3) : [], country: a ? a.country : '', vintage: a ? a.vintage : '',
+    region: (a && a.region) || '', producer: (a && a.producer) || '', wineName: (a && a.wineName) || '', importer: (a && a.importer) || '',
+    abv: a && a.abv != null ? String(a.abv) : '', sizeMl: a && a.sizeMl ? String(a.sizeMl) : '', label: (b && b.label) || ''
+  };
+  var el = openSheet(b ? b.no + '番を直す' : 'ワインを登録する', note('読み込み中…'));
+  loadLists().then(form);
+
+  function form(lists) {
+    lists = lists || S.lists || { grapes: [], countries: [] };
+    var g = [0, 1, 2].map(function (i) { return grapeInput(lists, v.grapes[i] || '', i ? 'ブレンドのとき（なくてもよい）' : '例：ピノ・ノワール', '品種' + (i + 1)); });
+    var dl = h('datalist', { id: 'bdRegions' });
+    var region = txt(v.region, 40, '例：ブルゴーニュ', '産地'); region.setAttribute('list', 'bdRegions');
+    var c = countryField(lists, v.country, syncRegions);
+    function syncRegions() {
+      var hit = lists.countries.filter(function (x) { return x.name === c.get(); })[0];
+      dl.replaceChildren(((hit && hit.regions) || []).map(function (r) { return h('option', { value: r }); }).reduce(function (f, o) { f.appendChild(o); return f; }, document.createDocumentFragment()));
+    }
+    var nv = h('input', { type: 'checkbox', checked: v.vintage === 'NV' });
+    var year = h('input', { class: 'bd-input', type: 'number', min: 1800, max: thisYear(), placeholder: '例：2019', 'aria-label': '年' });
+    year.inputMode = 'numeric'; year.value = v.vintage && v.vintage !== 'NV' ? v.vintage : ''; year.disabled = nv.checked;
+    nv.addEventListener('change', function () { year.disabled = nv.checked; if (nv.checked) year.value = ''; });
+    var producer = txt(v.producer, 80, '', '生産者'), wineName = txt(v.wineName, 120, '', 'ワイン名'), importer = txt(v.importer, 60, '', '輸入元'), label = txt(v.label, 20, '例：赤い袋', '目印');
+    var abv = h('input', { class: 'bd-input', type: 'number', min: 0, max: 80, step: '0.1', placeholder: '例：13.5', 'aria-label': 'アルコール度数' }); abv.inputMode = 'decimal'; abv.value = v.abv;
+    var size = h('input', { class: 'bd-input', type: 'number', min: 50, max: 30000, placeholder: '例：750', 'aria-label': '容量' }); size.inputMode = 'numeric'; size.value = v.sizeMl;
+    syncRegions();
+    setSheet(el, h('div', null,
+      para('当ててもらうのは、品種・国・年の3つです。ほかは、正解と一緒に出ます。'),
+      field('品種（ブレンドは3つまで）', g.map(function (x) { return x.el; }), '打つと候補が出ます。一覧に無い品種は、そのまま書けます。'),
+      field('国', c.el),
+      field('年', [year, h('label', { class: 'bd-check' }, nv, '年の無いワイン（NV）')], 'ラベルに書いてある年を、そのまま入れてください。'),
+      field('産地（なくてもよい）', [region, dl]),
+      field('生産者（なくてもよい）', producer), field('ワイン名（なくてもよい）', wineName), field('輸入元（なくてもよい）', importer),
+      field('アルコール度数 %（なくてもよい）', abv), field('容量 ml（なくてもよい）', size),
+      field('目印（なくてもよい）', label, '番号と一緒に出る、短い名前です。答えが分かる言葉は入れないでください。'),
+      h('button', { type: 'button', class: 'bd-btn bd-primary bd-wide', on: { click: function () {
+        var seen = {};
+        v.grapes = g.map(function (x) { return x.input.value.trim(); }).filter(function (t) { var k = normKey(t); if (!k || seen[k]) return false; seen[k] = 1; return true; });
+        v.country = c.get(); v.vintage = nv.checked ? 'NV' : year.value.trim();
+        v.region = region.value.trim(); v.producer = producer.value.trim(); v.wineName = wineName.value.trim(); v.importer = importer.value.trim();
+        v.abv = abv.value.trim(); v.sizeMl = size.value.trim(); v.label = label.value.trim();
+        if (!v.grapes.length) { toast('品種を入れてください。', true); return; }
+        if (!v.country) { toast('国を入れてください。', true); return; }
+        if (v.vintage !== 'NV' && !(/^\d{4}$/.test(v.vintage) && Number(v.vintage) >= 1800 && Number(v.vintage) <= thisYear())) { toast('年を4けたで入れてください（年の無いワインは NV に印を付けます）。', true); return; }
+        if (v.abv !== '' && !(Number(v.abv) >= 0 && Number(v.abv) <= 80)) { toast('アルコール度数を数字で入れてください。', true); return; }
+        if (v.sizeMl !== '' && !(Number(v.sizeMl) >= 50 && Number(v.sizeMl) <= 30000)) { toast('容量を ml の数字で入れてください。', true); return; }
+        confirmStep(lists);
+      } } }, '確かめる')));
+  }
+  function confirmStep(lists) {
+    var body = { grapes: v.grapes, country: v.country, vintage: v.vintage, region: v.region, producer: v.producer, wineName: v.wineName, importer: v.importer,
+      label: v.label, abv: v.abv === '' ? null : Number(v.abv), sizeMl: v.sizeMl === '' ? null : Number(v.sizeMl) };
+    setSheet(el, h('div', null,
+      para(b ? 'この内容に直します。' : 'この内容で登録します。だれかが答えたあとは、直せなくなります。'),
+      kv([['品種', v.grapes.join('・')], ['国', v.country], ['年', v.vintage], ['産地', v.region], ['生産者', v.producer], ['ワイン名', v.wineName], ['輸入元', v.importer],
+        ['度数', v.abv ? v.abv + '%' : ''], ['容量', v.sizeMl ? v.sizeMl + 'ml' : ''], ['目印', v.label]]),
+      h('div', { class: 'bd-row' },
+        btn(b ? '直す' : '登録する', function () {
+          return (b ? mine('PATCH', '/bottles/' + b.id, body) : mine('POST', '/bottles', body)).then(function (r) {
+            applyState(r.state, true);
+            if (b) { closeSheet(); toast('直しました。'); return; }
+            var made = r.state.me.bottles.filter(function (x) { return x.no === r.no; })[0];
+            if (!setSheet(el, doneView(r.no, made))) toast(r.no + '番で登録しました。');
+          });
+        }, 'bd-primary'),
+        h('button', { type: 'button', class: 'bd-btn bd-quiet', on: { click: function () { form(lists); } } }, '入れ直す'))));
+  }
+  function doneView(no, made) {
+    return h('div', null,
+      h('div', { class: 'bd-hero' }, note('あなたのワインは'), h('div', { class: 'bd-hero-no' }, String(no)), note('番です')),
+      para('ボトル（かぶせた袋）に、' + no + ' と書いてください。'),
+      h('div', { class: 'bd-row' },
+        made ? h('button', { type: 'button', class: 'bd-btn bd-primary', on: { click: function () { openPhotos(made); } } }, '写真を入れる') : null,
+        h('button', { type: 'button', class: 'bd-btn bd-quiet', on: { click: function () { closeSheet(); } } }, '閉じる')));
+  }
+}
+// 写真は、画面で小さく作り直してから送る（撮った場所などの付随情報は、作り直すときに落ちる）
+function shrink(file) {
+  var url = URL.createObjectURL(file);
+  return new Promise(function (ok, ng) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ng(new ApiError(0, 'photo', '写真を読み取れませんでした。撮り直してください。')); }; i.src = url; })
+    .then(function (img) {
+      var side = 1280, q = 0.82, out = '', n, k, c, ctx;
+      for (n = 0; n < 4; n++) {
+        k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', q);
+        if (out.length < 1800000) break;
+        side = Math.round(side * 0.8); q -= 0.08;
+      }
+      if (out.indexOf('data:image/jpeg;base64,') !== 0) throw new ApiError(0, 'photo', '写真を読み取れませんでした。撮り直してください。');
+      return out;
+    })
+    .then(function (out) { URL.revokeObjectURL(url); return out; }, function (e) { URL.revokeObjectURL(url); throw e; });
+}
+function openPhotos(b) {
+  var slots = {};
+  var el = openSheet(b.no + '番の写真', h('div', null,
+    note('写真は、このワインに答えた人と、会が終わったあとの参加者にだけ見えます。撮った場所などの情報は、写真から外して保存します。'),
+    Object.keys(ROLE).map(function (role) {
+      var view = h('div', { class: 'bd-slot-view' }, note('まだありません')), say = h('span', { class: 'bd-note' });
+      var file = h('input', { type: 'file', accept: 'image/*', class: 'bd-file', 'aria-label': ROLE[role] + 'の写真を選ぶ' });
+      file.addEventListener('change', function () {
+        var f = file.files && file.files[0];
+        if (!f) return;
+        say.textContent = '写真を入れています…'; file.disabled = true;
+        shrink(f).then(function (image) {
+          return mine('POST', '/bottles/' + b.id + '/photos', { role: role, image: image }).then(function () {
+            view.replaceChildren(h('img', { src: image, alt: ROLE[role] })); say.textContent = '入れました。';
+          });
+        }).catch(function (e) { say.textContent = ''; fail(e); }).then(function () { file.value = ''; file.disabled = false; });
+      });
+      slots[role] = view;
+      return h('div', { class: 'bd-slot' }, h('div', { class: 'bd-label' }, ROLE[role]), view, h('label', { class: 'bd-btn bd-small bd-file-label' }, '撮る・選ぶ', file), say);
+    }),
+    h('button', { type: 'button', class: 'bd-btn bd-quiet bd-wide', on: { click: function () { closeSheet(); } } }, '閉じる')));
+  mine('GET', '/bottles/' + b.id + '/photos').then(function (r) {
+    if (sheetEl !== el) return;
+    (r.photos || []).forEach(function (p) { if (slots[p.role] && /^https?:\/\//.test(p.url)) slots[p.role].replaceChildren(h('img', { src: p.url, alt: ROLE[p.role] })); });
+  }).catch(function () {});
+}
+
+// ── 記録 ──
+function tabLog(st) {
+  var me = st.me, r = st.rules;
+  return [
+    card(h('h3', null, 'あなたの点：' + me.pts + '点' + (me.rank ? '（' + me.rank + '位）' : '')),
+      kv([['当てた点', me.guess + '点'], ['答えた', me.tries + '回（1回 ' + r.play + '点）'],
+        ['自分のワインに答えてもらった', me.pour + '回（1回 ' + r.pour + '点）'], ['品種を当ててもらった', me.hana + '回（1回 ' + r.hana + '点）']]),
+      note('当てた点：品種 ' + r.grape + '点・国 ' + r.country + '点・年 ' + r.vintage + '点（1年ちがいは ' + r.vintageNear + '点）')),
+    me.list.length ? me.list.map(function (x) { return tryCard(st, x, false); }) : para('まだ答えていません。答えると、ここに正解と点が残ります。')
+  ];
+}
+
+// ── 順位 ──
+function tabRank(st) {
+  var me = st.me, closed = st.event.status === 'closed', inTop = st.board.some(function (b) { return b.me; });
+  return [
+    closed && st.awards ? awardsView(st.awards) : null,
+    card(h('h3', null, '順位（上から10人）'),
+      st.board.length ? h('ol', { class: 'bd-board' }, st.board.map(function (b) {
+        return h('li', { class: b.me ? 'me' : '' }, h('span', { class: 'bd-rank' }, b.rank + '位'), h('span', { class: 'bd-name' }, b.name + (b.me ? '（あなた）' : '')),
+          h('span', { class: 'bd-sub' }, b.tries + '回'), h('span', { class: 'bd-num' }, b.pts + '点'));
+      })) : note('まだ点が入っていません。'),
+      inTop ? null : note(me.rank ? 'あなたは ' + me.rank + '位・' + me.pts + '点です。' : 'あなたは、まだ点がありません。')),
+    st.feed.length ? card(h('h3', null, '最近の挑戦'), h('ul', { class: 'bd-feed' }, st.feed.map(function (f) {
+      return h('li', null, f.name + 'さんが ' + f.no + '番に答えました（当てた点 ' + f.pts + '点）');
+    }))) : null,
+    closed && st.reveal ? [h('h3', { class: 'bd-h' }, '全部の答え'), st.reveal.map(function (b) {
+      var a = b.answer;
+      return card(
+        h('div', { class: 'bd-bottle-head' }, h('div', { class: 'bd-bigno' }, h('small', null, 'No.'), String(b.no)),
+          h('div', null, h('div', { class: 'bd-note' }, (b.label ? b.label + '・' : '') + b.owner + 'さんのワイン'), h('div', { class: 'bd-ans-main' }, a.grapes.join('・') + '／' + a.country + '／' + a.vintage), nameLine(a))),
+        kv([['産地', a.region], ['輸入元', a.importer], ['度数', a.abv != null ? a.abv + '%' : null], ['容量', a.sizeMl ? a.sizeMl + 'ml' : null]]),
+        note('答えた人 ' + b.tried + '人・品種を当てた人 ' + b.hits + '人・アリ ' + b.ari + '／ナシ ' + b.nashi),
+        photoStrip(b.bottleId, false));
+    })] : null
+  ];
+}
+function awardsView(a) {
+  function wine(b) { return b.no + '番 ' + [b.producer, b.wineName].filter(Boolean).join(' ') + '（' + b.owner + 'さん）'; }
+  function block(title, rows) { return rows.length ? [h('div', { class: 'bd-award-title' }, title), h('ol', { class: 'bd-award' }, rows.map(function (t) { return h('li', null, t); }))] : null; }
+  return card(h('h3', null, '表彰'),
+    block('総合', a.top.map(function (s) { return s.rank + '位　' + s.name + 'さん　' + s.pts + '点'; })),
+    block('アリ賞（アリの票がいちばん多かったワイン）', a.ari.map(function (b) { return wine(b) + '　アリ ' + b.ari + '／ナシ ' + b.nashi; })),
+    block('品種をいちばん当ててもらえたワイン', a.hana.map(function (b) { return wine(b) + '　' + b.tried + '人中 ' + b.hits + '人'; })),
+    block('いちばん多く答えた人', a.most.map(function (s) { return s.name + 'さん　' + s.tries + '回'; })),
+    !a.top.length && !a.ari.length && !a.hana.length && !a.most.length ? note('表彰できる記録がありませんでした。') : null);
+}
+
+// ── 主催 ──
+var qr = { url: null, el: null, lib: null };
+function loadQrLib() {
+  if (window.QRCode) return Promise.resolve();
+  if (!qr.lib) qr.lib = new Promise(function (ok, ng) {
+    var s = document.createElement('script');
+    s.src = QR_LIB.src; s.integrity = QR_LIB.integrity; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
+    s.onload = function () { ok(); }; s.onerror = function () { qr.lib = null; ng(new Error('qr')); };
+    document.head.appendChild(s);
+  });
+  return qr.lib;
+}
+function joinUrl(code) { return (LOCAL ? location.origin + location.pathname : PUBLIC_PAGE) + '#' + code; }
+function qrNode(url) {
+  if (qr.url === url && qr.el) return qr.el;
+  var box = h('div', { class: 'bd-qr' }, note('QR を作っています…'));
+  qr.url = url; qr.el = box;
+  loadQrLib().then(function () {
+    box.replaceChildren();
+    new window.QRCode(box, { text: url, width: 220, height: 220, correctLevel: window.QRCode.CorrectLevel.M });
+    box.removeAttribute('title');
+  }).catch(function () { box.replaceChildren(note('QR を作れませんでした。下の番号を伝えてください。')); if (qr.el === box) qr.el = null; });
+  return box;
+}
+function hostMove(path, from, title, text, okLabel, danger) {
+  return ask(title, text, okLabel, danger).then(function (ok) {
+    if (!ok) return null;
+    return mine('POST', path, { from: from }).then(function (r) { applyState(r.state, true); }, function (e) { if (e.code === 'moved') refresh(); throw e; });
+  });
+}
+function tabHost(st) {
+  var hs = st.host, s = st.event.status, url = joinUrl(st.event.code);
+  var NEXT = {
+    prep: ['当て合いを始める', '押すと、みんなが答えられるようになります。ワインの登録は、始めたあとも続けられます。'],
+    open: ['当て合いを終わる', '押すと、だれも答えられなくなります。全員の画面に、全部の答え・順位・表彰が出ます。']
+  };
+  var BACK = {
+    open: ['準備中に戻す', '答えの受付を止めて、準備中に戻します。入っている答えは消えません。'],
+    closed: ['受付中に戻す', 'もう全部の答えを見た人がいます。それでも受付中に戻しますか？']
+  };
+  function hostDo(path, body, done) { return mine('POST', path, body).then(function (r) { applyState(r.state, true); if (done) toast(done); }); }
+  return [
+    card(h('h3', null, 'いま：' + STATUS[s]),
+      NEXT[s] ? [btn(NEXT[s][0], function () { return hostMove('/host/next', s, NEXT[s][0] + '？', NEXT[s][1], NEXT[s][0]); }, 'bd-primary bd-big'), note(NEXT[s][1])]
+        : para('この会は終わりました。おつかれさまでした。'),
+      note('参加者 ' + st.stats.players + '人・ワイン ' + st.stats.bottles + '本・答え ' + st.stats.tries + '回'),
+      BACK[s] ? btn('まちがえて押したとき：1つ戻す（' + BACK[s][0] + '）', function () { return hostMove('/host/back', s, BACK[s][0] + '？', BACK[s][1], '戻す', true); }, 'bd-link') : null),
+    card(h('h3', null, '参加してもらう'),
+      para('この QR をスマホのカメラで読んでもらうと、参加の画面が開きます。'),
+      qrNode(url), h('div', { class: 'bd-code' }, st.event.code.slice(0, 5) + ' ' + st.event.code.slice(5)),
+      note('QR が読めない人には、上の番号を入れてもらいます。'),
+      btn('参加の住所を写す', function () {
+        return Promise.resolve().then(function () { return navigator.clipboard.writeText(url); }).then(function () { toast('写しました。'); }, function () {
+          var box = txt(url, 300, '', '参加の住所'); box.readOnly = true;
+          openSheet('参加の住所', h('div', null, note('長押しで写してください。'), box));
+        });
+      }, 'bd-small bd-quiet')),
+    card(h('h3', null, 'ワイン（' + hs.bottles.length + '本）'),
+      note('主催にも、終わるまで答えは見えません。'),
+      hs.bottles.length ? h('ul', { class: 'bd-list' }, hs.bottles.map(function (b) {
+        return h('li', null, h('span', { class: 'bd-list-main' }, b.no + '番・' + b.owner + 'さん' + (b.locked ? '（答えた人あり）' : '')),
+          h('span', { class: 'bd-list-act' },
+            b.locked && s !== 'closed' ? btn('直せるように', function () {
+              return ask(b.no + '番を直せるようにしますか？', '持ち主が、登録を直せるようになります。直すと、このワインの点は全員分が計算し直されます。', '直せるようにする').then(function (ok) {
+                return ok ? hostDo('/host/unlock', { no: b.no }, b.no + '番を直せるようにしました。') : null;
+              });
+            }, 'bd-small') : null,
+            btn('消す', function () {
+              return ask(b.no + '番を消しますか？', 'いたずらの登録などを消すためのものです。このワインに入っていた答えの点も無くなります。元に戻せません。', '消す', true).then(function (ok) {
+                return ok ? hostDo('/host/remove-bottle', { no: b.no }, b.no + '番を消しました。') : null;
+              });
+            }, 'bd-small bd-quiet')));
+      })) : note('まだ登録されていません。')),
+    card(h('h3', null, '参加者（' + hs.players.length + '人）'),
+      h('ul', { class: 'bd-list' }, hs.players.map(function (p) {
+        var self = p.name === st.me.nickname;
+        return h('li', null, h('span', { class: 'bd-list-main' }, p.name + 'さん' + (p.host ? '（主催）' : '') + (self ? '（あなた）' : '')), h('span', { class: 'bd-sub' }, p.tries + '回'),
+          self ? null : h('span', { class: 'bd-list-act' },
+            btn(p.host ? '主催から外す' : '主催にする', function () {
+              return ask(p.name + 'さんを' + (p.host ? '主催から外しますか？' : '主催にしますか？'), p.host ? 'ふつうの参加者に戻します。' : '会を進める・戻す・登録を消す、ができるようになります。', p.host ? '外す' : '主催にする').then(function (ok) {
+                return ok ? hostDo('/host/role', { playerId: p.id, host: !p.host }) : null;
+              });
+            }, 'bd-small'),
+            btn('消す', function () {
+              return ask(p.name + 'さんを消しますか？', 'いたずらの名前などを消すためのものです。名前と写真が消え、その人は入り直しになります。元に戻せません。', '消す', true).then(function (ok) {
+                return ok ? hostDo('/host/remove-player', { playerId: p.id }, '消しました。') : null;
+              });
+            }, 'bd-small bd-quiet')));
+      }))),
+    hs.canDelete ? card(h('h3', null, '会を消す'), note('会・参加者・ワイン・答え・写真が、全部消えます。元に戻せません。'),
+      btn('この会を消す', function () {
+        return ask('この会を消しますか？', '会・参加者・ワイン・答え・写真が、全部消えます。元に戻せません。', '消す', true).then(function (ok) {
+          if (!ok) return null;
+          var code = S.code;
+          return mine('DELETE', '/event').then(function () { saveKey(code, null); S.key = null; stopPolling(); toast('会を消しました。'); location.hash = ''; boot(); });
+        });
+      }, 'bd-danger bd-small')) : null
+  ];
+}
+
+// ── 設定 ──
+function openSettings() {
+  var st = S.st; if (!st) return;
+  var codeBox = h('div', { hidden: true });
+  openSheet('設定', h('div', null,
+    kv([['会', st.event.title], ['ニックネーム', st.me.nickname], ['アカウント', st.me.linked ? 'ログイン中のアカウントに結びついています' : '結びついていません']]),
+    h('h3', { class: 'bd-h' }, '戻るための番号'),
+    note('スマホを替えたときや、開き直して入れなくなったときに、ニックネームと一緒に入れると戻れます。出し直すと、前の番号は使えなくなります。'),
+    btn('番号を出し直す', function () {
+      return mine('POST', '/me/recover-code').then(function (r) { codeBox.hidden = false; codeBox.replaceChildren(recoverView(r.recoverCode), note('画面の写真（スクリーンショット）を撮っておいてください。')); });
+    }, 'bd-small'),
+    codeBox,
+    h('h3', { class: 'bd-h' }, 'この会から退出する'),
+    note('名前と写真が消えます。あなたのワインにだれも答えていなければ、ワインも消えます。答えた記録は「退出した人」として残ります。'),
+    btn('退出する', function () {
+      return ask('退出しますか？', '名前と写真が消えます。元に戻せません。', '退出する', true).then(function (ok) {
+        if (!ok) return null;
+        var code = S.code;
+        return mine('DELETE', '/me').then(function () { saveKey(code, null); S.key = null; stopPolling(); toast('退出しました。'); location.hash = ''; boot(); });
+      });
+    }, 'bd-danger bd-small')));
+}
+
+// ════════════ 始める ════════════
+var bootSeq = 0;
+function boot() {
+  var seq = ++bootSeq;
+  stopPolling(); closeSheet();
+  S.code = codeFromHash(); S.key = null; S.st = null; S.sig = ''; S.info = null;
+  if (!S.code) { showStart(location.hash.length > 1 ? '会の番号が正しくありません。QR を読み直してください。' : null); return; }
+  var key = savedKeys()[S.code];
+  var first = key ? (S.key = key, mine('GET', '/state').then(function (r) { return { state: r.state }; }, function (e) { if (e.code === 'key_required') return {}; throw e; })) : Promise.resolve({});
+  first.then(function (x) {
+    if (seq !== bootSeq) return null;
+    if (x.state) {
+      var s = x.state.event.status;
+      S.tab = s === 'prep' ? (x.state.me.host ? 'host' : 'mine') : s === 'open' ? 'play' : 'rank';
+      applyState(x.state, true); startPolling(); return null;
+    }
+    return api('GET', '/e/' + S.code).then(function (r) { if (seq !== bootSeq) return; S.info = r.event; showJoin(); });
+  }).catch(function (e) {
+    if (seq !== bootSeq) return;
+    if (e instanceof ApiError && e.status === 404) { showStart(e.message); return; }
+    app.replaceChildren(h('div', { class: 'bd-screen', data: { screen: 'problem' } }, h('h1', null, 'つながりません'),
+      para(e instanceof ApiError ? e.message : 'うまくいきませんでした。'),
+      h('button', { type: 'button', class: 'bd-btn bd-primary bd-wide', on: { click: boot } }, 'もう一度')));
+  });
+}
+window.addEventListener('hashchange', boot);
+boot();
+})();
+</script>
+</body>
+</html>
