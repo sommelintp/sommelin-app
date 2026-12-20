@@ -9,17 +9,18 @@
 <link rel="stylesheet" href="assets/sommelin-ui.css?v=20260730">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap">
 <style>
-/* 葡萄の劇場。背景が届く前も、夜の舞台と明るい紙を塗り分ける。 */
+/* 食卓と試飲帳。紙と木の下色だけでも読めるようにする。 */
 :root {
-  --night: #071932;
-  --light: #fff8e9;
-  --gold: #ffdb90;
-  --foil-line: #c49851;
-  --paper-face: #fff9ed;
-  --ink: #152747;
-  --sub: #545563;
-  --rule: #d7c29e;
-  --red: #95183a;
+  --wood: #40291e;
+  --linen: #f8f1e5;
+  --light: #fff9ef;
+  --paper-face: #fffcf6;
+  --ink: #32231f;
+  --sub: #65564d;
+  --rule: #deceba;
+  --edge: #bda78c;
+  --red: #792239;
+  --stripe: #a55954;
   --logo-red: #B6244D;
   --ok: #126042;
   --near: #865109;
@@ -29,10 +30,10 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { background: #040f20; scroll-padding: 130px 0 calc(var(--foot) + 12px); }
+html { background: #281c18; scroll-padding: 130px 0 calc(var(--foot) + 12px); }
 body {
   margin: auto; max-width: 480px; min-height: 100vh;
-  background: var(--night); color: var(--light);
+  background: var(--linen); color: var(--ink);
   font: 16px/1.6 var(--font-body); -webkit-text-size-adjust: 100%;
   overflow-wrap: break-word; overflow-wrap: anywhere;
 }
@@ -49,65 +50,61 @@ button { -webkit-appearance: none; appearance: none; }
 .bd-note { display: block; margin: 5px 0; font-size: 13px; color: var(--sub); }
 .bd-h { margin: 20px 0 8px; }
 
-/* 入場。緞帳の下の空に題字、石畳の下に受付を置く。 */
+/* 入口の額絵は題字と本文の間に置く。参加時の会名は絵の下で折り返す。 */
 .bd-screen {
-  min-height: 100vh; padding: 0 8% calc(30px + env(safe-area-inset-bottom));
-  background: var(--night);
-  text-align: center;
+  min-height: 100vh; padding: calc(24px + env(safe-area-inset-top)) 7% calc(24px + env(safe-area-inset-bottom));
+  background: var(--linen); text-align: center;
+  border-top: 5px double var(--red);
 }
 .bd-brand {
-  padding-top: 23%;
-  color: var(--gold); font: 700 17px/1.4 var(--roman); letter-spacing: .2em;
-  text-indent: .2em; text-shadow: 0 2px 4px #000;
+  display: flex; justify-content: center; align-items: center; gap: 14px;
+  color: var(--red); font: 700 16px/1.35 var(--roman); letter-spacing: .21em; text-indent: .21em;
 }
-.bd-screen[data-screen="start"], .bd-screen[data-screen="join"] {
-  background:
-    linear-gradient(transparent 93%, var(--night)) top center / 100% min(100vw,480px) no-repeat,
-    url("assets/blind/overture.webp") top center / 100% auto no-repeat, var(--night);
-  padding-top: env(safe-area-inset-top);
-  background-position: center env(safe-area-inset-top);
+[data-screen="start"] .bd-brand::before, [data-screen="start"] .bd-brand::after {
+  content: ""; width: 38px; height: 1px; background: var(--stripe);
 }
-.bd-screen h1 {
-  font-size: 25px; font-size: clamp(23px, 6.7vw, 32px); letter-spacing: .035em;
-  text-shadow: 0 2px 4px #030d24, 0 0 12px #030d24;
+/* 左右7%の余白を戻し、絵を画面の両端まで広げる（7 ÷ 86）。 */
+.bd-screen h1, [data-screen="join"] .bd-brand {
+  font: 700 24px/1.5 var(--font-display); font-size: clamp(23px, 6.85vw, 32px);
+  color: var(--ink); letter-spacing: .045em; margin: 6px -8.1395% 0;
 }
-[data-screen="start"] h1 { margin-top: 3px; margin-bottom: calc(96% - 48px); }
-[data-screen="join"] .bd-brand {
-  font: 700 clamp(21px, 6vw, 28px)/1.55 var(--font-display);
-  color: var(--light); letter-spacing: .04em; padding-top: 30%; margin-bottom: 81%;
+[data-screen="start"] h1::after, [data-screen="join"] .bd-brand::after {
+  content: ""; display: block; margin: 21px 0 22px; padding-top: 66.6667%;
+  background: var(--rule) url("assets/blind/room.webp") center / cover no-repeat;
 }
-[data-screen="join"] h1 { font-size: 23px; }
-.bd-screen > .bd-note { color: var(--gold); margin: 4px 0 14px; font-weight: 600; }
-.bd-screen > .bd-p, .bd-screen > .bd-cool { font-size: 15px; line-height: 1.8; text-align: left; }
+[data-screen="problem"] h1 { margin-inline: 0; }
+[data-screen="join"] .bd-brand { display: block; margin-top: 0; }
+[data-screen="join"] .bd-brand::after { margin-block: 15px 12px; }
+[data-screen="join"] h1 { font-size: 23px; color: var(--red); margin-inline: 0; }
+.bd-screen > .bd-note { margin: 4px 0 14px; font-weight: 600; }
+.bd-screen > .bd-p, .bd-screen > .bd-cool { font-size: 15px; line-height: 1.85; text-align: left; }
 .bd-screen > .bd-field { text-align: left; }
-.bd-screen > .bd-field .bd-note { color: #d4dfed; }
 .bd-screen > .bd-field .bd-label {
-  display: flex; align-items: center; gap: 12px; color: var(--gold);
-  font: 700 17px/1.6 var(--font-display); margin: 17px 0 9px;
+  display: flex; align-items: center; gap: 14px; color: var(--red);
+  font: 700 18px/1.6 var(--font-display); margin: 19px 0 10px; letter-spacing: .065em;
 }
 .bd-screen > .bd-field .bd-label::before, .bd-screen > .bd-field .bd-label::after {
-  content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--foil-line));
+  content: ""; height: 1px; flex: 1; background: var(--edge);
 }
-.bd-screen > .bd-field .bd-label::after { transform: scaleX(-1); }
-.bd-screen > .bd-field .bd-input { text-align: center; border-color: var(--foil-line); background: var(--light); }
-[data-screen="start"] > .bd-field .bd-input { min-height: 54px; font: 600 18px/1.5 ui-monospace, monospace; letter-spacing: .1em; }
+.bd-screen > .bd-field .bd-input { text-align: center; }
+[data-screen="start"] > .bd-field .bd-input {
+  min-height: 54px; font: 600 18px/1.5 ui-monospace, monospace; letter-spacing: .1em;
+}
 [data-screen="problem"], .bd-screen:not([data-screen]) { padding-top: 26vh; }
 [data-screen="start"]::after {
-  content: ""; display: block; width: 42px; height: 42px; margin: 28px auto 0;
-  background: url("assets/blind/enamel.webp") right bottom / 300% 200% no-repeat;
+  content: ""; display: block; width: 40px; height: 40px; margin: 30px auto 0;
+  background: url("assets/blind/press.webp") right bottom / 300% 200% no-repeat;
+  mix-blend-mode: multiply;
 }
 .bd-more { margin-top: 16px; text-align: left; }
 .bd-more > summary {
-  min-height: 48px; padding: 11px 2px; border-block: 1px solid #947746;
-  color: var(--gold); font-size: 14px; font-weight: 600;
+  min-height: 48px; padding: 11px 2px; border-block: 1px solid var(--edge);
+  color: var(--red); font-size: 14px; font-weight: 600;
 }
 [data-screen="join"] .bd-more:not([open]) { margin-inline: -5%; text-align: center; }
 [data-screen="join"] .bd-more:not([open]) summary { font-size: 13px; }
-.bd-more[open] {
-  color: var(--ink); background: var(--paper-face); padding: 0 14px 16px; border-radius: 5px;
-  border: 1px solid var(--foil-line); box-shadow: inset 0 0 0 3px var(--paper-face), inset 0 0 0 4px #d9bd87;
-}
-.bd-more[open] > summary { color: var(--red); margin-bottom: 10px; }
+.bd-more[open] { padding: 0 14px 16px; }
+.bd-more[open] > summary { border-top: 0; margin-bottom: 10px; }
 
 /* 入力と操作 */
 .bd-field { margin-bottom: 14px; }
@@ -129,8 +126,8 @@ button { -webkit-appearance: none; appearance: none; }
   box-shadow: 0 2px 2px #50311814;
 }
 .bd-btn.bd-primary, .bd-vote-btn.on {
-  background: linear-gradient(#b7274a, #841031) var(--red); color: white;
-  border: 1px solid var(--gold); box-shadow: inset 0 0 0 3px #901231, inset 0 0 0 4px #de9267, 0 3px 7px #17051233;
+  background: var(--red); color: white;
+  border: 1px solid #65172e; box-shadow: 0 2px 3px #50311824;
   letter-spacing: .05em; min-height: 52px;
 }
 .bd-primary.bd-wide { font-size: 17px; letter-spacing: .09em; }
@@ -144,105 +141,116 @@ button { -webkit-appearance: none; appearance: none; }
   color: var(--sub); box-shadow: none; border-radius: 0; text-decoration: underline; text-underline-offset: 3px; font-size: 14px;
 }
 .bd-screen > .bd-primary { min-height: 55px; }
-.bd-screen > .bd-link { color: var(--light); margin-top: 6px; }
+.bd-screen > .bd-link { color: var(--sub); margin-top: 6px; }
 .bd-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .bd-row > .bd-btn { flex: 1 1 auto; }
+.bd-body > .bd-btn.bd-primary { border-color: #e1bdb1; }
 .bd-btn:disabled { background: #e6dfd8; color: var(--sub); border-color: #a99f93; box-shadow: none; cursor: default; }
 button:enabled:active, .bd-file-label:active { filter: brightness(.86); }
 .bd-field-auto { position: relative; }
 .bd-sugg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.bd-sugg-item { min-height: 44px; padding: 6px 12px; font-size: 15px; background: #fff1d5; border: 1px solid var(--foil-line); border-radius: 6px; }
+.bd-sugg-item { min-width: 44px; min-height: 44px; padding: 6px 12px; font-size: 15px; background: #fff1d5; border: 1px solid var(--edge); border-radius: 6px; }
 .bd-sugg-item small { color: var(--sub); margin-left: 4px; }
 
-/* 舞台上の帯と下の目次 */
+/* 帯と目次は生成りの紙に刷る。食卓の上には札と案内を並べる。 */
 .bd-main {
   min-height: 100vh; display: flex; flex-direction: column;
-  background: radial-gradient(ellipse at 50% 260px, #163a66, transparent 440px), var(--night);
+  background: var(--wood) url("assets/blind/walnut.webp") center top / 100% auto repeat-y;
+  color: var(--light);
 }
 .bd-head {
-  position: sticky; top: 0; z-index: 20; padding: calc(20px + env(safe-area-inset-top)) 10% 16px;
-  background: #031335 url("assets/blind/curtain.webp") center bottom / 100% calc(100% - env(safe-area-inset-top)) no-repeat;
-  border-bottom: 1px solid var(--foil-line); box-shadow: 0 4px 12px #01091855;
+  position: sticky; top: 0; z-index: 20; padding: calc(5px + env(safe-area-inset-top)) 6% 12px;
+  background: var(--linen); color: var(--ink);
+  border-bottom: 5px double var(--stripe); box-shadow: 0 3px 6px #21191238;
 }
 .bd-head-top, .bd-head-sub { display: flex; align-items: center; gap: 8px; }
 .bd-head-top { justify-content: center; position: relative; margin: 0 -14px; padding: 0 44px; min-height: 44px; }
 .bd-title, .bd-me, .bd-no-owner, .bd-no-label {
   white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
 }
-.bd-title { font-size: 19px; text-shadow: 0 2px 2px #0007; }
+.bd-title { font-size: 20px; letter-spacing: .025em; }
 .bd-icon-btn, .bd-sheet-close {
   flex: none; width: 44px; height: 44px; padding: 0;
-  background: none; border: 0; color: var(--gold); font-size: 26px;
+  background: none; border: 0; color: var(--red); font-size: 26px;
 }
 .bd-icon-btn { position: absolute; right: 0; }
-.bd-head-sub { font-size: 14px; margin: 2px 4% 0; }
-.bd-chip { flex: none; font-size: 12px; font-weight: 700; background: var(--light); color: var(--ink); padding: 2px 8px; border-radius: 3px; }
-.bd-chip-open { background: var(--gold); color: #541029; }
-.bd-chip-closed { color: white; background: var(--logo-red); }
-.bd-pts { margin-left: auto; color: var(--gold); font-weight: 700; white-space: nowrap; }
+.bd-head-sub { font-size: 14px; margin: 4px 0 0; }
+.bd-chip { flex: none; font-size: 12px; font-weight: 700; background: #e8ddcd; color: var(--ink); padding: 2px 9px; border-radius: 3px; }
+.bd-chip-open { background: #425840; color: white; }
+.bd-chip-closed { color: white; background: var(--red); }
+.bd-pts { margin-left: auto; color: var(--red); font-weight: 700; white-space: nowrap; font-size: 16px; }
 .bd-offline { background: #fde8e6; color: var(--ng); font-size: 14px; padding: 8px 16px; }
 .bd-tabs {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
   max-width: 480px; margin: 0 auto; display: flex; padding-bottom: env(safe-area-inset-bottom);
-  border-top: 2px solid #edbd73; background: var(--night); box-shadow: 0 -3px 10px #030d256b;
+  border-top: 1px solid var(--edge); background: var(--linen); box-shadow: 0 -2px 7px #21191238;
 }
 .bd-tab {
-  flex: 1 1 auto; min-height: 66px; white-space: nowrap; padding: 4px 5px;
-  background: none; border: 0; color: #f9ebd0; font-size: 13px;
+  flex: 1 1 auto; min-height: 67px; white-space: nowrap; padding: 5px;
+  background: none; border: 0; color: var(--sub); font-size: 13px;
 }
-.bd-tab::before, .bd-card h3::before, .bd-sheet-head::before {
+.bd-tab::before, .bd-card h3::before, .bd-sheet-head::before, .bd-head-top::before {
   display: block; content: ""; width: 28px; height: 28px; margin: 0 auto 3px;
-  background: url("assets/blind/enamel.webp") no-repeat 0 0 / 300% 200%;
+  background: url("assets/blind/press.webp") no-repeat 0 0 / 300% 200%; mix-blend-mode: multiply;
 }
+.bd-head-top::before { position: absolute; left: 10px; margin: 0; background-position: right bottom; }
+.bd-tab:not(.on)::before { filter: grayscale(1); opacity: .74; }
 .bd-tab:nth-child(2)::before { background-position: 50% 0; }
 .bd-tab:nth-child(3)::before { background-position: 100% 0; }
 .bd-tab:nth-child(4)::before { background-position: 0 100%; }
 .bd-tab:nth-child(5)::before { background-position: 50% 100%; }
 .bd-tab.on {
-  background: linear-gradient(#b12246, #78112c); color: white; font-weight: 700;
-  box-shadow: inset 1px 0 #eab563, inset -1px 0 #eab563, inset 0 3px #ffdb90;
+  background: #f0ded3; color: var(--red); font-weight: 700;
+  box-shadow: inset 0 3px var(--red);
 }
 .bd-tab:focus-visible { outline-offset: -4px; }
 
-/* 客席から見える街。最後の操作の後ろには風景一枚分を確保。 */
+/* 食卓の手前。本文との間に絵の高さを確保し、重ねない。 */
 .bd-body {
   position: relative; flex: 1 0 auto;
-  padding: 16px 15px calc(var(--foot) + 40%);
+  padding: 18px 16px calc(var(--foot) + 35%);
 }
 .bd-body::after {
-  content: ""; position: absolute; left: 0; bottom: var(--foot); width: 100%; padding-top: 38.46%;
-  background: url("assets/blind/terrace.webp") bottom / 100% auto no-repeat;
-  -webkit-mask-image: linear-gradient(transparent, black 34%);
-  mask-image: linear-gradient(transparent, black 34%);
+  content: ""; position: absolute; left: 0; bottom: var(--foot); width: 100%; padding-top: 33.333%;
+  background: url("assets/blind/supper.webp") bottom / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, black 44%);
+  mask-image: linear-gradient(transparent, black 44%);
   pointer-events: none;
 }
-.bd-body > .bd-p { font-size: 15px; line-height: 1.7; }
-.bd-body > .bd-note { color: #f7dfb2; line-height: 1.7; font-size: 14px; }
+.bd-body > .bd-p { font-size: 15px; line-height: 1.75; }
+.bd-body > .bd-note { color: #f4e6d4; line-height: 1.75; font-size: 14px; }
 [data-tab="play"] > .bd-p::before, [data-tab="mine"] > .bd-p::before {
-  content: ""; float: right; width: 84px; height: 74px; margin-left: 6px;
-  background: url("assets/blind/recommend.webp") center / auto 100% no-repeat;
+  content: ""; float: right; width: 90px; height: 74px; margin-left: 4px;
+  background: url("assets/blind/recommend.webp") 72% center / auto 100% no-repeat;
 }
 .bd-body > .bd-p::after { content: ""; display: block; clear: both; }
 .bd-cool {
-  background: #ffedca; color: var(--ink); border-left: 4px solid var(--foil-line);
+  background: #ffedca; color: var(--ink); border-left: 4px solid var(--edge);
   padding: 10px 12px; margin: 0 0 14px; font-size: 15px;
 }
 .bd-cool b { color: var(--red); font-size: 19px; }
-.bd-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
-/* 4本だけのときは二列に均等に置く。 */
+.bd-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+/* 番号の上端を揃え、目印と名前はその下に置く。4本なら2列にする。 */
 .bd-no:first-child:nth-last-child(4), .bd-no:first-child:nth-last-child(4) ~ .bd-no {
-  grid-column: span 3; width: 100%; max-width: 140px; justify-self: start; min-height: 121px;
+  grid-column: span 3; width: 100%; max-width: 165px; justify-self: start; min-height: 132px; padding-top: 22px;
 }
 .bd-no:first-child:nth-last-child(4), .bd-no:first-child:nth-last-child(4) ~ .bd-no:nth-child(3) { justify-self: end; }
 .bd-no {
-  grid-column: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 112px;
-  padding: 6px 9px 8px; border: 0; border-radius: 3px;
-  color: var(--ink); background: #fff2d8 url("assets/blind/label.webp") center / 100% 100% no-repeat;
-  box-shadow: 0 4px 7px #030e2470;
+  grid-column: span 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 112px;
+  padding: 13px 9px 10px; border: 0; border-radius: 3px;
+  color: var(--ink);
+}
+/* 布巾の赤い織り線を番号札の上下に繰り返す。 */
+.bd-no, .bd-hero {
+  background: var(--linen);
+  border-block: 4px solid var(--linen);
+  box-shadow: inset 0 1px var(--stripe), inset 0 -1px var(--stripe),
+              inset 0 3px var(--linen), inset 0 -3px var(--linen),
+              inset 0 5px var(--stripe), inset 0 -5px var(--stripe), 0 3px 6px #21191266;
 }
 .bd-no-n, .bd-hero-no, .bd-bigno { font: 700 48px/1.04 var(--roman); font-variant-numeric: lining-nums; color: var(--red); }
-.bd-no-n { padding: 0 5px 4px; margin-bottom: 4px; min-width: 47%; border-bottom: 1px solid var(--foil-line); }
-.bd-no-label, .bd-no-owner { max-width: 100%; font-size: 13px; line-height: 1.55; }
+.bd-no-n { padding: 0 5px 4px; margin-bottom: 4px; min-width: 45%; border-bottom: 1px solid var(--edge); }
+.bd-no-label, .bd-no-owner { max-width: 100%; font-size: 14px; line-height: 1.55; }
 .bd-no-label { color: var(--red); font-weight: 700; }
 
 /* 少数のときは番号札を中央に寄せる。 */
@@ -254,12 +262,12 @@ button:enabled:active, .bd-file-label:active { filter: brightness(.86); }
 }
 
 /* 記録用紙とボトルの札 */
-.bd-card {
-  color: var(--ink); margin-bottom: 16px; padding: 15px; border-radius: 5px;
-  background: linear-gradient(115deg,#fff2d8,transparent 105px), var(--paper-face);
-  border: 1px solid var(--foil-line);
-  box-shadow: inset 0 0 0 3px var(--paper-face), inset 0 0 0 4px #d9bd87, 0 4px 10px #020e2259;
+.bd-card, .bd-more[open] {
+  color: var(--ink); border-radius: 5px;
+  background: var(--paper-face); border: 1px solid var(--edge);
+  box-shadow: 0 3px 6px #21191238;
 }
+.bd-card { margin-bottom: 16px; padding: 15px; }
 .bd-card h3 {
   display: flex; gap: 9px; align-items: center; border-bottom: 1px solid var(--rule);
   padding-bottom: 9px; margin-bottom: 12px; font-size: 18px;
@@ -273,7 +281,7 @@ button:enabled:active, .bd-file-label:active { filter: brightness(.86); }
 .bd-bottle-head, .bd-try-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .bd-bigno {
   flex: none; text-align: center; font-size: 39px; min-width: 53px; padding-right: 10px;
-  border-right: 1px solid var(--foil-line);
+  border-right: 1px solid var(--edge);
 }
 .bd-bigno small { display: block; font: 700 14px/1 var(--roman); letter-spacing: .06em; }
 .bd-bottle-head > :last-child, .bd-try-who { flex: 1; min-width: 0; }
@@ -282,7 +290,6 @@ button:enabled:active, .bd-file-label:active { filter: brightness(.86); }
 .bd-total { flex: none; color: var(--red); font-weight: 800; font-size: 21px; }
 .bd-hero {
   text-align: center; margin: 0 auto 16px; padding: 15px 0; max-width: 230px;
-  background: #fff2d8 url("assets/blind/label.webp") center / 100% 100% no-repeat;
 }
 .bd-hero-no { font-size: 76px; }
 .bd-cmp { margin-bottom: 8px; font-size: 15px; }
@@ -334,23 +341,20 @@ button:enabled:active, .bd-file-label:active { filter: brightness(.86); }
 .bd-feed li + li, .bd-award li + li { border-top: 1px dotted #bfa678; }
 .bd-award-title {
   font-size: 14px; font-size: clamp(14px, 3.9vw, 16px); text-wrap: balance; color: var(--red); padding: 8px 0; margin-top: 8px;
-  border-bottom: 1px solid var(--foil-line);
-}
-[data-status="closed"] [data-tab="rank"] > .bd-card:first-child {
-  background: linear-gradient(#ffebc4, var(--paper-face) 400px) var(--paper-face);
+  border-bottom: 1px solid var(--edge);
 }
 [data-status="closed"] [data-tab="rank"] > .bd-card:first-child h3 {
-  position: relative; justify-content: center; gap: 0; font-size: 30px; letter-spacing: .18em;
-  color: #67142b; text-indent: .18em; border-bottom: 2px solid var(--foil-line);
-  background: #ffebc4 url("assets/blind/finale.webp") center / 100% 100% no-repeat;
-  margin: -15px -15px 8px; padding: 9.5% 0; border-radius: 4px 4px 0 0;
+  position: relative; justify-content: center; gap: 0; font-size: 30px;
+  color: var(--red); letter-spacing: .18em; text-indent: .18em;
+  background: var(--linen); border-bottom: 5px double var(--stripe);
+  margin: -15px -15px 8px; padding: 9% 0; border-radius: 4px 4px 0 0;
 }
 [data-status="closed"] [data-tab="rank"] > .bd-card:first-child h3::before {
-  display: none;
+  position: absolute; left: 10%; width: 54px; height: 54px;
 }
 [data-status="closed"] [data-tab="rank"] > .bd-card:first-child h3::after {
-  content: ""; position: absolute; right: 7%; bottom: 11%; width: 27%; height: 63%;
-  background: url("assets/blind/delighted.webp") center bottom / auto 112% no-repeat;
+  content: ""; position: absolute; right: 6%; bottom: 16%; width: 28%; height: 69%;
+  background: url("assets/blind/delighted.webp") center bottom / auto 111% no-repeat;
 }
 .bd-award:first-of-type li { font-size: 16px; font-weight: 600; }
 .bd-award:first-of-type li:first-child { font-size: 18px; color: var(--red); }
@@ -370,7 +374,7 @@ button:enabled:active, .bd-file-label:active { filter: brightness(.86); }
 /* 小窓とお知らせ。長いフォームは見出しを残して窓内をスクロール */
 .bd-sheet {
   position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(1, 9, 27, .7); padding-top: calc(72px + env(safe-area-inset-top));
+  background: #221812b3; padding-top: calc(72px + env(safe-area-inset-top));
 }
 .bd-sheet-box {
   width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto;
@@ -380,13 +384,12 @@ button:enabled:active, .bd-file-label:active { filter: brightness(.86); }
 }
 .bd-sheet-head {
   position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px;
-  padding: 7px 10px 7px 16px; margin: 0 -16px 16px; color: var(--light);
-  background: linear-gradient(105deg,#640c29, #9f1b3e 55%,#640c29) var(--red);
-  border-block: 2px solid #e6bd75; box-shadow: inset 0 -3px #630629, 0 2px 5px #40220830;
+  padding: 7px 10px 7px 16px; margin: 0 -16px 16px; color: var(--red);
+  background: var(--linen); border-bottom: 4px double var(--stripe);
 }
 .bd-sheet-head::before { flex: none; margin: 0; background-position: right bottom; }
-.bd-sheet-head h2 { font-size: 18px; }
-.bd-sheet-close { margin-left: auto; color: white; }
+.bd-sheet-head h2 { font-size: 19px; }
+.bd-sheet-close { margin-left: auto; }
 .bd-sheet-body > div > .bd-note:first-child { margin-bottom: 12px; font-size: 14px; }
 .bd-sheet .bd-card { box-shadow: none; padding: 0; border: 0; background: var(--paper-face); }
 .bd-sheet .bd-cmp-row { padding: 5px 0; }
@@ -395,7 +398,7 @@ button:enabled:active, .bd-file-label:active { filter: brightness(.86); }
   display: none; position: fixed; top: env(safe-area-inset-top); left: 50%; transform: translateX(-50%);
   width: 100%; max-width: 480px; max-height: 72px; overflow-y: auto; z-index: 60;
   font-size: 14px; line-height: 1.4; background: #fff2cd; color: var(--ink);
-  border-bottom: 2px solid var(--foil-line); padding: 5px 16px;
+  border-bottom: 2px solid var(--edge); padding: 5px 16px;
 }
 .bd-toast.show { display: block; }
 .bd-toast.bad { background: #ffe5da; color: #721325; }
