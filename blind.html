@@ -427,7 +427,7 @@ body:not(.bd-lock) .bd-toast { max-width: 350px; width: calc(100% - 128px); bord
 [data-tab="play"] > .bd-p::after {
   position: absolute; left: 50%; bottom: -7px; width: 16px; height: 10px;
   margin-left: -8px; background: var(--linen);
-  clip-path: polygon(0 0,100% 0,100% 25%,87.5% 25%,87.5% 50%,75% 50%,75% 75%,62.5% 75%,62.5% 100%,37.5% 100%,37.5% 75%,25% 75%,25% 50%,12.5% 50%,12.5% 25%,0 25%);
+  clip-path: polygon(0 0,100% 0,50% 100%);
 }
 
 /* 番号の下の罫に織り込む菱形。 */
@@ -438,40 +438,27 @@ body:not(.bd-lock) .bd-toast { max-width: 350px; width: calc(100% - 128px); bord
   background: var(--stripe); box-shadow: 0 0 0 2px var(--linen);
 }
 
-/* 次の操作と順位表の現在地を指す、小さな階段状の矢印。 */
+/* 次の操作と順位表の現在地を指す、小さな三角の矢印。 */
 .bd-primary.bd-wide:enabled::before, .bd-btn[data-cool-btn]:enabled::before,
 .bd-board li.me::before {
   content: ""; flex: none; width: 10px; height: 14px; margin-right: 10px;
   background: currentColor;
-  clip-path: polygon(0 0,30% 0,30% 14%,50% 14%,50% 29%,70% 29%,70% 43%,100% 43%,100% 57%,70% 57%,70% 71%,50% 71%,50% 86%,30% 86%,30% 100%,0 100%);
+  clip-path: polygon(0 0,100% 50%,0 100%);
 }
 .bd-board li.me::before { color: var(--red); margin-right: 0; }
 .bd-board li.me { padding-left: 9px; gap: 6px; }
 
-/* 食卓の小物。得点のぶどうは記録にも同じ位置で残す。 */
-.bd-tab.on:nth-child(-n+4)::before, .bd-total::before, .bd-cool[data-cool]::before, .bd-sheet[aria-label$="番に答える"] .bd-sheet-head::before,
-[data-tab="log"] .bd-card:first-child h3::before,
-[data-tab="rank"] .bd-card:first-child h3::before {
-  background-image: url("assets/blind/cellar.webp"); background-size: 300% 200%;
+/* 食卓の小物（版画の印）。得点のぶどうは記録にも同じ位置で残す。 */
+.bd-total::before {
+  background-image: url("assets/blind/press.webp"); background-size: 300% 200%;
   background-repeat: no-repeat; mix-blend-mode: multiply;
 }
 .bd-total {
   display: flex; align-items: center; gap: 5px; padding: 2px 9px 2px 6px;
   background: var(--linen); border-radius: 4px; border-block: 1px solid var(--edge);
 }
-.bd-total::before { content: ""; width: 23px; height: 23px; }
-.bd-cool[data-cool] { position: relative; padding-left: 50px; }
-.bd-cool[data-cool]::before {
-  content: ""; width: 30px; height: 30px; position: absolute; left: 10px; top: calc(50% - 15px);
-  background-position: center bottom;
-}
-.bd-sheet[aria-label$="番に答える"] .bd-sheet-head::before { background-position: center top; }
-[data-tab="log"] .bd-card:first-child h3::before { background-position: left bottom; }
-[data-tab="rank"] .bd-card:first-child h3::before { background-position: right bottom; }
-.bd-tab.on:first-child::before { background-position: center top; }
-.bd-tab.on:nth-child(2)::before { background-position: right top; }
-.bd-tab.on:nth-child(3)::before { background-position: left bottom; }
-.bd-tab.on:nth-child(4)::before { background-position: right bottom; }
+.bd-total::before { content: ""; width: 23px; height: 23px; background-position: right bottom; }
+.bd-sheet[aria-label$="番に答える"] .bd-sheet-head::before { background-position: left top; }
 
 /* 写真の透明な入力も、ラベルの上下の縁まで覆う。 */
 .bd-file-label .bd-file { top: -1px; height: calc(100% + 2px); }
