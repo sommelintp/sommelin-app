@@ -910,7 +910,7 @@ function tabPlay(st) {
   var own = st.bottles.filter(function (b) { return b.mine; }).map(function (b) { return b.no; });
   return [
     coolBanner(),
-    para('飲んだワインの番号を押して、品種・国・年を答えます。同じワインに答えられるのは1回だけです。'),
+    para('飲んだワインの番号を選んで、品種・国・年を当ててみましょう。挑戦は1本につき1回です。'),
     todo.length ? h('div', { class: 'bd-grid' }, todo.map(function (b) {
       return h('button', { type: 'button', class: 'bd-no', 'aria-label': b.no + '番に答える', on: { click: function () { openAnswer(b.no); } } },
         h('span', { class: 'bd-no-n' }, String(b.no)), b.label ? h('span', { class: 'bd-no-label' }, b.label) : null, h('span', { class: 'bd-no-owner' }, b.owner));
@@ -939,7 +939,7 @@ function openAnswer(no) {
       } } }, '確かめる')));
   }
   function confirmStep(lists) {
-    var send = h('button', { type: 'button', class: 'bd-btn bd-primary', data: { coolBtn: '1' } }, 'この答えを出す');
+    var send = h('button', { type: 'button', class: 'bd-btn bd-primary', data: { coolBtn: '1' } }, 'この答えで挑戦する');
     send.addEventListener('click', function () {
       act(send, function () {
         return mine('POST', '/tries', { no: no, grape: v.grape, country: v.country, vintage: v.vintage }).then(function (r) {
@@ -958,7 +958,7 @@ function openAnswer(no) {
 }
 function resultView(st, x) {
   return h('div', null, tryCard(st, x, true),
-    h('button', { type: 'button', class: 'bd-btn bd-primary bd-wide', on: { click: function () { closeSheet(); } } }, '次のワインへ'));
+    h('button', { type: 'button', class: 'bd-btn bd-primary bd-wide', on: { click: function () { closeSheet(); } } }, '次の一本を選ぶ'));
 }
 function answerDetail(a) {
   return kv([['生産者', a.producer], ['ワイン名', a.wineName], ['産地', a.region], ['輸入元', a.importer],
