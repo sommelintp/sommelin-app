@@ -3505,7 +3505,7 @@ const restaurant = {
 // デモ定数（'Bistrot Lumière'）なので、実データが要る場面ではこちらを使う（2026-08-05）。
 let storeDisplayName = null;
 // 客用店ページのURL組み立てを1箇所に（loadWineDataとprOpenStorePageで共用＝二重定義でズレない）
-function rwStorePageUrl(uid){ return 'https://sommelintp.github.io/sommelin-app/prototype.html?r=' + uid; }
+function rwStorePageUrl(uid){ return 'https://app.sommelin.com/prototype.html?r=' + uid; }
 
 // ── 店内ワインリスト（実データ: Supabase restaurant_wines。旧デモ配列は廃止） ──
 const RW_SB_URL = 'https://gkhdpzfmqraliwaiubwl.supabase.co';
@@ -5065,7 +5065,7 @@ function closeWineModalBg(e) {
 // 📣 推しカード（D-2: 店→ワインの推し活／D-3: レビュアー発信カード）
 //   SP/total/参考価格等ソムリンの内部評価数値は一切載せない
 // ============================================================
-const OSHI_CARD_APP_URL = 'https://sommelintp.github.io/sommelin-app/';
+const OSHI_CARD_APP_URL = 'https://app.sommelin.com/';
 let oshiCardMode = 'store';   // 'store' | 'reviewer'
 let oshiCardWineId = null, oshiCardNoteId = null, oshiCardBlob2 = null, oshiCardCaption2 = '';
 let oshiCardStoreIg = null, oshiCardReviewer = null;   // reviewer: {name, tierLabel, tierIcon, ig}
@@ -5367,7 +5367,7 @@ async function shareAdminInvite() {
   let uid = null;
   try { const s = JSON.parse(localStorage.getItem('sommelin_session') || 'null'); uid = s && s.user && s.user.id; } catch (e) {}
   if (!uid) { showToast(t('toast_login_unknown')); return; }
-  const link = 'https://sommelintp.github.io/sommelin-app/login.html?ref=' + encodeURIComponent(uid);
+  const link = 'https://app.sommelin.com/login.html?ref=' + encodeURIComponent(uid);
   const text = t('invite_text') + link;
   try {
     if (navigator.share) { await navigator.share({ text, url: link }); }

@@ -5191,7 +5191,7 @@ function mypageInviteLink() {
   let uid = null;
   try { const s = JSON.parse(localStorage.getItem('sommelin_session') || 'null'); uid = s && s.user && s.user.id; } catch (e) {}
   if (!uid) return null;
-  return 'https://sommelintp.github.io/sommelin-app/login.html?ref=' + encodeURIComponent(uid);
+  return 'https://app.sommelin.com/login.html?ref=' + encodeURIComponent(uid);
 }
 function initMypageInvite() {
   const link = mypageInviteLink();

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sommelintp.github.io/sommelin-app/sitemap.xml
+Sitemap: https://app.sommelin.com/sitemap.xml

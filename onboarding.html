@@ -901,7 +901,7 @@ async function connectSNS() {
 function myInviteLink(){
   const u = sessionUser();
   if (!u || !u.id) return null;
-  return 'https://sommelintp.github.io/sommelin-app/login.html?ref=' + encodeURIComponent(u.id);
+  return 'https://app.sommelin.com/login.html?ref=' + encodeURIComponent(u.id);
 }
 
 async function shareInvite() {

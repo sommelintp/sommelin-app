@@ -996,7 +996,7 @@ async function sbSignIn(email, password){
 }
 // 2026-07-08修正: redirect_toを指定しないとSupabase既定のURL（このアプリ外）に飛んでしまい
 // 再設定ページが404になっていた不具合を修正。reset-password.htmlへ誘導する。
-const RESET_REDIRECT_URL = 'https://sommelintp.github.io/sommelin-app/reset-password.html';
+const RESET_REDIRECT_URL = 'https://app.sommelin.com/reset-password.html';
 async function sbRecover(email){ return sbAuth('recover?redirect_to=' + encodeURIComponent(RESET_REDIRECT_URL), { email }); }
 
 async function saveBusinessApplication(payload){
