@@ -3,6 +3,7 @@
    scouter.html（fan）と restaurant_admin.html（store/reviewer）が共用する。
    グローバル変数を一切参照せず、すべて draw(opts) の引数から読む。
    公開API: window.OshiCard.draw(opts) → Promise<Blob>（1080×1920 PNG）
+   opts.name は横文字（あれば）を主役に。opts.nameSub にカタカナの名前を渡すと小さく添える（任意）。
    ═════════════════════════════════════════════════════════════ */
 (function(){
   const W=1080, H=1920;
@@ -88,6 +89,9 @@
     const lh=Math.round(plan.nameSize*1.22);
     items.push({h:lh*plan.nameLines.length+12, draw:t=>{ ctx.font=`700 ${plan.nameSize}px ${SERIF}`; ctx.fillStyle=inkColor;
       plan.nameLines.forEach((ln,i)=>ctx.fillText(ln,W/2,t+lh*(i+1)-Math.round(plan.nameSize*0.18))); }});
+    // 副名（カタカナの銘柄名）: 横文字の下に小さく添える（2026-12-24）
+    if(plan.nameSub) items.push({h:Math.round(plan.nameSubSize*1.7), draw:t=>{ ctx.font=`600 ${plan.nameSubSize}px ${FONT}`; ctx.fillStyle=subColor;
+      ctx.fillText(plan.nameSub,W/2,t+Math.round(plan.nameSubSize*1.1)); }});
     if(plan.subLine) items.push({h:54, draw:t=>{ ctx.font=`600 36px ${FONT}`; ctx.fillStyle=subColor; ctx.fillText(plan.subLine,W/2,t+40); }});
   }
   // MY RATING（100点満点・1点刻み。内部ratingは0〜10のまま×10で整数化）
@@ -160,7 +164,22 @@
       nameSize=s; nameLines=ls.slice(0,3);
       if(ls.length<=3) break;
     }
-    return { producer, vintage, nameSize, nameLines,
+    // 副名: 横文字の銘柄名が主役のとき、カタカナの名前を小さく添える（2026-12-24 オーナー指示
+    // 「横文字が大きくてカタカナをちょっと小さく」＝海外の生産者にも日本の飲み手にも読める）。
+    // 生産者名で始まる重複は主名と同じ流儀で落とす。主名と同じ文字列なら出さない。1行に収める。
+    let nameSub=String(opts.nameSub||'').trim();
+    const producerSub=String(opts.producerSub||'').trim();
+    if(nameSub && producerSub && nameSub.startsWith(producerSub)){
+      const rest=nameSub.slice(producerSub.length).replace(/^[\s,，·・:：-]+/,'');
+      if(rest.length>=2) nameSub=rest;
+    }
+    if(nameSub && nameSub.toLowerCase()===name.toLowerCase()) nameSub='';
+    let nameSubSize=34;
+    if(nameSub){
+      for(const s of [34,30,27]){ nameSubSize=s; ctx.font=`600 ${s}px ${FONT}`; if(ctx.measureText(nameSub).width<=900) break; }
+      while(ctx.measureText(nameSub).width>900 && nameSub.length>6) nameSub=nameSub.replace(/…$/,'').slice(0,-2)+'…';
+    }
+    return { producer, vintage, nameSize, nameLines, nameSub, nameSubSize,
       subLine: [producer?trunc(producer,30):null, vintage||null].filter(Boolean).join('   ·   ') };
   }
 
@@ -330,6 +349,256 @@
     drawFooterLine(ctx,opts,FAINT);
   }
 
+  // fan の選択肢。写真がない overlay と未登録の値は、従来どおり額装へ。
+  const styles=Object.freeze([
+    {name:'framed',   labelJa:'額装', labelEn:'Framed', requiresPhoto:false, cropsPhoto:false},
+    {name:'overlay',  labelJa:'写真全面（切り抜き）', labelEn:'Full photo (cropped)', requiresPhoto:true, cropsPhoto:true},
+    {name:'gazette',  labelJa:'食卓の一面', labelEn:'Table Gazette', requiresPhoto:false, cropsPhoto:false},
+    {name:'nocturne', labelJa:'夜のワインバー', labelEn:'Wine Bar at Night', requiresPhoto:false, cropsPhoto:false},
+    {name:'linen',    labelJa:'リネンの便り', labelEn:'Linen Postcard', requiresPhoto:false, cropsPhoto:false}
+  ].map(Object.freeze));
+
+  // 追加の3型専用。1行の情報は実測して縮小し、札の文字列には省略をかけない。
+  function lineText(ctx,text,x,y,width,size,color,face='600',font=FONT,align='center'){
+    ctx.textAlign=align;
+    ctx.fillStyle=color;
+    ctx.font=face+' '+size+'px '+font;
+    const w=ctx.measureText(text).width;
+    if(w>width) ctx.font=face+' '+Math.max(22,Math.floor(size*width/w))+'px '+font;
+    ctx.fillText(text,x,y,width);
+  }
+  function hairline(ctx,x1,y1,x2,y2,color,weight=2){
+    ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=weight;
+    ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  function signature(ctx,logo,x,y,color){
+    if(logo) drawLogo(ctx,logo,x,y-38,78);
+    ctx.letterSpacing='6px';
+    lineText(ctx,'SOMMELIN',x+(logo?95:0),y+11,300,30,color,'800',FONT,'left');
+    ctx.letterSpacing='0px';
+  }
+  function imprint(ctx,opts,color,y){
+    const address=String(opts.appUrl||'').replace('https://','').replace(/\/$/,'');
+    lineText(ctx,'#Sommelin　'+address,W/2,y,900,25,color);
+  }
+  function greeting(ctx,opts,x,y,w,color,align='center',size=44){
+    if(opts.producerHandle)
+      lineText(ctx,'Cheers from Japan 🍷',x,y,w,size,color,'italic 600','Georgia,serif',align);
+    else lineText(ctx,'ごちそうさまでした 🙏',x,y,w,Math.round(size*.84),color,'700',FONT,align);
+  }
+  function tag(ctx,opts,x,cy,w,bg,fg,center=false){
+    const text='@'+opts.producerHandle;
+    ctx.font='700 37px '+FONT;
+    const bw=Math.min(w,Math.ceil(ctx.measureText(text).width)+64);
+    const left=center?x-bw/2:x;
+    ctx.fillStyle=bg;
+    ctx.beginPath(); ctx.roundRect(left,cy-40,bw,80,center?40:10); ctx.fill();
+    lineText(ctx,text,left+bw/2,cy+13,bw-54,37,fg,'700');
+  }
+  function personalScore(ctx,opts,x,y,ink){
+    ctx.letterSpacing='3px';
+    lineText(ctx,'MY RATING',x,y-34,216,24,ink,'800');
+    ctx.letterSpacing='0px';
+    lineText(ctx,String(Math.round(Number(opts.rating)*10)),x+19,y+52,145,85,ink,'700',SERIF,'right');
+    lineText(ctx,'/100',x+27,y+50,78,30,ink,'600',FONT,'left');
+  }
+
+  // 主名は普通の長さなら最大3行。長い単語が続くときは4行まで使い、なお余るときだけ末尾に…。
+  function titleBlock(ctx,o,style){
+    const p=fanNamePlan(ctx,o);
+    const paper=style==='gazette', night=style==='nocturne';
+    const align=night?'center':'left', x=night?540:paper?68:112;
+    const width=night?884:W-2*x;
+    const ink=night?'#FFF0DC':paper?'#942F25':'#173E37';
+    const sub=night?'#F2CFAC':paper?'#4A2721':'#36544A';
+    const face=night?'italic 700':'700';
+    let name=String(o.name||'').trim();
+    if(p.producer && name.toLowerCase().startsWith(p.producer.toLowerCase())){
+      const rest=name.slice(p.producer.length).replace(/^[\s,，·・:：-]+/,'');
+      if(rest.length>=4) name=rest;
+    }
+    let size,lines;
+    for(size=paper?108:night?94:86;size>=32;size-=4){
+      ctx.font=face+' '+size+'px '+SERIF;
+      lines=wrap(ctx,name,width-14,5);
+      if(lines.length<=3 || (size<=46 && lines.length===4) || size<=34) break;
+    }
+    if(lines.length>4){
+      lines.length=4;
+      let tail=Array.from(lines[3]);
+      while(tail.length && ctx.measureText(tail.join('')+'…').width>width-14) tail.pop();
+      lines[3]=tail.join('')+'…';
+    }
+    const lh=Math.ceil(size*1.17), kana=Math.min(p.nameSubSize,Math.floor(size*.65));
+    const producer=[p.producer,!paper && p.vintage].filter(Boolean).join('   ·   ');
+    const nameH=lines.length*lh;
+    const h=nameH+(p.nameSub?kana+20:0)+(producer?56:0)+(o.storeName?44:0);
+    return {h,vintage:p.vintage,draw(y){
+      lines.forEach((s,i)=>lineText(ctx,s,x,y+size*.94+lh*i,width,size,ink,face,SERIF,align));
+      y+=nameH;
+      if(p.nameSub){ lineText(ctx,p.nameSub,x,y+kana+3,width,kana,sub,'500',FONT,align); y+=kana+20; }
+      if(producer){ lineText(ctx,producer,x,y+41,width,37,night?'#FFDFBC':ink,'700',FONT,align); y+=56; }
+      if(o.storeName) lineText(ctx,'at '+trunc(o.storeName,26),x,y+33,width,30,sub,'500',FONT,align);
+    }};
+  }
+  function contained(photo,width,height){
+    if(!photo) return {w:width,h:Math.min(height,760)};
+    const scale=Math.min(width/photo.naturalWidth,height/photo.naturalHeight);
+    return {w:Math.max(1,Math.round(photo.naturalWidth*scale)),h:Math.max(1,Math.round(photo.naturalHeight*scale))};
+  }
+
+  // 乾杯の線画。写真がない場合だけ、写真の代わりに描画する。
+  function toastDrawing(ctx,x,y,w,h,ink,wine){
+    ctx.save(); ctx.translate(x+w/2,y+h/2);
+    const scale=Math.min(w/690,h/520);
+    ctx.scale(scale,scale); ctx.lineCap='round'; ctx.lineJoin='round';
+    for(const side of [-1,1]){
+      ctx.save(); ctx.scale(side,1); ctx.translate(129,0); ctx.rotate(-.33);
+      ctx.strokeStyle=ink; ctx.lineWidth=5;
+      ctx.beginPath(); ctx.ellipse(0,-169,74,12,0,0,Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-74,-169); ctx.bezierCurveTo(-86,-75,-134,-4,-11,47);
+      ctx.quadraticCurveTo(0,51,0,67); ctx.quadraticCurveTo(0,51,11,47);
+      ctx.bezierCurveTo(134,-4,86,-75,74,-169); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-80,-98); ctx.lineTo(81,-43);
+      ctx.quadraticCurveTo(71,10,0,39); ctx.bezierCurveTo(-76,2,-97,-32,-80,-98);
+      ctx.fillStyle=wine; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-79,-97); ctx.quadraticCurveTo(0,-48,80,-43);
+      ctx.strokeStyle=ink; ctx.lineWidth=3; ctx.stroke();
+      hairline(ctx,0,64,0,184,ink,5);
+      ctx.beginPath(); ctx.moveTo(0,174); ctx.quadraticCurveTo(0,194,-58,198);
+      ctx.bezierCurveTo(-86,210,86,210,58,198); ctx.quadraticCurveTo(0,194,0,174); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-59,-132); ctx.lineTo(-67,-85); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  // 版画風の小枝。写真の左右の余白にだけ置く。
+  function sprig(ctx,x,y,scale,color){
+    ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
+    ctx.strokeStyle=ctx.fillStyle=color; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(0,134); ctx.bezierCurveTo(-30,40,33,-38,0,-130); ctx.stroke();
+    for(let i=0;i<7;i++){
+      const yy=89-32*i;
+      ctx.save(); ctx.translate(10*Math.sin(-yy/55),yy); ctx.scale(i%2?1:-1,1);
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(7,-40,55,-61);
+      ctx.quadraticCurveTo(44,-10,0,0); ctx.fill(); ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 食卓の一面：大見出し、裁ち落とし幅まで広げた写真、朱色の署名欄。
+  function gazette(ctx,o,logo,photo){
+    const red='#982F25', cream='#FFF4DF';
+    const title=titleBlock(ctx,o,'gazette');
+    ctx.fillStyle=cream; ctx.fillRect(0,0,W,H);
+    signature(ctx,logo,65,109,red);
+    if(title.vintage) lineText(ctx,title.vintage,1012,131,400,64,red,'italic 700',SERIF,'right');
+    hairline(ctx,68,177,1012,177,red,5);
+    hairline(ctx,68,189,1012,189,red);
+    const top=222, bottom=1580;
+    const {w,h}=contained(photo,W,bottom-top-title.h-70);
+    const free=bottom-top-title.h-h;
+    title.draw(top+free*.36);
+    const y=bottom-h;
+    ctx.fillStyle='#F2D6B9'; ctx.fillRect(0,y,W,h);
+    if(photo) ctx.drawImage(photo,(W-w)/2,y,w,h);
+    else toastDrawing(ctx,0,y,W,h,red,'#B34432');
+    if(W-w>260){
+      const s=Math.min((W-w)/330,h/450);
+      sprig(ctx,(W-w)/4,y+h/2,s,red); sprig(ctx,W-(W-w)/4,y+h/2,-s,red);
+    }
+    ctx.fillStyle=red; ctx.fillRect(0,bottom,W,H-bottom);
+    const width=o.showScore?652:934;
+    greeting(ctx,o,68,o.producerHandle?1666:1720,width,cream,'left',55);
+    if(o.producerHandle) tag(ctx,o,68,1750,width,cream,red);
+    if(o.showScore){
+      hairline(ctx,753,1632,753,1783,'#E0A68E');
+      personalScore(ctx,o,888,1709,cream);
+    }
+    hairline(ctx,68,1820,1012,1820,'#E0A68E');
+    imprint(ctx,o,cream,1871);
+  }
+
+  // 夜のワインバー：銅色のアーチと写真を上下に分ける。暗い写真にもフィルターは掛けない。
+  function nocturne(ctx,o,logo,photo){
+    const copper='#D7A176', cream='#FFF0DC';
+    const title=titleBlock(ctx,o,'nocturne');
+    const bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#251825'); bg.addColorStop(.65,'#3D1827'); bg.addColorStop(1,'#231521');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    const top=246, end=1796;
+    const scoreH=o.showScore?108:0, tagH=o.producerHandle?108:0;
+    const {w,h}=contained(photo,940,end-top-title.h-scoreH-tagH-140);
+    const space=end-top-h-title.h-scoreH-tagH-60;
+    const py=top+Math.round((space-80)*.23);
+    for(const inset of [33,46]){
+      ctx.strokeStyle=copper; ctx.lineWidth=inset===33?3:1.5;
+      ctx.beginPath(); ctx.moveTo(inset,1818);
+      ctx.lineTo(inset,py); ctx.bezierCurveTo(inset,inset-37,W-inset,inset-37,W-inset,py);
+      ctx.lineTo(W-inset,1818); ctx.stroke();
+    }
+    const head=py/2+21;
+    if(logo) drawLogo(ctx,logo,495,head-59,90);
+    ctx.letterSpacing='8px'; lineText(ctx,'SOMMELIN',540,head+65,440,28,cream,'800'); ctx.letterSpacing='0px';
+    if(photo) ctx.drawImage(photo,(W-w)/2,py,w,h);
+    else toastDrawing(ctx,70,py,w,h,copper,'#C75C54');
+    let y=py+h+(space-(py-top))*.49;
+    title.draw(y); y+=title.h+(space-(py-top))*.51;
+    if(o.showScore){
+      hairline(ctx,210,y+39,382,y+39,copper);
+      hairline(ctx,698,y+39,870,y+39,copper);
+      personalScore(ctx,o,540,y+42,cream); y+=scoreH;
+    }
+    if(o.producerHandle){ tag(ctx,o,540,y+52,890,'#F6D3B1','#45182A',true); y+=tagH; }
+    greeting(ctx,o,540,y+43,850,cream);
+    hairline(ctx,46,1818,1034,1818,copper);
+    imprint(ctx,o,'#F3D4B9',1871);
+  }
+
+  // リネンの便り：格子のテーブルクロスに置いた写真と、別紙のメモ。
+  function linen(ctx,o,logo,photo){
+    const ink='#194D41', paper='#FFFCF2';
+    const title=titleBlock(ctx,o,'linen');
+    ctx.fillStyle='#E6E6D0'; ctx.fillRect(0,0,W,H);
+    for(const across of [false,true]){
+      ctx.save();
+      if(across) ctx.transform(0,1,1,0,0,0);
+      for(let i=0;i<H;i+=110){
+        ctx.fillStyle='rgba(52,103,84,.16)'; ctx.fillRect(i,0,52,H);
+        ctx.fillStyle='rgba(52,103,84,.32)'; ctx.fillRect(i+6,0,2,H); ctx.fillRect(i+44,0,2,H);
+      }
+      ctx.restore();
+    }
+    const details=o.showScore || o.producerHandle;
+    const noteH=title.h+202+(details?186:0);
+    const noteTop=1818-noteH;
+    const {w,h}=contained(photo,922,noteTop-251);
+    const cy=(noteTop+12)/2;
+    ctx.save(); ctx.translate(540,cy); ctx.rotate(-.047);
+    const matW=Math.max(w+52,644);
+    ctx.shadowColor='rgba(27,44,29,.28)'; ctx.shadowOffsetY=12; ctx.shadowBlur=22;
+    ctx.fillStyle=paper; ctx.fillRect(-matW/2,-h/2-76,matW,h+152);
+    ctx.shadowColor='transparent';
+    if(photo) ctx.drawImage(photo,-w/2,-h/2-50,w,h);
+    else toastDrawing(ctx,-w/2,-h/2-50,w,h,ink,'#A0403C');
+    greeting(ctx,o,0,h/2+31,matW-48,ink,'center',48);
+    ctx.restore();
+    ctx.save(); ctx.shadowColor='rgba(27,44,29,.22)'; ctx.shadowOffsetY=8; ctx.shadowBlur=18;
+    ctx.fillStyle=paper; ctx.fillRect(56,noteTop,968,noteH); ctx.restore();
+    signature(ctx,logo,108,noteTop+76,ink);
+    hairline(ctx,112,noteTop+138,968,noteTop+138,'#809889');
+    title.draw(noteTop+162);
+    if(details){
+      const y=noteTop+title.h+202;
+      ctx.save(); ctx.setLineDash([10,9]); hairline(ctx,112,y,968,y,'#809889'); ctx.restore();
+      if(o.producerHandle) tag(ctx,o,112,y+91,o.showScore?603:856,ink,paper);
+      if(o.showScore) personalScore(ctx,o,o.producerHandle?853:540,y+91,ink);
+    }
+    imprint(ctx,o,'#153D34',1880);
+  }
+
+  const fanLayouts={gazette,nocturne,linen};
+
   async function draw(opts){
     opts=opts||{};
     const assetBase=opts.assetBase||'assets/sommelin/';
@@ -341,6 +610,9 @@
       drawStore(ctx,opts,logo);
     }else if(opts.template==='reviewer'){
       drawReviewer(ctx,opts,logo);
+    }else if(typeof opts.photoStyle==='string' && Object.prototype.hasOwnProperty.call(fanLayouts,opts.photoStyle)){
+      const photo=opts.photoDataUrl?await loadImg(opts.photoDataUrl):null;
+      fanLayouts[opts.photoStyle](ctx,opts,logo,photo);
     }else if(opts.photoStyle==='overlay' && opts.photoDataUrl){
       // photoStyle: 'framed'(既定・額装=ノートリミング) | 'overlay'(写真全面=ユーザー選択時のみ)
       await drawFanOverlay(ctx,opts,logo);
@@ -352,5 +624,5 @@
     return new Promise(res=>cv.toBlob(res,'image/png'));
   }
 
-  window.OshiCard = { draw };
+  window.OshiCard = { draw, styles };
 })();

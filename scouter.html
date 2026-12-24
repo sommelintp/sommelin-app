@@ -269,9 +269,11 @@ body{
 .oshi-photo-retake{display:block;margin:8px auto 0;padding:9px 16px;border:1.5px solid #ddd;border-radius:var(--r-pill);background:#fff;color:#555;font-size:12.5px;font-weight:700;cursor:pointer;}
 .oshi-score-row{display:flex;align-items:center;justify-content:space-between;background:#faf7f4;border-radius:12px;padding:13px 16px;margin:16px 0 6px;cursor:pointer;}
 /* カードのパターン選択（2026-07-24: 額装/写真全面） */
-.oshi-style-seg{display:flex;background:#faf7f4;border:1.5px solid #eee;border-radius:var(--r-card);padding:4px;margin:14px 0 0;}
-.oshi-style-seg button{flex:1;border:none;background:none;color:#8a7360;font-size:13px;font-weight:700;padding:9px 8px;border-radius:10px;cursor:pointer;font-family:inherit;}
+.oshi-style-seg{display:flex;flex-wrap:wrap;gap:4px;background:#faf7f4;border:1.5px solid #eee;border-radius:var(--r-card);padding:4px;margin:14px 0 0;}
+.oshi-style-seg button{flex:1 1 40%;min-height:44px;border:none;background:none;color:#8a7360;font-size:13px;font-weight:700;padding:9px 8px;border-radius:10px;cursor:pointer;font-family:inherit;}
 .oshi-style-seg button.on{background:var(--burgundy);color:#fff;}
+.oshi-style-seg button:disabled{opacity:.4;cursor:default;}
+.oshi-style-cap{font-size:12px;font-weight:700;color:#8a7360;text-align:left;margin:14px 0 -8px;}
 .oshi-score-row span:first-child{font-size:13.5px;font-weight:700;color:var(--wine-ink);}
 .oshi-switch{position:relative;display:inline-block;width:44px;height:26px;flex-shrink:0;}
 .oshi-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1;}
@@ -288,6 +290,9 @@ body{
 .oshi-ig-no{padding:9px 14px;border:1.5px solid #ddd;border-radius:10px;background:#fff;color:#888;font-weight:700;font-size:12.5px;cursor:pointer;}
 .oshi-ig-link{background:none;border:none;color:var(--burgundy);font-size:11.5px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0 0;}
 .oshi-ig-manual{display:flex;gap:6px;margin-top:10px;}
+.oshi-ig-note{font-size:11.5px;line-height:1.55;color:#8a7a6e;margin-top:6px;}
+.oshi-ig-sure{display:flex;align-items:center;gap:9px;min-height:44px;font-size:12.5px;font-weight:700;color:var(--wine-ink);cursor:pointer;}
+.oshi-ig-sure input{width:20px;height:20px;flex:none;accent-color:var(--burgundy);}
 .oshi-ig-manual input{flex:1;border:1.5px solid #eee;border-radius:8px;padding:8px 10px;font-size:12.5px;font-family:inherit;box-sizing:border-box;}
 .oshi-store-input{width:100%;border:1.5px solid #eee;border-radius:8px;padding:8px 10px;font-size:12.5px;font-family:inherit;box-sizing:border-box;}
 .oshi-store-input+.oshi-store-input{margin-top:8px;}
@@ -334,7 +339,7 @@ body{
 #err .e2{font-size:12px;color:rgba(255,255,255,.7);line-height:1.7;}
 </style>
 <link rel="stylesheet" href="assets/sommelin-ui.css?v=20260730">
-<script src="assets/oshi-card.js?v=20260724e"></script>
+<script src="assets/oshi-card.js?v=20261224a"></script>
 <script src="assets/wine-display.js?v=20260818"></script>
 <script src="assets/arena-utils.js?v=1"></script>
 <!-- 2026-07-27 セキュリティ監査対応: getAnonAccessToken/authFetch/linkDeviceIfLoggedInの単一ソース -->
@@ -558,6 +563,8 @@ const I18N = {
     oshi_style_overlay: '📷 写真全面',
     oshi_style_to_overlay: '📷 写真全面で作り直す',
     oshi_style_to_framed: '🖼 額装で作り直す',
+    oshi_style_cap: 'カードの型',
+    oshi_style_next: 'ほかの型で作り直す（次：{n}）',
     oshi_ig_confirmed: '投稿用の@メンションを設定しました',
     oshi_ig_invalid: 'ハンドルの形式が正しくありません',
     oshi_making: 'カードを作成中…',
@@ -629,6 +636,10 @@ const I18N = {
     change_label: '変更',
     ig_confirm_q: 'この生産者のInstagramはこちらですか？',
     ig_view_profile: '@{n} のプロフィールを見る ↗',
+    ig_check_note: 'タグを付ける前に、プロフィールを開いて、この生産者のページかを確かめてください。ちがっていたら「変更」から直せます',
+    ig_pending_note: 'まだ確かめていない候補です。開いて、生産者の公式のページだと確かめてから「はい」を押してください',
+    ig_manual_sure: 'プロフィールを開いて、この生産者だと確かめました',
+    ig_manual_sure_first: '先にプロフィールを開いて確かめ、印を付けてください',
     ig_yes: 'はい、合っています',
     ig_no: '違う',
     ig_manual_entry: '自分で入力する',
@@ -785,6 +796,8 @@ const I18N = {
     oshi_style_overlay: '📷 Full photo',
     oshi_style_to_overlay: '📷 Remake with full photo',
     oshi_style_to_framed: '🖼 Remake framed',
+    oshi_style_cap: 'Card style',
+    oshi_style_next: 'Try another style (next: {n})',
     oshi_ig_confirmed: 'Mention saved for your post',
     oshi_ig_invalid: 'That doesn\'t look like a valid handle',
     oshi_making: 'Creating your card…',
@@ -856,6 +869,10 @@ const I18N = {
     change_label: 'Change',
     ig_confirm_q: 'Is this the producer\'s Instagram?',
     ig_view_profile: 'View @{n}\'s profile ↗',
+    ig_check_note: 'Before tagging, open the profile and check it really is this producer. If not, tap Change to fix it.',
+    ig_pending_note: 'This is an unchecked suggestion. Open it and make sure it is the producer\'s official page before tapping Yes.',
+    ig_manual_sure: 'I opened the profile and checked it is this producer',
+    ig_manual_sure_first: 'Open the profile, check it, then tick the box first',
     ig_yes: 'Yes, that\'s right',
     ig_no: 'No',
     ig_manual_entry: 'Enter it myself',
@@ -1690,7 +1707,16 @@ async function loadSimilar(b){
 let curOshiBottle=null, oshiLikeId=null, oshiHandle=null, oshiRating=8.0, oshiCardBlob=null, oshiCaption='';
 let oshiPhotoDataUrl=null, oshiShowScore=false; // 2026-07-09: 推しカードv2（自分の写真・点数はデフォルト非表示）
 // 2026-07-24: カードのパターン選択（framed=額装・ノートリミング / overlay=写真全面）。選択は端末に記憶
-let oshiCardStyle=(function(){ try{ return localStorage.getItem('somm_card_style')==='overlay'?'overlay':'framed'; }catch(e){ return 'framed'; } })();
+let oshiCardStyle=(function(){ try{ return localStorage.getItem('somm_card_style')||'framed'; }catch(e){ return 'framed'; } })();
+// 絵の型の一覧は、絵の道具（oshi-card.js）が持つ。道具が古いときは、いままでの2つ
+function oshiStyleList(){
+  const l=window.OshiCard && Array.isArray(OshiCard.styles) && OshiCard.styles.length ? OshiCard.styles : null;
+  return l || [{name:'framed',labelJa:'額装',labelEn:'Framed',requiresPhoto:false},{name:'overlay',labelJa:'写真全面',labelEn:'Full photo',requiresPhoto:true}];
+}
+function oshiStyleLabel(st){ return (LANG==='ja'?st.labelJa:st.labelEn)||st.name; }
+// いま選べる型（写真が要る型は、写真があるときだけ）
+function oshiStyleUsable(){ return oshiStyleList().filter(st=>!st.requiresPhoto || !!oshiPhotoDataUrl); }
+function oshiStyleCurrent(){ const u=oshiStyleUsable(); return u.find(st=>st.name===oshiCardStyle) || u[0]; }
 let oshiIgSuggestion=null, oshiIgStatus='none', oshiIgPollTimer=null, oshiIgManualOpen=false; // 生産者IGのオンデマンド解決
 let oshiStoreQuery='', oshiStoreResults=[], oshiStoreSelected=null, oshiStoreManualOpen=false, oshiStoreSearchTimer=null; // 2026-07-10: 推しカードD-1「どこで飲みましたか」
 let oshiNearbyStatus='idle', oshiNearbyItems=[]; // 2026-07-24 P1: 位置情報→近隣店候補（GPS→Google Places）
@@ -1707,6 +1733,9 @@ function oshiWineInfo(){
     w,
     name:    w ? (w.nameEn||w.name)         : ([id.producer,id.wine].filter(Boolean).join(' ')||'このワイン'),
     producer:w ? (w.producerEn||w.producer) : (id.producer||''),
+    // 推しカード: 横文字を大きく・カタカナを小さく添える（横文字が無い銘柄では出さない）
+    nameSub:     (w && w.nameEn && w.name && w.name!==w.nameEn) ? w.name : '',
+    producerSub: (w && w.producerEn && w.producer && w.producer!==w.producerEn) ? w.producer : '',
     vintage: (w ? w.vintage : id.vintage)||'',
     // 2026-08-18(DB No.31): 画面の年は vintageDisplay（[2020]→2020・NV(2022)はロット年を残す）
     // 送信値(vintage)は変えない。APIに渡る値と画面の見た目を勝手に食い違わせないため、
@@ -2001,10 +2030,8 @@ function oshiCardSetup(){
 
       <div id="oshiStoreBlock">${oshiStoreBlockHtml()}</div>
 
-      <div class="oshi-style-seg">
-        <button id="oshiStyleFramed" class="${oshiCardStyle==='framed'?'on':''}" onclick="oshiPickStyle('framed')">${t('oshi_style_framed')}</button>
-        <button id="oshiStyleOverlay" class="${oshiCardStyle==='overlay'?'on':''}" onclick="oshiPickStyle('overlay')">${t('oshi_style_overlay')}</button>
-      </div>
+      <div class="oshi-style-cap">${t('oshi_style_cap')}</div>
+      <div class="oshi-style-seg" id="oshiStyleSeg">${oshiStyleSegHtml()}</div>
 
       <label class="oshi-score-row">
         <span>${t('oshi_card_showscore')}</span>
@@ -2026,6 +2053,8 @@ function oshiIgBlockHtml(){
     return `<div class="oshi-ig-block">
       <div class="oshi-ig-row"><span>${t('ig_notify_confirmed').replace('{n}', esc(oshiHandle))}</span>
         <button class="oshi-ig-link" style="padding:0" onclick="oshiIgManualOpen=true;oshiRenderIgBlock()">${t('change_label')}</button></div>
+      <a class="oshi-ig-profile" style="margin:8px 0 0" href="https://instagram.com/${escAttr(oshiHandle)}" target="_blank" rel="noopener">${t('ig_view_profile').replace('{n}', esc(oshiHandle))}</a>
+      <div class="oshi-ig-note">${t('ig_check_note')}</div>
       ${oshiIgManualOpen?oshiIgManualInputHtml():''}
     </div>`;
   }
@@ -2038,6 +2067,7 @@ function oshiIgBlockHtml(){
         <button class="oshi-ig-yes" onclick="oshiConfirmIg('${escAttr(h)}')">${t('ig_yes')}</button>
         <button class="oshi-ig-no" onclick="oshiRejectIg('${escAttr(h)}')">${t('ig_no')}</button>
       </div>
+      <div class="oshi-ig-note">${t('ig_pending_note')}</div>
       ${oshiIgManualOpen?oshiIgManualInputHtml():`<button class="oshi-ig-link" onclick="oshiIgManualOpen=true;oshiRenderIgBlock()">${t('ig_manual_entry')}</button>`}
     </div>`;
   }
@@ -2052,9 +2082,29 @@ function oshiIgBlockHtml(){
 }
 function oshiIgManualInputHtml(){
   return `<div class="oshi-ig-manual">
-    <input type="text" id="oshiIgManualInput" placeholder="${escAttr(t('ig_manual_placeholder'))}">
+    <input type="text" id="oshiIgManualInput" placeholder="${escAttr(t('ig_manual_placeholder'))}" oninput="oshiIgManualPreview()">
     <button class="oshi-ig-yes" style="flex:none;padding:9px 14px;" onclick="oshiSubmitManualIg()">${t('save_label')}</button>
+  </div>
+  <div id="oshiIgManualCheck" style="display:none;margin-top:8px">
+    <a class="oshi-ig-profile" id="oshiIgManualLink" style="margin-bottom:2px" target="_blank" rel="noopener"></a>
+    <label class="oshi-ig-sure"><input type="checkbox" id="oshiIgManualSure"><span>${t('ig_manual_sure')}</span></label>
   </div>`;
+}
+// 入力から @ の名前だけを取り出す（instagram.com/… の住所でもよい）。形がちがえば空
+function oshiIgParseHandle(v){
+  const raw=String(v||'').trim(), m=raw.match(/instagram\.com\/([A-Za-z0-9_.]{1,30})/i);
+  const h=(m?m[1]:raw).replace(/^@/,'');
+  return /^[A-Za-z0-9_.]{1,30}$/.test(h)?h:'';
+}
+// 入れた名前のプロフィールを、その場で開いて確かめられるようにする（書きかえたら印は外す）
+function oshiIgManualPreview(){
+  const h=oshiIgParseHandle((document.getElementById('oshiIgManualInput')||{}).value);
+  const box=document.getElementById('oshiIgManualCheck'), a=document.getElementById('oshiIgManualLink'), sure=document.getElementById('oshiIgManualSure');
+  if(!box||!a) return;
+  if(sure) sure.checked=false;
+  if(!h){ box.style.display='none'; return; }
+  a.href='https://instagram.com/'+h; a.textContent=t('ig_view_profile').replace('{n}', h);
+  box.style.display='block';
 }
 function oshiRenderIgBlock(){
   const el=document.getElementById('oshiIgBlock'); if(el) el.innerHTML=oshiIgBlockHtml();
@@ -2100,6 +2150,10 @@ async function oshiSubmitManualIg(){
   const info=oshiWineInfo();
   const val=(document.getElementById('oshiIgManualInput')||{}).value||'';
   if(!val.trim()) return;
+  // まちがえると別の人に届く。プロフィールを開いて確かめた、の印が付くまで保存しない
+  if(!oshiIgParseHandle(val)){ toast(t('oshi_ig_invalid')); return; }
+  const sure=document.getElementById('oshiIgManualSure');
+  if(!sure || !sure.checked){ oshiIgManualPreview(); toast(t('ig_manual_sure_first')); return; }
   try{
     const r=await authFetch(API_BASE+'/api/producer-ig/confirm',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({producer:info.producer,handle:val.trim(),action:'replace'})});
@@ -2305,17 +2359,29 @@ function oshiResolveStoreInfo(){
 function oshiPickPhoto(){
   const el=document.getElementById('oshiPhotoInput'); if(el) el.click();
 }
-// カードのパターン選択（2026-07-24）。再レンダーせずクラスだけ切り替え＝入力途中の店名等を消さない
-function oshiPickStyle(s){
-  oshiCardStyle=(s==='overlay')?'overlay':'framed';
-  try{ localStorage.setItem('somm_card_style',oshiCardStyle); }catch(e){}
-  const f=document.getElementById('oshiStyleFramed'), o=document.getElementById('oshiStyleOverlay');
-  if(f) f.classList.toggle('on',oshiCardStyle==='framed');
-  if(o) o.classList.toggle('on',oshiCardStyle==='overlay');
+// カードの型の選択。再レンダーせず、型のボタンだけ描き直す＝入力途中の店名等を消さない
+function oshiStyleSegHtml(){
+  const cur=oshiStyleCurrent();
+  return oshiStyleList().map(st=>{
+    const off=st.requiresPhoto && !oshiPhotoDataUrl;
+    return `<button data-style="${escAttr(st.name)}" class="${cur&&cur.name===st.name?'on':''}" ${off?'disabled':''} onclick="oshiPickStyle('${escAttr(st.name)}')">${esc(oshiStyleLabel(st))}</button>`;
+  }).join('');
 }
-// プレビューから1タップでもう一方のパターンに作り直す（見比べ用）
+function oshiPickStyle(s){
+  if(!oshiStyleList().some(st=>st.name===s)) s='framed';
+  oshiCardStyle=s;
+  try{ localStorage.setItem('somm_card_style',oshiCardStyle); }catch(e){}
+  const seg=document.getElementById('oshiStyleSeg'); if(seg) seg.innerHTML=oshiStyleSegHtml();
+}
+// プレビューから1タップで、次の型に作り直す（見比べ用。写真が要る型は、写真があるときだけ回る）
+function oshiNextStyle(){
+  const u=oshiStyleUsable(), cur=oshiStyleCurrent();
+  const i=u.findIndex(st=>cur&&st.name===cur.name);
+  return u.length>1 ? u[(i+1)%u.length] : null;
+}
 function oshiSwitchStyle(){
-  oshiPickStyle(oshiCardStyle==='framed'?'overlay':'framed');
+  const nx=oshiNextStyle(); if(!nx) return;
+  oshiPickStyle(nx.name);
   oshiMakeCard();
 }
 function oshiOnPhotoSelected(e){
@@ -2328,6 +2394,7 @@ function oshiOnPhotoSelected(e){
     const prev=document.getElementById('oshiPhotoPreview'); if(prev) prev.src=oshiPhotoDataUrl;
     const wrap=document.getElementById('oshiPhotoPreviewWrap'); if(wrap) wrap.style.display='block';
     const pick=document.getElementById('oshiPhotoPickWrap'); if(pick) pick.style.display='none';
+    const seg=document.getElementById('oshiStyleSeg'); if(seg) seg.innerHTML=oshiStyleSegHtml(); // 写真が要る型を選べるようにする
   };
   reader.readAsDataURL(file);
 }
@@ -2348,8 +2415,8 @@ async function oshiMakeCard(){
   try{ await navigator.clipboard.writeText(oshiCaption); }catch(e){}
   try{
     const blob=await OshiCard.draw({
-      template:'fan', photoStyle: oshiCardStyle,
-      name: info.name, producer: info.producer, vintage: info.vintage,
+      template:'fan', photoStyle: (oshiStyleCurrent()||{name:'framed'}).name,
+      name: info.name, nameSub: info.nameSub, producerSub: info.producerSub, producer: info.producer, vintage: info.vintage,
       photoDataUrl: oshiPhotoDataUrl, showScore: oshiShowScore, rating: oshiRating,
       producerHandle: oshiHandle, storeName: oshiStoreResolved?oshiStoreResolved.name:null,
       officialIg: OSHI_OFFICIAL_IG, appUrl: OSHI_APP_URL,
@@ -2371,8 +2438,9 @@ async function oshiMakeCard(){
     document.getElementById('oshiCloseBtn').textContent=t('oshi_close');
     // スタイル切替は写真ありの時だけ（クラシック版にはパターンが無い）
     const swBtn=document.getElementById('oshiStyleSwitchBtn');
-    swBtn.style.display=oshiPhotoDataUrl?'':'none';
-    swBtn.textContent=t(oshiCardStyle==='framed'?'oshi_style_to_overlay':'oshi_style_to_framed');
+    const nxSt=oshiNextStyle();
+    swBtn.style.display=nxSt?'':'none';
+    if(nxSt) swBtn.textContent=t('oshi_style_next').replace('{n}', oshiStyleLabel(nxSt));
     document.getElementById('oshiOverlay').classList.add('on');
     closeSheet();
     if(window.sommLog) sommLog('oshi_card_open',{hasHandle:!!oshiHandle, style:oshiCardStyle});
