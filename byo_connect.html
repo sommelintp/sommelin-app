@@ -219,6 +219,10 @@ async function approve(){
       if (!ns || res.unauth) { goLogin(); return; }
     }
     try { sessionStorage.removeItem(REQ_KEY); } catch(e){}
+    // 戻り先は https（か、手元の http://localhost）だけ。ほかの種類の住所へは移らない
+    let okBack = false;
+    try { const u = new URL(res.redirect); okBack = u.protocol === 'https:' || (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')); } catch (e) {}
+    if (!okBack) { btn.disabled = false; btn.textContent = t('approve'); showErr(t('err_fail')); return; }
     window.location.href = res.redirect;   // Claudeのコールバックへ戻す
   } catch (e) {
     btn.disabled = false; btn.textContent = t('approve');

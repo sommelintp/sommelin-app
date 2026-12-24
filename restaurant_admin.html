@@ -3669,7 +3669,7 @@ async function loadWineData(){
       const rows = await rs.json();
       const pub = rows.length ? rows[0].is_public !== false : true;
       restaurant.isPrivate = !pub;
-      const t = document.getElementById('privacyToggle'); if (t) t.checked = pub;
+      const tgl = document.getElementById('privacyToggle'); if (tgl) tgl.checked = pub;
       document.getElementById('privacyIcon').textContent = pub ? '🔓' : '🔒';
       document.getElementById('privacyStatus').textContent = pub ? t('privacy_public') : t('privacy_private');
       document.getElementById('privacyWarning').classList.toggle('show', !pub);
@@ -5594,7 +5594,7 @@ async function publishStock() {
     try { await rwFetch('profiles?id=eq.' + uid, { method:'PATCH', body: JSON.stringify({ instagram: ig || null }) }); } catch (e2) {}
   } catch (e) { showToast(t('toast_publish_fail')); return; }
   restaurant.isPrivate = false;
-  const t = document.getElementById('privacyToggle'); if (t) t.checked = true;
+  const tgl = document.getElementById('privacyToggle'); if (tgl) tgl.checked = true;
   document.getElementById('privacyIcon').textContent = '🔓';
   document.getElementById('privacyStatus').textContent = t('privacy_public');
   showToast(t('toast_published_as').replace('{name}', name));
@@ -6721,11 +6721,12 @@ async function uploadHeaderLogo(file){
         });
         if(!r.ok) throw 0;
         const url=RW_SB_URL+'/storage/v1/object/public/avatars/'+uid+'/logo.jpg?v='+Date.now();
-        await fetch(RW_SB_URL+'/rest/v1/profiles?id=eq.'+uid,{
+        const r2=await fetch(RW_SB_URL+'/rest/v1/profiles?id=eq.'+uid,{
           method:'PATCH',
           headers:{ apikey:RW_SB_KEY, Authorization:'Bearer '+(rwToken()||''), 'Content-Type':'application/json' },
           body: JSON.stringify({ avatar_url:url })
         });
+        if(!r2.ok) throw 0;   // 保存できていないのに「変更しました」と出さない
         let p={}; try{ p=JSON.parse(localStorage.getItem('sommelin_profile')||'{}'); }catch(e){}
         p.avatar_url=url;
         localStorage.setItem('sommelin_profile',JSON.stringify(p));

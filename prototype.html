@@ -4584,8 +4584,8 @@ function renderEventList() {
           <span class="event-type-tag ${ev.tag}">${t('evtype_' + ev.type)}</span>
           ${ev.isNew ? '<span class="event-new-badge">NEW</span>' : ''}
           ${rsvpStateOf(ev) === 'done' ? `<span class="event-rsvp-badge">${t('badge_rsvped')}</span>` : ''}
-          <div class="event-name">${ev.name}</div>
-          <div class="event-meta">⏰ ${ev.time} &nbsp;|&nbsp; 📍 ${ev.venue.split(' ')[0]}</div>
+          <div class="event-name">${escE(ev.name)}</div>
+          <div class="event-meta">⏰ ${escE(ev.time)} &nbsp;|&nbsp; 📍 ${escE(String(ev.venue || '').split(' ')[0])}</div>
           <div class="event-wines-preview">${winesHtml}</div>
         </div>
       </div>`;
@@ -4715,8 +4715,8 @@ function openCalDay(dayNum) {
          style="display:flex;gap:10px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--border);cursor:pointer;">
       <span class="event-type-tag ${ev.tag}" style="flex-shrink:0;">${t('evtype_' + ev.type)}</span>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ev.name}</div>
-        <div style="font-size:11.5px;color:var(--text-sub);">⏰ ${ev.time}${done ? ` <span class="event-rsvp-badge">${t('badge_rsvped')}</span>` : ''}</div>
+        <div style="font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escE(ev.name)}</div>
+        <div style="font-size:11.5px;color:var(--text-sub);">⏰ ${escE(ev.time)}${done ? ` <span class="event-rsvp-badge">${t('badge_rsvped')}</span>` : ''}</div>
       </div>
       <span style="color:var(--text-sub);">›</span>
     </div>`;

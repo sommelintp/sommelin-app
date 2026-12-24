@@ -896,10 +896,10 @@ async function loadLocalStores(q) {
             <div class="lstore-name">${escHtml(store.name)}</div>
             <div class="lstore-meta">${t('registered_store')}${store.addr ? '　📍 ' + escHtml(store.addr) : ''}</div>
           </div>
-          <button class="lstore-inquiry" onclick="inquireStore('${oid}','${escHtml(store.name)}')">${t('inquiry_btn')}</button>
+          <button class="lstore-inquiry" data-sid="${escHtml(oid)}" data-name="${escHtml(store.name)}" onclick="inquireStore(this.dataset.sid,this.dataset.name)">${t('inquiry_btn')}</button>
         </div>
         ${store.wines.map(w => {
-          const price = w.price_bottle || w.price_glass || 0;
+          const price = Number(w.price_bottle || w.price_glass) || 0;
           const priceType = (w.price_bottle && w.price_glass) ? t('type_bottle_glass') : (w.price_glass ? t('type_glass') : t('type_bottle'));
           return `
         <div class="lstore-wine">
@@ -920,7 +920,7 @@ async function loadLocalStores(q) {
 }
 
 function inquireStore(sid, storeName) {
-  showQuickModal(`${t('inquiry_modal_open')}${storeName}${t('inquiry_modal_close')}`, t('inquiry_modal_body'));
+  showQuickModal(`${t('inquiry_modal_open')}${escHtml(storeName)}${t('inquiry_modal_close')}`, t('inquiry_modal_body'));
 }
 function showQuickModal(title, msg) {
   const m = document.createElement('div');
@@ -941,7 +941,7 @@ function clearResults() {
 }
 
 function escHtml(s) {
-  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 </script>
 <script>

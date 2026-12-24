@@ -2796,11 +2796,12 @@ async function uploadHeaderLogo(file){
         });
         if(!r.ok) throw 0;
         const url=HDR_SB_URL+'/storage/v1/object/public/avatars/'+uid+'/logo.jpg?v='+Date.now();
-        await fetch(HDR_SB_URL+'/rest/v1/profiles?id=eq.'+uid,{
+        const r2=await fetch(HDR_SB_URL+'/rest/v1/profiles?id=eq.'+uid,{
           method:'PATCH',
           headers:{ apikey:HDR_SB_KEY, Authorization:'Bearer '+hdrToken(), 'Content-Type':'application/json' },
           body: JSON.stringify({ avatar_url:url })
         });
+        if(!r2.ok) throw 0;   // 保存できていないのに「変更しました」と出さない
         let p={}; try{ p=JSON.parse(localStorage.getItem('sommelin_profile')||'{}'); }catch(e){}
         p.avatar_url=url;
         localStorage.setItem('sommelin_profile',JSON.stringify(p));
