@@ -981,14 +981,15 @@ const API_BASE = (()=>{
   return localStorage.getItem('somm_api_base') || prod;
 })();
 
-// ── Supabase（ユーザー操作の記録のみ。publishable キー＝anon・RLSでinsert限定） ──
-const SB_URL = 'https://gkhdpzfmqraliwaiubwl.supabase.co';
-const SB_KEY = 'sb_publishable_p-8MZjT4azg59TAtQgChhA___PLMlDV';
+// ── 操作の記録 ──
+// 操作の記録は、サーバーの受け口へ送る（表へ直には足さない）。失敗しても、画面は止めない。
+// keepalive: すぐあとにページを移っても、送りかけの記録が切れないようにする
 async function logAction(ev){
   try{
-    await fetch(SB_URL+'/rest/v1/scan_events',{
+    await fetch(API_BASE+'/api/scan-events',{
       method:'POST',
-      headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Prefer':'return=minimal'},
+      keepalive:true,
+      headers:{'Content-Type':'application/json'},
       body: JSON.stringify(ev)
     });
   }catch(e){}
@@ -1529,7 +1530,7 @@ function renderShelfCard(b){
       <button class="sh-like" onclick="oshiStart()">${t('like_btn')}</button>
       <button class="sh-like" style="background:#fff;color:var(--burgundy);border:1.5px solid var(--burgundy);margin-top:8px;" onclick="cellarAddStart()">${t('cellar_add_btn')}</button>
       <div class="sh-btns">
-        <button class="sh-main" onclick="buy(${jsq(w.name||'')}, ${w.id})">${t('buy_search_label')}</button>
+        <button class="sh-main" onclick="buy(${jsq(w.name||'')}, ${jsq(w.id)})">${t('buy_search_label')}</button>
         <button class="sh-sub" onclick="closeSheet()">${t('close_label')}</button>
       </div>`;
   } else {
@@ -1691,7 +1692,7 @@ async function loadSimilar(b){
     // （見出しを作り替えるかどうかは★の分布再設計と一緒に決める。それまでは黙る側に倒す）。
     if(d.tier==='none'){ box.innerHTML=''; return; }
     box.innerHTML=`<div class="cand-h">${t('similar_heading')}</div>`+d.items.map(x=>{
-      return `<div class="cand-row" onclick="buy(${jsq(x.name||'')}, ${x.id})">
+      return `<div class="cand-row" onclick="buy(${jsq(x.name||'')}, ${jsq(x.id)})">
         <div><div class="cn">${esc(trunc(x.name||'',26))}</div><div class="cr">${esc([dispKuni(x.kuni),x.chiiki].filter(v=>v&&v!=='不明').join(' '))}　${fmtPrice(x.price)}</div></div>
         <div class="cc">${(window.WineDisplay&&WineDisplay.scoreBlock)?WineDisplay.scoreBlock(x,{size:11,lang:LANG}):''}</div></div>`;
     }).join('');
