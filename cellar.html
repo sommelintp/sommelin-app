@@ -1348,7 +1348,7 @@ function renderCellarSwitch(){
   row.style.display = 'flex';
   let html = `<div class="cellar-chip${currentCellarId===null?' active':''}" onclick="selectCellar(null)">${esc(t('cellar_all'))}</div>`;
   cellars.forEach(c => {
-    html += `<div class="cellar-chip${currentCellarId===c.id?' active':''}" onclick="selectCellar('${c.id}')">${esc(c.emoji||'🍾')} ${esc(c.name)}</div>`;
+    html += `<div class="cellar-chip${currentCellarId===c.id?' active':''}" onclick="selectCellar(${jsq(c.id)})">${esc(c.emoji||'🍾')} ${esc(c.name)}</div>`;
   });
   html += `<div class="cellar-chip-add" onclick="openCellarModal()">${esc(t('cellar_add_chip'))}</div>`;
   html += `<div class="cellar-chip-add" onclick="openCellarModal(true)">${esc(t('cellar_manage'))}</div>`;
@@ -1362,6 +1362,8 @@ function selectCellar(id){
   renderCellar();
 }
 
+// onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す）。値に ' や \ があっても、文字列の外へ出ない
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 // ── セラー管理モーダル ──
@@ -1385,10 +1387,10 @@ function renderCellarManageList(){
   box.innerHTML = cellars.map(c => `
     <div class="cellar-manage-item">
       <div class="cellar-manage-name">${esc(c.emoji||'🍾')} ${esc(c.name)}${c.share_token ? ' 🔗' : ''}</div>
-      <button class="cellar-manage-btn" onclick="startRenameCellar('${c.id}','${esc(c.name).replace(/'/g,"\\'")}')">${esc(t('cellar_rename'))}</button>
-      <button class="cellar-manage-btn danger" onclick="deleteCellarById('${c.id}')">${esc(t('cellar_delete'))}</button>
+      <button class="cellar-manage-btn" onclick="startRenameCellar(${jsq(c.id)},${jsq(c.name)})">${esc(t('cellar_rename'))}</button>
+      <button class="cellar-manage-btn danger" onclick="deleteCellarById(${jsq(c.id)})">${esc(t('cellar_delete'))}</button>
     </div>
-    <button class="cellar-manage-btn" style="margin:6px 0 4px;" onclick="toggleSharePanel('${c.id}')">${esc(t('share_btn'))}</button>
+    <button class="cellar-manage-btn" style="margin:6px 0 4px;" onclick="toggleSharePanel(${jsq(c.id)})">${esc(t('share_btn'))}</button>
     ${openShareId === c.id ? sharePanelHtml(c) : ''}`).join('');
 }
 function startRenameCellar(id, name){
@@ -1541,7 +1543,7 @@ function renderServerBottleCards(){
     const prov = provenanceText(b);
     return `
       <div class="cellar-card">
-        <div class="cellar-card-inner" onclick="openServerDetail('${esc(b.id)}')">
+        <div class="cellar-card-inner" onclick="openServerDetail(${jsq(b.id)})">
           <div class="cellar-card-label ${photo?'photo':''}" style="overflow:hidden;">${thumb}</div>
           <div class="cellar-card-body">
             <div class="cellar-card-top">
@@ -1557,12 +1559,12 @@ function renderServerBottleCards(){
             <div class="cellar-bottom">
               <div class="cellar-purchase">${price}</div>
               <div class="cellar-stock">
-                <button class="stock-minus" onclick="event.stopPropagation();sbDrinkOne('${esc(b.id)}')">−</button>
+                <button class="stock-minus" onclick="event.stopPropagation();sbDrinkOne(${jsq(b.id)})">−</button>
                 <div class="stock-badge">${t('fmt_stock', { n: b.bottles })}</div>
-                <button class="stock-plus"  onclick="event.stopPropagation();sbChangeStock('${esc(b.id)}',+1)">＋</button>
+                <button class="stock-plus"  onclick="event.stopPropagation();sbChangeStock(${jsq(b.id)},+1)">＋</button>
               </div>
             </div>
-            <button onclick="event.stopPropagation();sbDelete('${esc(b.id)}')" style="margin-top:8px;width:100%;padding:6px;border-radius:8px;border:1px solid var(--border);background:#fff;color:#b03a3a;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">🗑 ${t('sb_delete')}</button>
+            <button onclick="event.stopPropagation();sbDelete(${jsq(b.id)})" style="margin-top:8px;width:100%;padding:6px;border-radius:8px;border:1px solid var(--border);background:#fff;color:#b03a3a;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">🗑 ${t('sb_delete')}</button>
           </div>
         </div>
       </div>`;
@@ -1760,7 +1762,7 @@ function renderCellar() {
     // idは必ず文字列として引用して渡す（uuid等の非数値idでonclickが壊れないように）。テキストはesc。
     return `
       <div class="cellar-card">
-        <div class="cellar-card-inner" onclick="openDetail('${esc(String(w.id))}')">
+        <div class="cellar-card-inner" onclick="openDetail(${jsq(String(w.id))})">
           <div class="cellar-card-label ${w.hasLabel ? 'photo' : ''}">
             <span>${cfg.emoji}</span>
           </div>
@@ -1775,12 +1777,12 @@ function renderCellar() {
             <div class="cellar-bottom">
               <div class="cellar-purchase">¥${(w.price||0).toLocaleString()}</div>
               <div class="cellar-stock">
-                <button class="stock-minus" onclick="event.stopPropagation();changeStock('${esc(String(w.id))}',-1)">−</button>
+                <button class="stock-minus" onclick="event.stopPropagation();changeStock(${jsq(String(w.id))},-1)">−</button>
                 <div class="stock-badge">${t('fmt_stock', { n: w.bottles })}</div>
-                <button class="stock-plus"  onclick="event.stopPropagation();changeStock('${esc(String(w.id))}',+1)">＋</button>
+                <button class="stock-plus"  onclick="event.stopPropagation();changeStock(${jsq(String(w.id))},+1)">＋</button>
               </div>
             </div>
-            <button onclick="event.stopPropagation();toggleCellarPublic('${esc(String(w.id))}')" style="margin-top:8px;width:100%;padding:6px;border-radius:8px;border:1px solid var(--border);background:${w.isPublic?'#fff4e8':'#fff'};color:${w.isPublic?'#b8730a':'#8a7a7d'};font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">${w.isPublic ? t('pub_on') : t('pub_off')}</button>
+            <button onclick="event.stopPropagation();toggleCellarPublic(${jsq(String(w.id))})" style="margin-top:8px;width:100%;padding:6px;border-radius:8px;border:1px solid var(--border);background:${w.isPublic?'#fff4e8':'#fff'};color:${w.isPublic?'#b8730a':'#8a7a7d'};font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">${w.isPublic ? t('pub_on') : t('pub_off')}</button>
           </div>
         </div>
       </div>`;
@@ -1935,10 +1937,10 @@ function renderJournal() {
               <div class="journal-wine-sub">${esc([j.producer, region].filter(Boolean).join(' · '))}</div>
               ${j.source === 'cellar' ? `<div class="cellar-badge">${esc(t('journal_from_cellar'))}</div>` : ''}
             </div>
-            <button onclick="journalDelete('${esc(String(j.id))}')" title="${esc(t('sb_delete'))}" style="flex-shrink:0;background:none;border:none;color:#bbb;font-size:15px;cursor:pointer;padding:4px 6px;">🗑</button>
+            <button onclick="journalDelete(${jsq(String(j.id))})" title="${esc(t('sb_delete'))}" style="flex-shrink:0;background:none;border:none;color:#bbb;font-size:15px;cursor:pointer;padding:4px 6px;">🗑</button>
           </div>
           ${j.note ? `<div class="journal-note">${esc(j.note)}</div>` : ''}
-          <div class="jp-row"><button class="jp-btn" onclick="toggleJournalPairing('${esc(String(j.id))}')">🍽 ${esc(jpDict().recBtn)}</button></div>
+          <div class="jp-row"><button class="jp-btn" onclick="toggleJournalPairing(${jsq(String(j.id))})">🍽 ${esc(jpDict().recBtn)}</button></div>
           <div class="jp-slot" id="jp-slot-${esc(String(j.id))}"></div>
         </div>`;
     });
@@ -2160,7 +2162,7 @@ function openDetail(id) {
       ${w.note ? `<div class="detail-row"><span class="detail-label">${t('detail_note')}</span><span class="detail-val" style="font-size:12px;">${esc(w.note)}</span></div>` : ''}
     </div>
     <div class="detail-section">
-      <button class="drink-btn" onclick="drinkOne('${esc(String(w.id))}')">${t('drink_one')}</button>
+      <button class="drink-btn" onclick="drinkOne(${jsq(String(w.id))})">${t('drink_one')}</button>
     </div>`;
   document.getElementById('detailModalBg').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -2313,10 +2315,10 @@ function openServerDetail(id){
       ${b.note ? row(t('detail_note'), `<span style="font-size:12px;">${esc(b.note)}</span>`) : ''}
     </div>
     <div class="detail-section" style="display:flex;flex-direction:column;gap:8px;">
-      <button class="drink-btn" onclick="openDrinkNote('${sid}')">${esc(t('drink_one_btn'))}</button>
-      <button class="cellar-action-btn" onclick="openGiveSheet('${sid}')">${esc(t('give_open'))}</button>
-      <button class="cellar-action-btn" onclick="openEditProvenance('${sid}')">${esc(t('edit_btn'))}</button>
-      <button onclick="closeDetail();sbDelete('${sid}')" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:#fff;color:#b03a3a;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;">🗑 ${esc(t('sb_delete'))}</button>
+      <button class="drink-btn" onclick="openDrinkNote(${jsq(sid)})">${esc(t('drink_one_btn'))}</button>
+      <button class="cellar-action-btn" onclick="openGiveSheet(${jsq(sid)})">${esc(t('give_open'))}</button>
+      <button class="cellar-action-btn" onclick="openEditProvenance(${jsq(sid)})">${esc(t('edit_btn'))}</button>
+      <button onclick="closeDetail();sbDelete(${jsq(sid)})" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:#fff;color:#b03a3a;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;">🗑 ${esc(t('sb_delete'))}</button>
     </div>`;
   document.getElementById('detailModalBg').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -2350,7 +2352,7 @@ function openDrinkNote(id){
       <input type="checkbox" id="dr-thank" style="margin-top:3px;accent-color:var(--burgundy);">
       <span>${esc(t('drink_thank_giver', { name: giver }))}<br><span class="sheet-sub" style="font-weight:500;">${esc(t('drink_thank_sub', { name: giver }))}</span></span>
     </label>` : ''}
-    <button class="save-btn" id="dr-save" onclick="submitDrinkNote('${esc(String(b.id))}')">${esc(t('drink_one_btn'))}</button>`);
+    <button class="save-btn" id="dr-save" onclick="submitDrinkNote(${jsq(String(b.id))})">${esc(t('drink_one_btn'))}</button>`);
   renderDrinkPhotoBox();
 }
 function renderDrinkPhotoBox(){
@@ -2563,7 +2565,7 @@ function startDrinkPhoto(){
                 <input type="checkbox" id="dp-thank-${i}" style="accent-color:var(--burgundy);"> ${esc(t('dp_thank', { name: c.b.acquired_from_name || t('giver_fallback') }))}</label>` : ''}
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch;" id="dp-act-${i}">
-              <button class="sheet-btn" onclick="drinkFromPhoto(this,'${esc(String(c.b.id))}',${i})">${esc(t('drink_this'))}</button>
+              <button class="sheet-btn" onclick="drinkFromPhoto(this,${jsq(String(c.b.id))},${i})">${esc(t('drink_this'))}</button>
             </div>
           </div>`; }).join('')
           : `<div class="sheet-sub" style="margin-top:6px;color:#b03a3a;font-weight:700;">${esc(t('drink_not_in_cellar'))}</div>`;
@@ -2745,7 +2747,7 @@ function openEditProvenance(id){
     <input class="field-input" id="ed-price" type="number" min="0" inputmode="numeric" value="${b.price_jpy != null ? esc(b.price_jpy) : ''}">
     <div class="field-label">${esc(t('field_note'))}</div>
     <input class="field-input" id="ed-note" maxlength="2000" value="${esc(b.note || '')}" placeholder="${esc(t('ph_note'))}">
-    <button class="save-btn" id="ed-save" onclick="saveEditProvenance('${esc(String(b.id))}')">${esc(t('edit_save'))}</button>`);
+    <button class="save-btn" id="ed-save" onclick="saveEditProvenance(${jsq(String(b.id))})">${esc(t('edit_save'))}</button>`);
 }
 async function saveEditProvenance(id){
   const uid = myUid();
@@ -2790,7 +2792,7 @@ function openGiveSheet(id){
       <input type="checkbox" id="gv-link" checked style="margin-top:3px;accent-color:var(--burgundy);">
       <span>${esc(t('give_with_link'))}<br><span class="sheet-sub" style="font-weight:500;">${esc(t('give_with_link_sub'))}</span></span>
     </label>
-    <button class="save-btn" id="gv-save" onclick="submitGive('${esc(String(b.id))}')">${esc(t('give_btn'))}</button>`);
+    <button class="save-btn" id="gv-save" onclick="submitGive(${jsq(String(b.id))})">${esc(t('give_btn'))}</button>`);
 }
 let giveInflight = false;
 async function submitGive(id){
@@ -2874,7 +2876,7 @@ function renderGifts(){
         </div>` : ''}
         ${g.status === 'sent' && g.claimToken ? `<div style="display:flex;gap:8px;margin-top:8px;">
           <button class="sheet-btn" style="flex:1;" data-url="${esc(giftUrl(g.claimToken))}" onclick="copyText(this.dataset.url)">${esc(t('copy_link'))}</button>
-          <button class="sheet-btn" style="flex:1;border-color:var(--border);color:#b03a3a;" onclick="cancelGift('${esc(String(g.id))}')">${esc(t('gift_cancel'))}</button>
+          <button class="sheet-btn" style="flex:1;border-color:var(--border);color:#b03a3a;" onclick="cancelGift(${jsq(String(g.id))})">${esc(t('gift_cancel'))}</button>
         </div>` : ''}
       </div>`).join('');
   }
@@ -2903,7 +2905,7 @@ function toggleSharePanel(id){ openShareId = openShareId === id ? null : id; ren
 function sharePanelHtml(c){
   if (!c.share_token) {
     return `<div class="share-box"><div class="sheet-sub" style="margin-bottom:8px;">${esc(t('share_lead'))}</div>
-      <button class="sheet-btn" onclick="setShare('${c.id}','on')">${esc(t('share_on'))}</button></div>`;
+      <button class="sheet-btn" onclick="setShare(${jsq(c.id)},'on')">${esc(t('share_on'))}</button></div>`;
   }
   const url = cellarListUrl(c.share_token);
   return `<div class="share-box">
@@ -2911,9 +2913,9 @@ function sharePanelHtml(c){
     ${shareLinkHtml(url, t('share_line_text', { name: c.name }))}
     <div class="sheet-sub" style="margin:8px 0;">${esc(t('share_hidden_note'))}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="cellar-manage-btn" onclick="showShareQr('${c.id}')">${esc(t('share_qr'))}</button>
-      <button class="cellar-manage-btn" onclick="setShare('${c.id}','regenerate')">${esc(t('share_regen'))}</button>
-      <button class="cellar-manage-btn danger" onclick="setShare('${c.id}','off')">${esc(t('share_off'))}</button>
+      <button class="cellar-manage-btn" onclick="showShareQr(${jsq(c.id)})">${esc(t('share_qr'))}</button>
+      <button class="cellar-manage-btn" onclick="setShare(${jsq(c.id)},'regenerate')">${esc(t('share_regen'))}</button>
+      <button class="cellar-manage-btn danger" onclick="setShare(${jsq(c.id)},'off')">${esc(t('share_off'))}</button>
     </div>
     <div id="qr-${c.id}" style="margin-top:10px;display:flex;justify-content:center;"></div>
   </div>`;

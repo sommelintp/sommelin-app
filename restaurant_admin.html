@@ -10,6 +10,8 @@
 <style id="authGuardStyle">body{visibility:hidden}</style>
 <noscript><style>body{visibility:visible!important}</style></noscript>
 <script>
+/* onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す） */
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 (function(){
   var SB_URL='https://gkhdpzfmqraliwaiubwl.supabase.co';
   var SB_KEY='sb_publishable_p-8MZjT4azg59TAtQgChhA___PLMlDV';
@@ -3935,20 +3937,20 @@ function adminRsvpActionHtml(ev) {
     : '';
   if (st === 'opened') {
     return `<div class="ev-confirm-strip">${t('rsvp_confirm_q')}
-      <button onclick="event.stopPropagation();adminRsvpDone('${ev.id}')" style="background:#2e7d32;color:#fff;">${t('rsvp_done_btn')}</button>
-      <button onclick="event.stopPropagation();adminRsvpLater('${ev.id}')" style="background:#fff;border:1px solid var(--border);color:var(--text);">${t('rsvp_not_yet')}</button>
+      <button onclick="event.stopPropagation();adminRsvpDone(${jsq(ev.id)})" style="background:#2e7d32;color:#fff;">${t('rsvp_done_btn')}</button>
+      <button onclick="event.stopPropagation();adminRsvpLater(${jsq(ev.id)})" style="background:#fff;border:1px solid var(--border);color:var(--text);">${t('rsvp_not_yet')}</button>
     </div>`;
   }
   if (st === 'done') {
     return `<div class="ev-action-row">
       <span class="ev-rsvp-chip">${t('rsvp_chip_done')}</span>
-      ${ev.registrationUrl ? `<a href="#" onclick="event.stopPropagation();event.preventDefault();rsvpAdminEvent('${ev.id}')" style="font-size:10.5px;color:var(--text-sub);">${t('rsvp_reopen')}</a>` : ''}
-      <a href="#" onclick="event.stopPropagation();event.preventDefault();adminRsvpClear('${ev.id}')" style="font-size:10.5px;color:var(--text-sub);">${t('rsvp_clear')}</a>
+      ${ev.registrationUrl ? `<a href="#" onclick="event.stopPropagation();event.preventDefault();rsvpAdminEvent(${jsq(ev.id)})" style="font-size:10.5px;color:var(--text-sub);">${t('rsvp_reopen')}</a>` : ''}
+      <a href="#" onclick="event.stopPropagation();event.preventDefault();adminRsvpClear(${jsq(ev.id)})" style="font-size:10.5px;color:var(--text-sub);">${t('rsvp_clear')}</a>
     </div>`;
   }
   if (ev.registrationUrl) {
     return `<div class="ev-action-row">
-      <button class="ev-rsvp-btn" onclick="event.stopPropagation();rsvpAdminEvent('${ev.id}')">${t('rsvp_go_btn')}</button>
+      <button class="ev-rsvp-btn" onclick="event.stopPropagation();rsvpAdminEvent(${jsq(ev.id)})">${t('rsvp_go_btn')}</button>
       ${urlLink}
     </div>`;
   }
@@ -3980,7 +3982,7 @@ function renderAdminEventList() {
       lastMonthKey = monthKey;
     }
     html += `
-      <div class="ev-admin-card ${ev.isNew ? 'new-event' : ''}" id="evcard-${ev.id}" onclick="openAdminEventDetail('${ev.id}')">
+      <div class="ev-admin-card ${ev.isNew ? 'new-event' : ''}" id="evcard-${ev.id}" onclick="openAdminEventDetail(${jsq(ev.id)})">
         <div class="ev-date-col">
           <div class="ev-date-m">${ms[ev.date.getMonth()]}</div>
           <div class="ev-date-d">${ev.date.getDate()}</div>
@@ -4007,6 +4009,8 @@ function highlightEvent(id) {
 
 // ── 試飲会 詳細モーダル（2026-07-13オーナー要望: セルを押したら詳細＋URLが見える）──
 let evDetailCurrentId = null;
+// リンクに入れてよい住所だけを通す（http・https）。ほかは空にする
+function safeUrl(u){ try { const x = new URL(String(u||''), location.href); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch(e){ return ''; } }
 function evEsc(s) { return (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 function openAdminEventDetail(id) {
@@ -4027,9 +4031,9 @@ function openAdminEventDetail(id) {
     ${ev.description ? `
       <div style="font-size:11px;font-weight:700;color:var(--text-sub);letter-spacing:1px;margin-top:12px;">${t('ev_detail_lbl')}</div>
       <div style="font-size:12.5px;line-height:1.7;white-space:pre-line;max-height:180px;overflow-y:auto;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:4px;">${evEsc(ev.description)}</div>` : ''}
-    ${ev.registrationUrl ? `
+    ${safeUrl(ev.registrationUrl) ? `
       <div style="font-size:11px;font-weight:700;color:var(--text-sub);letter-spacing:1px;margin-top:12px;">${t('ev_url_lbl')}</div>
-      <a href="${evEsc(ev.registrationUrl)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--burgundy);word-break:break-all;text-decoration:underline;line-height:1.6;">${evEsc(ev.registrationUrl)}</a>` : `
+      <a href="${evEsc(safeUrl(ev.registrationUrl))}" target="_blank" rel="noopener" style="font-size:12px;color:var(--burgundy);word-break:break-all;text-decoration:underline;line-height:1.6;">${evEsc(ev.registrationUrl)}</a>` : `
       <div style="font-size:11.5px;color:var(--text-sub);margin-top:12px;">${t('rsvp_no_link')}</div>`}
     <div style="margin-top:12px;" id="evDetailActions">${adminRsvpActionHtml(ev)}</div>
     <div class="modal-actions" style="margin-top:14px;">
@@ -4058,7 +4062,7 @@ function openAdminCalDay(dayNum) {
   document.getElementById('dayEventsListA').innerHTML = dayEvents.map(ev => {
     const done = rsvpStateOfId(ev.id) === 'done';
     return `
-    <div onclick="document.getElementById('dayEventsModalA').classList.remove('open');openAdminEventDetail('${ev.id}')"
+    <div onclick="document.getElementById('dayEventsModalA').classList.remove('open');openAdminEventDetail(${jsq(ev.id)})"
          style="display:flex;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--border);cursor:pointer;">
       <div style="flex:1;min-width:0;">
         <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${evEsc(ev.name)}</div>
@@ -4077,7 +4081,7 @@ function rsvpAdminEvent(id) {
   const ev = adminEvents.find(e => e.id === id);
   if (!ev) return;
   if (ev.registrationUrl) {
-    window.open(ev.registrationUrl, '_blank');
+    { const u = safeUrl(ev.registrationUrl); if (u) window.open(u, '_blank'); }
     if (rsvpStateOfId(ev.id) !== 'done') setRsvpStateA(ev.id, 'opened');
     renderAdminEventList();
     refreshEvDetailIfOpen(ev.id);
@@ -4398,7 +4402,7 @@ function renderWineTable(cat, search) {
   // stopPropagation して行タップに巻き込まれないようにする。📣推しカードは編集画面から出せるので
   // 行からは外した（1行に並ぶ操作を減らす＝押し間違いと窮屈さの両方に効く）。
   body.innerHTML = filtered.map(w => `
-    <div class="wine-row ${w.available ? '' : 'unavailable'}" onclick="openWineModal('${w.id}')" style="cursor:pointer;">
+    <div class="wine-row ${w.available ? '' : 'unavailable'}" onclick="openWineModal(${jsq(w.id)})" style="cursor:pointer;">
       ${labelThumb(w)}
       <div class="wine-row-info">
         <div class="wine-row-name">${esc(w.name)} ${esc(w.vintage)}</div>
@@ -4415,7 +4419,7 @@ function renderWineTable(cat, search) {
             <input type="checkbox" ${w.available ? 'checked' : ''} onchange="toggleAvailability('${w.id}', this.checked)">
             <span class="toggle-slider"></span>
           </label>
-          <button class="del-btn" onclick="event.stopPropagation(); deleteWine('${w.id}')" title="${t('delete_title')}">🗑</button>
+          <button class="del-btn" onclick="event.stopPropagation(); deleteWine(${jsq(w.id)})" title="${t('delete_title')}">🗑</button>
         </div>
       </div>
     </div>`).join('') || `<div style="text-align:center;padding:32px;color:var(--text-sub);font-size:13px;">${t('no_matching_wines')}</div>`;
@@ -5418,10 +5422,10 @@ function renderStock() {
           <div class="inv-price">¥${(pl.price||0).toLocaleString()}　<span style="font-size:11px;font-weight:500;color:var(--text-sub);">${pl.type} · ${t('n_bottles').replace('{n}', it.stock || 0)}</span></div>
         </div>
         <div class="inv-right">
-          <button class="inv-toggle ${it.available?'in-stock':'no-stock'}" onclick="toggleStock('${it.id}')">
+          <button class="inv-toggle ${it.available?'in-stock':'no-stock'}" onclick="toggleStock(${jsq(it.id)})">
             ${it.available ? t('stk_in_btn') : t('stk_out_btn')}
           </button>
-          <button class="inv-del" onclick="deleteStock('${it.id}')" title="${t('delete_title')}">✕</button>
+          <button class="inv-del" onclick="deleteStock(${jsq(it.id)})" title="${t('delete_title')}">✕</button>
         </div>
       </div>`;
     }).join('');
@@ -6019,7 +6023,7 @@ function renderTnList() {
             </div>
           </div>
         </div>
-        <button onclick="tnDelete('${n.id}')" style="background:none;border:none;color:#bbb;font-size:16px;cursor:pointer;flex-shrink:0;">✕</button>
+        <button onclick="tnDelete(${jsq(n.id)})" style="background:none;border:none;color:#bbb;font-size:16px;cursor:pointer;flex-shrink:0;">✕</button>
       </div>
       <div style="margin-top:6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         ${n.rating ? `<span style="font-size:12px;color:var(--text-sub);">${t('tn_my_rating')} <span style="font-size:15px;">${tnMyStars(n.rating)}</span></span>` : ''}
@@ -6033,8 +6037,8 @@ function renderTnList() {
         </div>
       </details>
       <div style="display:flex;gap:8px;margin-top:8px;">
-        <button onclick="tnPairing('${n.id}', this)" style="flex:1;background:#f5f3f0;color:var(--burgundy);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">${t('tn_pair_btn')}</button>
-        <button onclick="openOshiReviewerCardModal('${n.id}')" style="flex:1;background:#f5f3f0;color:var(--burgundy);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">${t('tn_share_btn')}</button>
+        <button onclick="tnPairing(${jsq(n.id)}, this)" style="flex:1;background:#f5f3f0;color:var(--burgundy);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">${t('tn_pair_btn')}</button>
+        <button onclick="openOshiReviewerCardModal(${jsq(n.id)})" style="flex:1;background:#f5f3f0;color:var(--burgundy);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">${t('tn_share_btn')}</button>
       </div>
       <div id="tnPair-${n.id}" style="display:none;background:#fbeef3;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12px;color:#5a2a3a;line-height:1.8;white-space:pre-line;"></div>
     </div>`;
@@ -6305,9 +6309,9 @@ async function prLoadSavedList() {
             ${prListedBadge(p)}
           </div>
           <div style="flex-shrink:0;display:flex;align-items:center;gap:2px;">
-            <button onclick="prMove('${p.id}',-1)" ${idx === 0 ? 'disabled' : ''} title="${t('pr_move_up')}" style="background:none;border:none;color:${idx === 0 ? '#ddd' : 'var(--burgundy)'};font-size:15px;cursor:${idx === 0 ? 'default' : 'pointer'};padding:2px 4px;">↑</button>
-            <button onclick="prMove('${p.id}',1)" ${idx === items.length - 1 ? 'disabled' : ''} title="${t('pr_move_down')}" style="background:none;border:none;color:${idx === items.length - 1 ? '#ddd' : 'var(--burgundy)'};font-size:15px;cursor:${idx === items.length - 1 ? 'default' : 'pointer'};padding:2px 4px;">↓</button>
-            <button onclick="prDeleteDraft('${p.id}')" style="background:none;border:none;color:#bbb;font-size:16px;cursor:pointer;padding:2px 4px;">✕</button>
+            <button onclick="prMove(${jsq(p.id)},-1)" ${idx === 0 ? 'disabled' : ''} title="${t('pr_move_up')}" style="background:none;border:none;color:${idx === 0 ? '#ddd' : 'var(--burgundy)'};font-size:15px;cursor:${idx === 0 ? 'default' : 'pointer'};padding:2px 4px;">↑</button>
+            <button onclick="prMove(${jsq(p.id)},1)" ${idx === items.length - 1 ? 'disabled' : ''} title="${t('pr_move_down')}" style="background:none;border:none;color:${idx === items.length - 1 ? '#ddd' : 'var(--burgundy)'};font-size:15px;cursor:${idx === items.length - 1 ? 'default' : 'pointer'};padding:2px 4px;">↓</button>
+            <button onclick="prDeleteDraft(${jsq(p.id)})" style="background:none;border:none;color:#bbb;font-size:16px;cursor:pointer;padding:2px 4px;">✕</button>
           </div>
         </div>
 
@@ -6315,8 +6319,8 @@ async function prLoadSavedList() {
         <textarea id="prEditReason-${p.id}" class="form-input" rows="2" style="resize:vertical;font-size:12.5px;">${prEsc(p.reason || '')}</textarea>
 
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-          <button onclick="prSaveReason('${p.id}')" style="background:#fff;color:var(--burgundy);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;">${t('pr_update_reason_btn')}</button>
-          <button onclick="prTogglePublish('${p.id}', ${!published})" style="background:${published ? '#fff' : 'var(--burgundy)'};color:${published ? 'var(--burgundy)' : '#fff'};border:1px solid var(--burgundy);border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;">${published ? t('pr_unpublish_btn') : t('pr_publish_btn')}</button>
+          <button onclick="prSaveReason(${jsq(p.id)})" style="background:#fff;color:var(--burgundy);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;">${t('pr_update_reason_btn')}</button>
+          <button onclick="prTogglePublish(${jsq(p.id)}, ${!published})" style="background:${published ? '#fff' : 'var(--burgundy)'};color:${published ? 'var(--burgundy)' : '#fff'};border:1px solid var(--burgundy);border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;">${published ? t('pr_unpublish_btn') : t('pr_publish_btn')}</button>
         </div>
       </div>`;
     }).join('');
@@ -6656,7 +6660,7 @@ function sevAddDate(){
 function sevRemoveDate(d){ sevDates=sevDates.filter(x=>x!==d); renderSevChips(); }
 function renderSevChips(){
   const el=document.getElementById('sevDateChips');
-  el.innerHTML = sevDates.length ? sevDates.map(d=>`<span style="background:var(--burgundy-pale,#f0dde3);color:var(--burgundy);font-size:12px;font-weight:700;border-radius:14px;padding:5px 10px;">${d} <span onclick="sevRemoveDate('${d}')" style="cursor:pointer;">✕</span></span>`).join('') : '<span style="font-size:11px;color:var(--text-sub);">'+t('sev_need_date')+'</span>';
+  el.innerHTML = sevDates.length ? sevDates.map(d=>`<span style="background:var(--burgundy-pale,#f0dde3);color:var(--burgundy);font-size:12px;font-weight:700;border-radius:14px;padding:5px 10px;">${d} <span onclick="sevRemoveDate(${jsq(d)})" style="cursor:pointer;">✕</span></span>`).join('') : '<span style="font-size:11px;color:var(--text-sub);">'+t('sev_need_date')+'</span>';
 }
 async function submitStoreEvent(){
   const title=document.getElementById('sev-title').value.trim();
@@ -6689,7 +6693,7 @@ async function loadStoreEvents(){
       const meta=[e.eventDate, e.startTime?e.startTime.slice(0,5):'', e.venueName].filter(Boolean).join(' ・ ');
       return `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
         <div style="min-width:0;"><div style="font-size:13px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${acctEsc(e.title)}</div><div style="font-size:11px;color:var(--text-sub);">${acctEsc(meta)}</div></div>
-        <button onclick="deleteStoreEvent('${e.id}')" style="background:none;border:none;color:#c0392b;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">${t('sev_delete')}</button>
+        <button onclick="deleteStoreEvent(${jsq(e.id)})" style="background:none;border:none;color:#c0392b;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">${t('sev_delete')}</button>
       </div>`;
     }).join('');
   }catch(e){ el.innerHTML=''; }

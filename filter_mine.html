@@ -91,6 +91,8 @@ input[type=text]{ width:100%; border:1.5px solid var(--border); border-radius:10
 <!-- 2026-07-27 セキュリティ監査対応: getAnonAccessToken/authFetch/linkDeviceIfLoggedInの単一ソース -->
 <script src="assets/somm-auth.js"></script>
 <script>
+/* onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す） */
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 const API_BASE = 'https://sommelin-trade-platform-1076605563046.asia-northeast1.run.app';
 const UID = (() => { try {
   let u = localStorage.getItem('somm_uid');
@@ -130,7 +132,7 @@ async function load() {
 
 function renderPicker() {
   const box = document.getElementById('fpicker');
-  box.innerHTML = myFilters.map(f => `<div class="fpick ${f.id===currentId?'on':''}" onclick="selectFilter('${f.id}')">${esc(f.emoji||'🍷')} ${esc(f.name)}</div>`).join('')
+  box.innerHTML = myFilters.map(f => `<div class="fpick ${f.id===currentId?'on':''}" onclick="selectFilter(${jsq(f.id)})">${esc(f.emoji||'🍷')} ${esc(f.name)}</div>`).join('')
     + `<div class="fpick add" onclick="createNew()">＋ 新規</div>`;
 }
 
@@ -171,7 +173,7 @@ function renderCurrent() {
       ${it.comment ? `<div class="icomment">"${esc(it.comment)}"</div>` : ''}
       <div class="irow">
         <span style="font-size:10px;color:var(--text-sub);">${it.included ? '掲載中' : '非掲載'}</span>
-        <span class="itoggle" onclick="toggleItem('${it.id}', ${!it.included})">${it.included ? '非掲載にする' : '掲載する'}</span>
+        <span class="itoggle" onclick="toggleItem(${jsq(it.id)}, ${!it.included})">${it.included ? '非掲載にする' : '掲載する'}</span>
       </div>
     </div>`).join('');
 }

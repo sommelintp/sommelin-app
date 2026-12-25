@@ -90,6 +90,8 @@ body{
 <!-- 2026-07-27 セキュリティ監査対応: getAnonAccessToken/authFetch/linkDeviceIfLoggedInの単一ソース -->
 <script src="assets/somm-auth.js"></script>
 <script>
+/* onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す） */
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 const API_BASE = 'https://sommelin-trade-platform-1076605563046.asia-northeast1.run.app';
 const UID = (() => { try {
   let u = localStorage.getItem('somm_uid');
@@ -126,7 +128,7 @@ function renderList() {
         <div class="rstats">評価 ${r.reviewCount}件 ・ 平均★${r.avgRating} ・ フォロワー${r.followerCount}人</div>
         ${r.instagram ? `<a href="https://www.instagram.com/${encodeURIComponent(r.instagram)}/" target="_blank" rel="noopener" style="font-size:11px;color:var(--burgundy);font-weight:700;text-decoration:none;">📸 @${esc(r.instagram)}</a>` : ''}
       </div>
-      <button class="rfollowbtn ${following?'on':''}" onclick="toggleFollow('${r.reviewerId}', this)">${following ? 'フォロー中' : '＋ フォロー'}</button>
+      <button class="rfollowbtn ${following?'on':''}" onclick="toggleFollow(${jsq(r.reviewerId)}, this)">${following ? 'フォロー中' : '＋ フォロー'}</button>
     </div>`;
   }).join('');
 }

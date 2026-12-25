@@ -410,7 +410,9 @@
     var us = ['website', 'gmap', 'tabelog', 'instagram'].filter(function (k) { return urls[k]; });
     if (us.length) {
       items.push([T('f_urls'), us.map(function (k) {
-        return '<a href="' + esc(urls[k]) + '" target="_blank" rel="noopener noreferrer">' + esc(urls[k]) + '</a>';
+        // http・https の住所だけをリンクにする。ほかは、文字として見せるだけ
+        if (!/^https?:\/\//i.test(String(urls[k]).trim())) return esc(urls[k]);
+        return '<a href="' + esc(String(urls[k]).trim()) + '" target="_blank" rel="noopener noreferrer">' + esc(urls[k]) + '</a>';
       }).join('<br>')]);
     }
     if (!items.length) return '';

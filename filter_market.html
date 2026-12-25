@@ -51,6 +51,8 @@ body{ font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg)
 </div>
 
 <script>
+/* onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す） */
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 const API_BASE = 'https://sommelin-trade-platform-1076605563046.asia-northeast1.run.app';
 const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -65,7 +67,7 @@ async function load() {
       return;
     }
     box.innerHTML = items.map(f => `
-      <a class="fcard" href="filter_view.html?id=${f.id}" onclick="if(window.sommLog)sommLog('filter_market_click',{filterId:'${f.id}'})">
+      <a class="fcard" href="filter_view.html?id=${f.id}" onclick="if(window.sommLog)sommLog('filter_market_click',{filterId:${jsq(f.id)}})">
         <div class="femoji">${f.emoji || '🍷'}</div>
         <div class="finfo">
           <div class="ftitle">${esc(f.name)}${f.ig_verified ? '<span class="igtag">🎖️公式</span>' : ''}</div>

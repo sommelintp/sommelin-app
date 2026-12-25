@@ -1529,7 +1529,7 @@ function renderShelfCard(b){
       <button class="sh-like" onclick="oshiStart()">${t('like_btn')}</button>
       <button class="sh-like" style="background:#fff;color:var(--burgundy);border:1.5px solid var(--burgundy);margin-top:8px;" onclick="cellarAddStart()">${t('cellar_add_btn')}</button>
       <div class="sh-btns">
-        <button class="sh-main" onclick="buy('${escAttr(w.name||'')}', ${w.id})">${t('buy_search_label')}</button>
+        <button class="sh-main" onclick="buy(${jsq(w.name||'')}, ${w.id})">${t('buy_search_label')}</button>
         <button class="sh-sub" onclick="closeSheet()">${t('close_label')}</button>
       </div>`;
   } else {
@@ -1547,7 +1547,7 @@ function renderShelfCard(b){
       <button class="sh-like" onclick="oshiStart()">${t('like_btn')}</button>
       <button class="sh-like" style="background:#fff;color:var(--burgundy);border:1.5px solid var(--burgundy);margin-top:8px;" onclick="cellarAddStart()">${t('cellar_add_btn')}</button>
       <div class="sh-btns">
-        <button class="sh-main" onclick="buy('${escAttr(title)}')">${t('buy_search_web_label')}</button>
+        <button class="sh-main" onclick="buy(${jsq(title)})">${t('buy_search_web_label')}</button>
         <button class="sh-sub" onclick="closeSheet()">${t('close_label')}</button>
       </div>`;
   }
@@ -1691,7 +1691,7 @@ async function loadSimilar(b){
     // （見出しを作り替えるかどうかは★の分布再設計と一緒に決める。それまでは黙る側に倒す）。
     if(d.tier==='none'){ box.innerHTML=''; return; }
     box.innerHTML=`<div class="cand-h">${t('similar_heading')}</div>`+d.items.map(x=>{
-      return `<div class="cand-row" onclick="buy('${escAttr(x.name||'')}', ${x.id})">
+      return `<div class="cand-row" onclick="buy(${jsq(x.name||'')}, ${x.id})">
         <div><div class="cn">${esc(trunc(x.name||'',26))}</div><div class="cr">${esc([dispKuni(x.kuni),x.chiiki].filter(v=>v&&v!=='不明').join(' '))}　${fmtPrice(x.price)}</div></div>
         <div class="cc">${(window.WineDisplay&&WineDisplay.scoreBlock)?WineDisplay.scoreBlock(x,{size:11,lang:LANG}):''}</div></div>`;
     }).join('');
@@ -2064,8 +2064,8 @@ function oshiIgBlockHtml(){
       <div class="oshi-ig-q">${t('ig_confirm_q')}</div>
       <a class="oshi-ig-profile" href="https://instagram.com/${escAttr(h)}" target="_blank" rel="noopener">${t('ig_view_profile').replace('{n}', esc(h))}</a>
       <div class="oshi-ig-actions">
-        <button class="oshi-ig-yes" onclick="oshiConfirmIg('${escAttr(h)}')">${t('ig_yes')}</button>
-        <button class="oshi-ig-no" onclick="oshiRejectIg('${escAttr(h)}')">${t('ig_no')}</button>
+        <button class="oshi-ig-yes" onclick="oshiConfirmIg(${jsq(h)})">${t('ig_yes')}</button>
+        <button class="oshi-ig-no" onclick="oshiRejectIg(${jsq(h)})">${t('ig_no')}</button>
       </div>
       <div class="oshi-ig-note">${t('ig_pending_note')}</div>
       ${oshiIgManualOpen?oshiIgManualInputHtml():`<button class="oshi-ig-link" onclick="oshiIgManualOpen=true;oshiRenderIgBlock()">${t('ig_manual_entry')}</button>`}
@@ -2177,8 +2177,8 @@ function oshiStoreBlockHtml(){
         <div class="oshi-ig-q" style="margin-top:8px">${t('store_ig_confirm_q')}</div>
         <a class="oshi-ig-profile" href="https://instagram.com/${escAttr(h)}" target="_blank" rel="noopener">${t('ig_view_profile').replace('{n}', esc(h))}</a>
         <div class="oshi-ig-actions">
-          <button class="oshi-ig-yes" onclick="oshiPlaceIgConfirm('${escAttr(h)}')">${t('ig_yes')}</button>
-          <button class="oshi-ig-no" onclick="oshiPlaceIgReject('${escAttr(h)}')">${t('ig_no')}</button>
+          <button class="oshi-ig-yes" onclick="oshiPlaceIgConfirm(${jsq(h)})">${t('ig_yes')}</button>
+          <button class="oshi-ig-no" onclick="oshiPlaceIgReject(${jsq(h)})">${t('ig_no')}</button>
         </div>
       </div>`;
     }
@@ -2364,7 +2364,7 @@ function oshiStyleSegHtml(){
   const cur=oshiStyleCurrent();
   return oshiStyleList().map(st=>{
     const off=st.requiresPhoto && !oshiPhotoDataUrl;
-    return `<button data-style="${escAttr(st.name)}" class="${cur&&cur.name===st.name?'on':''}" ${off?'disabled':''} onclick="oshiPickStyle('${escAttr(st.name)}')">${esc(oshiStyleLabel(st))}</button>`;
+    return `<button data-style="${escAttr(st.name)}" class="${cur&&cur.name===st.name?'on':''}" ${off?'disabled':''} onclick="oshiPickStyle(${jsq(st.name)})">${esc(oshiStyleLabel(st))}</button>`;
   }).join('');
 }
 function oshiPickStyle(s){
@@ -2875,6 +2875,8 @@ function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg
 
 // ── utils ──
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す）。値に ' や \ があっても、文字列の外へ出ない
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 function escAttr(s){ return esc(s).replace(/'/g,"&#39;"); }
 function trunc(s,n){ s=String(s||''); return s.length>n?s.slice(0,n-1)+'…':s; }
 

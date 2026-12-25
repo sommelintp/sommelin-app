@@ -3683,7 +3683,7 @@ function renderRealVisits() {
     return;
   }
   container.innerHTML = rests.map(r => `
-    <div class="hist-rest-card" onclick="location.href='prototype.html?r=${encodeURIComponent(r.rid)}&nv=1'">
+    <div class="hist-rest-card" onclick="location.href=${jsq('prototype.html?r=' + encodeURIComponent(r.rid) + '&nv=1')}">
       <div class="hist-rest-icon">🍷</div>
       <div class="hist-rest-info">
         <div class="hist-rest-name">${escH(r.name || t('wine_list_fallback'))}</div>
@@ -3698,6 +3698,10 @@ function renderRealVisits() {
     + `<div style="text-align:center;padding:24px 16px 0;color:var(--text-sub);font-size:12px;">${t('visits_local_note')}</div>`;
 }
 
+// onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す）。値に ' や \ があっても、文字列の外へ出ない
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
+// リンクに入れてよい住所だけを通す（http・https）。ほかは空にする
+function safeUrl(u){ try { const x = new URL(String(u||''), location.href); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : ''; } catch(e){ return ''; } }
 function escH(s) { return (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 // AIの返答中の **強調** をエスケープ後に<strong>へ変換（XSS対策済みテキストにのみ適用）
 function mdBold(s) { return escH(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
@@ -4005,8 +4009,8 @@ function renderTopPlaces() {
       : '<span style="color:var(--text-sub);">' + t('src_crowd') + '</span>';
     const sub = it.type === 'official' ? (it.address || '') : '';
     const args = it.type === 'official'
-      ? `'official','${escR(it.ownerId)}','${escR(it.name).replace(/'/g,"\\'")}'`
-      : `'crowd','${escR(it.placeId)}','${escR(it.name).replace(/'/g,"\\'")}',${it.lat||'null'},${it.lng||'null'}`;
+      ? `'official',${jsq(it.ownerId)},${jsq(it.name)}`
+      : `'crowd',${jsq(it.placeId)},${jsq(it.name)},${Number(it.lat)||'null'},${Number(it.lng)||'null'}`;
     return `
     <div class="ranking-wine-card" onclick="openStore(${args})" style="cursor:pointer;">
       <div class="rank-badge ${badge}">${i+1}</div>
@@ -4073,7 +4077,7 @@ async function openWineMap(wineId, wineName) {
       const price = it.priceBottle ? t('bottle_price_n').replace('{n}', Number(it.priceBottle).toLocaleString('ja-JP'))
                   : it.listPrice ? `${it.byGlass ? t('word_glass') : t('word_bottle')} ¥${Number(it.listPrice).toLocaleString('ja-JP')}` : '';
       const src = it.source === 'official' ? '<span style="color:var(--gold);font-weight:700;">' + t('src_official_short') + '</span>' : '<span style="color:var(--text-sub);">' + t('src_crowd') + '</span>';
-      const link = it.source === 'official' ? ` onclick="location.href='prototype.html?r=${encodeURIComponent(it.ownerId)}'" ` : '';
+      const link = it.source === 'official' ? ` onclick="location.href=${jsq('prototype.html?r=' + encodeURIComponent(it.ownerId))}" ` : '';
       return `<div ${link} style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:8px;${it.source==='official'?'cursor:pointer;':''}">
         <div style="font-size:13px;font-weight:700;color:var(--text);">${esc(it.name)}</div>
         <div style="font-size:11px;color:var(--text-sub);margin-top:3px;">${catTxt} ・ ${src}${price ? ' ・ ' + price : ''}</div>
@@ -4268,7 +4272,7 @@ async function loadTopWines() {
             <span class="rank-stat">${t('ref_price').replace('{p}', price)}</span>
           </div>
           ${revTxt ? `<div class="rank-wine-stats" style="margin-top:2px;"><span class="rank-stat">${revTxt}</span></div>` : ''}
-          <div style="margin-top:6px;"><button onclick="openWineMap(${it.wineId}, '${escR(w.name).replace(/'/g,"\\'")}')" style="background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700;color:var(--burgundy);cursor:pointer;font-family:inherit;">${t('btn_where')}</button></div>
+          <div style="margin-top:6px;"><button onclick="openWineMap(${Number(it.wineId)||0}, ${jsq(w.name)})" style="background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700;color:var(--burgundy);cursor:pointer;font-family:inherit;">${t('btn_where')}</button></div>
         </div>
       </div>`;
     }).join('')
@@ -4613,7 +4617,7 @@ function openEvent(id) {
   const urlSection = document.getElementById('evUrlSection');
   const urlLink = document.getElementById('evUrlLink');
   if (ev.registrationUrl) {
-    urlLink.href = ev.registrationUrl;
+    urlLink.href = safeUrl(ev.registrationUrl) || '#';
     urlLink.textContent = ev.registrationUrl;
     urlSection.style.display = 'block';
   } else {
@@ -4685,7 +4689,7 @@ function rsvpEvent() {
   // 実データの申込みページを開く（主催者のフォーム/サイト）
   const ev = tastingEvents.find(e => e.id === selectedEventId);
   if (!ev || !ev.registrationUrl) return;
-  window.open(ev.registrationUrl, '_blank');
+  { const u = safeUrl(ev.registrationUrl); if (u) window.open(u, '_blank'); }
   if (rsvpStateOf(ev) !== 'done') {
     setRsvpState(ev.uuid, 'opened');
     refreshRsvpUI(ev); // 戻ってきた時に「完了しましたか？」が見える
@@ -5341,7 +5345,7 @@ function openWineHistory() {
           ? `<img src="${escR(it.imageUrl)}" alt="" loading="lazy" style="flex-shrink:0;width:44px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">`
           : '';
         // 削除ボタン（誤登録/重複対策・DELETE /api/taste/list/:id を呼ぶ）
-        const delBtn = it.id ? `<button onclick="deleteWineHistoryItem(event, '${escR(String(it.id))}')" title="${escR(t('delete_wine_btn'))}" aria-label="${escR(t('delete_wine_btn'))}" style="flex-shrink:0;background:transparent;border:none;color:var(--text-sub);font-size:16px;padding:6px 8px;cursor:pointer;line-height:1;">🗑</button>` : '';
+        const delBtn = it.id ? `<button onclick="deleteWineHistoryItem(event, ${jsq(it.id)})" title="${escR(t('delete_wine_btn'))}" aria-label="${escR(t('delete_wine_btn'))}" style="flex-shrink:0;background:transparent;border:none;color:var(--text-sub);font-size:16px;padding:6px 8px;cursor:pointer;line-height:1;">🗑</button>` : '';
         return `
         <div class="wine-history-row" data-id="${escR(String(it.id||''))}" style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
           ${thumb}
@@ -5652,7 +5656,7 @@ async function toggleStoreFollow(){
 function storeEventCard(e, withStore){
   const meta=[e.eventDate, e.startTime?e.startTime.slice(0,5):'', e.venueName].filter(Boolean).join(' ・ ');
   const cost = (e.cost===0)? t('ev_free') : (e.cost? '¥'+Number(e.cost).toLocaleString() : '');
-  const btn = e.registrationUrl ? `<a href="${escE(e.registrationUrl)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:12px;color:var(--burgundy);font-weight:700;text-decoration:none;">${t('ev_signup')} ›</a>` : '';
+  const btn = safeUrl(e.registrationUrl) ? `<a href="${escE(safeUrl(e.registrationUrl))}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:12px;color:var(--burgundy);font-weight:700;text-decoration:none;">${t('ev_signup')} ›</a>` : '';
   return `<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;">
     ${withStore&&e.storeName?`<div style="font-size:11px;color:var(--burgundy);font-weight:700;margin-bottom:2px;">💛 ${escE(e.storeName)}</div>`:''}
     <div style="font-size:14px;font-weight:800;color:var(--text);">${escE(e.title)}</div>

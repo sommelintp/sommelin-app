@@ -10,6 +10,8 @@
 <style id="obGuard">body{visibility:hidden}</style>
 <noscript><style>body{visibility:visible!important}</style></noscript>
 <script>
+/* onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す） */
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 (function(){
   var SESSION_KEY='sommelin_session';
   var s; try{ s=JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); }catch(e){ s=null; }
@@ -765,7 +767,7 @@ function buildModalContent(m) {
     </div>
     <button class="btn-primary" onclick="shareInvite()">📤 招待リンクをシェア</button>`;
 
-  return ptBadge(m.pts) + `<button class="btn-primary" onclick="completeMission('${m.id}')">完了する</button>`;
+  return ptBadge(m.pts) + `<button class="btn-primary" onclick="completeMission(${jsq(m.id)})">完了する</button>`;
 }
 
 function initModalLogic(m) {

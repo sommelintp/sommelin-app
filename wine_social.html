@@ -88,6 +88,8 @@ body{ font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg)
 <!-- 2026-07-27 セキュリティ監査対応: getAnonAccessToken/authFetch/linkDeviceIfLoggedInの単一ソース -->
 <script src="assets/somm-auth.js"></script>
 <script>
+/* onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す） */
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 const API_BASE = 'https://sommelin-trade-platform-1076605563046.asia-northeast1.run.app';
 const UID = (() => { try {
   let u = localStorage.getItem('somm_uid');
@@ -125,7 +127,7 @@ async function loadSimilar() {
       return;
     }
     box.innerHTML = items.map(p => `
-      <div class="pcard" onclick="openProfile('${p.socialId}')">
+      <div class="pcard" onclick="openProfile(${jsq(p.socialId)})">
         <div class="pavatar">🙂</div>
         <div class="pinfo">
           <div class="pname">${esc(p.nickname)}</div>
@@ -177,7 +179,7 @@ async function openProfile(socialId) {
           <div style="font-size:16px;font-weight:800;">${esc(d.nickname)}</div>
           <div style="font-size:11px;color:var(--text-sub);margin-top:2px;">フォロワー ${d.followerCount}人</div>
         </div>
-        <button class="followbtn ${following?'on':''}" id="profFollowBtn" onclick="toggleFollow('${socialId}')">${following ? 'フォロー中' : '＋ フォロー'}</button>
+        <button class="followbtn ${following?'on':''}" id="profFollowBtn" onclick="toggleFollow(${jsq(socialId)})">${following ? 'フォロー中' : '＋ フォロー'}</button>
       </div>
       <div style="font-size:11px;font-weight:700;color:var(--text-sub);margin:16px 0 8px;">好きなワイン</div>
       ${(d.wines||[]).length ? d.wines.map(w => `

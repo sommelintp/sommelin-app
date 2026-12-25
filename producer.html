@@ -71,6 +71,7 @@ body{ font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg)
 const SB_URL = 'https://gkhdpzfmqraliwaiubwl.supabase.co';
 const SB_KEY = 'sb_publishable_p-8MZjT4azg59TAtQgChhA___PLMlDV';
 const API_BASE = 'https://sommelin-trade-platform-1076605563046.asia-northeast1.run.app';
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const producerName = new URLSearchParams(location.search).get('p') || '';
 
@@ -128,7 +129,7 @@ async function load() {
       const detailUrl = 'wine.html?producer=' + encodeURIComponent(producerName) + '&name=' + encodeURIComponent(g.name);
       const vintageBadge = g.vintageCount >= 2 ? `<span class="wbadge">${g.vintageCount}ヴィンテージ掲載</span>` : '';
       const latestNote = g.vintageCount >= 2 && g.latestVintage != null ? `（${g.latestVintage}年の評価）` : '';
-      return `<div class="wcard" onclick="if(window.sommLog)sommLog('producer_wine_tap',{n:'${esc(g.name||'').replace(/'/g,'')}'});location.href='${detailUrl}'" style="cursor:pointer;">
+      return `<div class="wcard" onclick="if(window.sommLog)sommLog('producer_wine_tap',{n:${jsq(g.name||'')}});location.href=${jsq(detailUrl)}" style="cursor:pointer;">
         <div class="wname">${esc(g.name)} <span style="float:right;color:var(--text-sub);font-weight:400;">›</span></div>
         <div class="wmeta">${esc([g.iro, g.kuni, g.chiiki].filter(v => v && v !== '不明').join(' ・ '))} ${vintageBadge}</div>
         <div class="wrow">

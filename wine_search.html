@@ -582,7 +582,7 @@ function renderQuickChips() {
   const row = document.getElementById('quickRow');
   if (!row) return;
   row.innerHTML = QUICK_CHIPS.map(c =>
-    `<button class="quick-chip" onclick="doSearch('${c.q.replace(/'/g, "\\'")}')">${escHtml(t(c.key))}</button>`
+    `<button class="quick-chip" onclick="doSearch(${jsq(c.q)})">${escHtml(t(c.key))}</button>`
   ).join('');
 }
 renderQuickChips();
@@ -691,7 +691,7 @@ async function loadMaster(q){
   let alts='';
   if(rows.length>1){
     alts=rows.slice(1,3).map(w=>{
-      return `<div onclick="doSearch('${(w.name||'').replace(/'/g,"\\'")}')" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#faf7f8;border-radius:10px;margin-top:6px;cursor:pointer;">
+      return `<div onclick="doSearch(${jsq(w.name||'')})" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#faf7f8;border-radius:10px;margin-top:6px;cursor:pointer;">
         <div style="min-width:0;"><div style="font-size:12px;font-weight:700;color:#2C1810;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(dispWName(w))}</div><div style="font-size:10px;color:#999;">${escHtml([dispKuni(w.kuni),w.chiiki].filter(v=>v&&v!=='不明').join(' '))}</div></div>
         <div style="text-align:right;white-space:nowrap;">${window.WineDisplay?window.WineDisplay.scoreBlock(w,{size:11,lang:LANG}):''}</div>
       </div>`;
@@ -723,7 +723,7 @@ async function loadMaster(q){
         <div style="font-size:18px;font-weight:900;color:#2C1810;line-height:1.2;">${_p(top.price)}</div>
         <div style="font-size:10px;color:#999;margin-top:3px;">${t('ref_price')}${top.sizeNote?`<br>（${escHtml(top.sizeNote)}）`:''}</div>
       </div>
-      ${top.rakutenLink?`<a href="${escHtml(top.rakutenLink.url)}" target="_blank" rel="noopener" onclick="if(window.sommLog)sommLog('rakuten_click',{name:'${(top.name||'').replace(/'/g,'').slice(0,40)}'})" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;background:#BF0000;color:#fff;border-radius:10px;padding:11px;font-size:13px;font-weight:800;text-decoration:none;">${t('view_on_rakuten')}${top.rakutenLink.price?`（${_p(top.rakutenLink.price)}〜）`:''}</a><div style="font-size:9.5px;color:#aaa;text-align:center;margin-top:3px;">${t('affiliate_link_label')}${top.rakutenLink.shopName?`・${escHtml(top.rakutenLink.shopName)}`:''}｜${t('vintage_size_note')}</div>`:''}
+      ${top.rakutenLink?`<a href="${escHtml(top.rakutenLink.url)}" target="_blank" rel="noopener" onclick="if(window.sommLog)sommLog('rakuten_click',{name:${jsq((top.name||'').slice(0,40))}})" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;background:#BF0000;color:#fff;border-radius:10px;padding:11px;font-size:13px;font-weight:800;text-decoration:none;">${t('view_on_rakuten')}${top.rakutenLink.price?`（${_p(top.rakutenLink.price)}〜）`:''}</a><div style="font-size:9.5px;color:#aaa;text-align:center;margin-top:3px;">${t('affiliate_link_label')}${top.rakutenLink.shopName?`・${escHtml(top.rakutenLink.shopName)}`:''}｜${t('vintage_size_note')}</div>`:''}
       ${top.styleNote?`<div style="margin-top:10px;border:1.5px solid #C9973A;color:#8a6a1a;border-radius:10px;padding:7px 12px;font-size:11.5px;font-weight:700;text-align:center;">🏅 ${escHtml(top.styleNote)}</div>`:''}
       ${top.vintageNote?`<div style="margin-top:6px;color:#888;font-size:11px;text-align:center;line-height:1.5;">${escHtml(top.vintageNote)}</div>`:''}
       ${techDetailsHtml(top.techDetails)}
@@ -765,7 +765,7 @@ function renderInitial() {
       <div class="ex-label">${t('ex_label')}</div>
       <div class="ex-list">
         ${EXAMPLES.map(e => `
-          <div class="ex-item" onclick="doSearch('${e.q.replace(/'/g, "\\'")}')">
+          <div class="ex-item" onclick="doSearch(${jsq(e.q)})">
             <span class="ex-cat">${e.emoji}</span>
             <div class="ex-info">
               <div class="ex-name">${e.name}</div>
@@ -804,7 +804,7 @@ function renderResults(q) {
           <div class="ol-sub">${t(s.subKey)}</div>
         </div>
         <button class="ol-btn" style="background:${s.color}"
-          onclick="window.open('${s.url(q)}', '_blank')">
+          onclick="window.open(${jsq(s.url(q))}, '_blank')">
           ${t('view_arrow')}
         </button>
       </div>
@@ -940,6 +940,8 @@ function clearResults() {
   renderInitial();
 }
 
+// onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す）。値に ' や \ があっても、文字列の外へ出ない
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }

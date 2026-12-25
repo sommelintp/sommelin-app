@@ -10,6 +10,8 @@
 <style id="authGuardStyle">body{visibility:hidden}</style>
 <noscript><style>body{visibility:visible!important}</style></noscript>
 <script>
+/* onclick="…" の中へ、値を JS の文字列として入れる（引用符つきで返す） */
+function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u2028\u2029]/g, c => '&#'+c.charCodeAt(0)+';'); }
 (function(){
   var SB_URL='https://gkhdpzfmqraliwaiubwl.supabase.co';
   var SB_KEY='sb_publishable_p-8MZjT4azg59TAtQgChhA___PLMlDV';
@@ -2878,7 +2880,7 @@ function pevAddDate(){
 function pevRemoveDate(d){ pevDates=pevDates.filter(x=>x!==d); renderPevChips(); }
 function renderPevChips(){
   const el=document.getElementById('pevDateChips');
-  el.innerHTML = pevDates.length ? pevDates.map(d=>`<span style="background:var(--burgundy-pale,#f9f0f3);color:var(--burgundy);font-size:12px;font-weight:700;border-radius:14px;padding:5px 10px;">${d} <span onclick="pevRemoveDate('${d}')" style="cursor:pointer;">✕</span></span>`).join('') : '<span style="font-size:11px;color:var(--text-sub,#888);">'+t('pev_need_date')+'</span>';
+  el.innerHTML = pevDates.length ? pevDates.map(d=>`<span style="background:var(--burgundy-pale,#f9f0f3);color:var(--burgundy);font-size:12px;font-weight:700;border-radius:14px;padding:5px 10px;">${d} <span onclick="pevRemoveDate(${jsq(d)})" style="cursor:pointer;">✕</span></span>`).join('') : '<span style="font-size:11px;color:var(--text-sub,#888);">'+t('pev_need_date')+'</span>';
 }
 async function submitPublicEvent(){
   const title=document.getElementById('pev-title').value.trim();
@@ -2910,7 +2912,7 @@ async function loadPublicEvents(){
       const meta=[e.eventDate, e.startTime?e.startTime.slice(0,5):'', e.venueName].filter(Boolean).join(' ・ ');
       return `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:1px solid var(--border,#eee);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
         <div style="min-width:0;"><div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pevEsc(e.title)}</div><div style="font-size:11px;color:var(--text-sub,#888);">${pevEsc(meta)}</div></div>
-        <button onclick="deletePublicEvent('${e.id}')" style="background:none;border:none;color:#c0392b;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">${t('pev_delete')}</button>
+        <button onclick="deletePublicEvent(${jsq(e.id)})" style="background:none;border:none;color:#c0392b;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">${t('pev_delete')}</button>
       </div>`;
     }).join('');
   }catch(e){ el.innerHTML=''; }
@@ -2990,7 +2992,7 @@ function renderEvDateChips() {
   const box = document.getElementById('nevDateChips');
   box.innerHTML = [...nevDates].sort().map(d => {
     const [y, m, dd] = d.split('-');
-    return `<span style="display:inline-flex;align-items:center;gap:6px;background:var(--burgundy-pale);color:var(--burgundy);border-radius:16px;padding:5px 12px;font-size:12px;font-weight:800;">📅 ${Number(m)}/${Number(dd)}<span onclick="removeEvDate('${d}')" style="cursor:pointer;font-weight:800;opacity:.7;">✕</span></span>`;
+    return `<span style="display:inline-flex;align-items:center;gap:6px;background:var(--burgundy-pale);color:var(--burgundy);border-radius:16px;padding:5px 12px;font-size:12px;font-weight:800;">📅 ${Number(m)}/${Number(dd)}<span onclick="removeEvDate(${jsq(d)})" style="cursor:pointer;font-weight:800;opacity:.7;">✕</span></span>`;
   }).join('');
 }
 
@@ -3024,7 +3026,7 @@ function renderNevCal() {
     const bg = selected ? 'var(--burgundy)' : (isToday ? 'var(--burgundy-pale)' : 'transparent');
     const color = selected ? '#fff' : 'var(--text)';
     const border = isToday && !selected ? 'border:1.5px solid var(--burgundy);' : '';
-    html += `<div onclick="toggleNevDate('${dstr}')" style="text-align:center;padding:8px 0;border-radius:8px;font-size:13px;font-weight:${selected?800:600};cursor:pointer;background:${bg};color:${color};${border}">${dayNum}</div>`;
+    html += `<div onclick="toggleNevDate(${jsq(dstr)})" style="text-align:center;padding:8px 0;border-radius:8px;font-size:13px;font-weight:${selected?800:600};cursor:pointer;background:${bg};color:${color};${border}">${dayNum}</div>`;
   }
   grid.innerHTML = html;
 }
@@ -3361,12 +3363,12 @@ function renderImpEventList() {
         rsvpBadge = `<span class="rsvp-badge">${tfmt('rsvp_badge', { s: totalStores, p: totalPeople })}</span>`;
       }
       actionBtns = `
-        <button class="imp-ev-btn mine" onclick="openAttSheet('${ev.id}')">${t('btn_attendees')}</button>
-        <button class="imp-ev-btn send" onclick="goToBroadcast('${ev.id}')">${t('btn_broadcast')}</button>`;
+        <button class="imp-ev-btn mine" onclick="openAttSheet(${jsq(ev.id)})">${t('btn_attendees')}</button>
+        <button class="imp-ev-btn send" onclick="goToBroadcast(${jsq(ev.id)})">${t('btn_broadcast')}</button>`;
     } else {
       // 他社イベント: 「予定追加」を保存済みトグルにして localStorage に反映
       const isSaved = savedExt.includes(ev.id);
-      actionBtns = `<button class="imp-ev-btn send${isSaved ? ' saved' : ''}" onclick="toggleSavedExternal('${ev.id}')">${isSaved ? t('btn_saved') : t('btn_add_schedule')}</button>`;
+      actionBtns = `<button class="imp-ev-btn send${isSaved ? ' saved' : ''}" onclick="toggleSavedExternal(${jsq(ev.id)})">${isSaved ? t('btn_saved') : t('btn_add_schedule')}</button>`;
     }
 
     return `<div class="imp-ev-card ${cls}" id="iev-${ev.id}">
@@ -3886,7 +3888,7 @@ function openEventPicker() {
       const sel = selectedBroadcastEvent && ev.id === selectedBroadcastEvent.id;
       const meta = `${fmtMDW(ev.date)} · ${esc(ev.time)} · 📍 ${esc(ev.venue)}`;
       const org = ev.mine ? t('org_own') : '🏢 ' + (esc(ev.organizer) || t('org_other'));
-      return `<div class="picker-item${sel ? ' selected' : ''}" onclick="selectBroadcastEvent('${ev.id}')">
+      return `<div class="picker-item${sel ? ' selected' : ''}" onclick="selectBroadcastEvent(${jsq(ev.id)})">
         <div class="picker-item-main">
           <div class="picker-item-title">${esc(ev.name)}</div>
           <div class="picker-item-meta">${meta}　${org}</div>
@@ -3944,7 +3946,7 @@ function attachPostWine() {
     const sel = postWineName === label;
     const meta = [it.producer, it.region, it.price ? '¥' + Number(it.price).toLocaleString() : '']
       .filter(Boolean).join('　');
-    return `<div class="picker-item${sel ? ' selected' : ''}" onclick="selectPostWine('${it.id}')">
+    return `<div class="picker-item${sel ? ' selected' : ''}" onclick="selectPostWine(${jsq(it.id)})">
       <div class="picker-item-main">
         <div class="picker-item-title">🍷 ${label}</div>
         ${meta ? `<div class="picker-item-meta">${meta}</div>` : ''}
@@ -4038,7 +4040,7 @@ function renderPersons() {
           ? '<span class="line-badge">' + t('badge_linked') + '</span>'
           : (p.invited
               ? '<span style="font-size:11px;font-weight:700;color:var(--text-sub);">' + t('invited_done') + '</span>'
-              : `<button onclick="invitePerson('${p.id}')" style="font-size:11px;font-weight:700;background:var(--burgundy-pale);color:var(--burgundy);border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-family:inherit;">${t('btn_invite')}</button>`)}
+              : `<button onclick="invitePerson(${jsq(p.id)})" style="font-size:11px;font-weight:700;background:var(--burgundy-pale);color:var(--burgundy);border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-family:inherit;">${t('btn_invite')}</button>`)}
       </div>
     </div>`).join('');
 }
@@ -4147,7 +4149,7 @@ function renderStoreList() {
     const newBadge = s.isNew ? `<span class="new-badge">NEW</span>` : '';
 
     return `<div class="store-row${isSelected?' selected':''}${noLine?' no-line':''}${isExcluded?' excluded':''}" id="sr-${s.id}">
-      <div class="sr-check" onclick="toggleStore('${s.id}')">${isSelected?'✓':''}</div>
+      <div class="sr-check" onclick="toggleStore(${jsq(s.id)})">${isSelected?'✓':''}</div>
       <div class="sr-icon">${s.icon}</div>
       <div class="sr-info">
         <div class="sr-name">${esc(s.name)} ${newBadge}</div>
@@ -4157,7 +4159,7 @@ function renderStoreList() {
         <span class="line-badge${noLine?' no':''}">${noLine ? t('badge_not_linked') : t('badge_line')}</span>
         ${lastSentHtml}
       </div>
-      <button class="sr-menu-btn" aria-label="${t('aria_store_menu')}" onclick="openCtxMenu('${s.id}')">⋯</button>
+      <button class="sr-menu-btn" aria-label="${t('aria_store_menu')}" onclick="openCtxMenu(${jsq(s.id)})">⋯</button>
     </div>`;
   }).join('');
 
@@ -4452,7 +4454,7 @@ function renderHistory() {
       <div class="hc-open-rate">
         ${tfmt('hist_rates', { o: openRate, r: rsvpRate })}
         &nbsp;&nbsp;
-        <span style="color:#9B1B4B;font-weight:700;cursor:pointer;" onclick="restorePrevList('${h.id}')">${t('hist_reuse')}</span>
+        <span style="color:#9B1B4B;font-weight:700;cursor:pointer;" onclick="restorePrevList(${jsq(h.id)})">${t('hist_reuse')}</span>
       </div>
     </div>`;
   }).join('');
@@ -4583,10 +4585,10 @@ function renderCatalog() {
           <div class="cat-cprice">¥${(it.price||0).toLocaleString()}</div>
         </div>
         <div class="cat-cright">
-          <button class="cat-toggle ${it.available?'avail':'unavl'}" onclick="toggleCat('${it.id}')">
+          <button class="cat-toggle ${it.available?'avail':'unavl'}" onclick="toggleCat(${jsq(it.id)})">
             ${it.available ? t('opt_avail') : t('cat_stopped')}
           </button>
-          <button class="cat-del" onclick="deleteCat('${it.id}')">✕</button>
+          <button class="cat-del" onclick="deleteCat(${jsq(it.id)})">✕</button>
         </div>
       </div>
       ${it.desc ? `<div class="cat-desc">${esc(dispDesc(it.desc))}</div>` : ''}
