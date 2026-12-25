@@ -55,6 +55,10 @@
       <div class="who"><div class="n" id="acctName">—</div><div class="s" id="acctSub">このアカウントとして接続します</div></div>
     </div>
 
+    <div class="acct" id="dest" style="display:none;">
+      <div class="who"><div class="s" id="destLbl"></div><div class="n" id="destHost" style="word-break:break-all;"></div><div class="s" id="destNote"></div></div>
+    </div>
+
     <ul class="perms" id="perms"></ul>
     <div class="note" id="note"></div>
 
@@ -86,6 +90,8 @@ const I18N = {
     perm_future_t: '将来: あなたの記録に保存',
     perm_future_d: '準備ができ次第、あなたのAIが読んだワインを<b>あなたのソムリン記録</b>に保存できるようになります（この同意に含まれます）。',
     note: '接続はいつでも解除できます（お使いのAI側の設定から削除）。ソムリンがあなたのAIの会話を読むことはありません。',
+    dest_lbl: 'つなぐ先（承認のあとに戻る所）',
+    dest_note: '心当たりのない相手なら、「接続する」を押さないでください。',
     approve: '接続する',
     approving: '接続中…',
     cancel: 'やめる',
@@ -104,6 +110,8 @@ const I18N = {
     perm_future_t: 'Later: save to your records',
     perm_future_d: 'When ready, your AI will be able to save wines it reads to <b>your Sommelin records</b> (included in this consent).',
     note: 'You can disconnect anytime (remove it in your AI\'s settings). Sommelin never reads your AI conversations.',
+    dest_lbl: 'Connecting to (where you return after approving)',
+    dest_note: 'If you don\'t recognise it, don\'t connect.',
     approve: 'Connect',
     approving: 'Connecting…',
     cancel: 'Cancel',
@@ -126,6 +134,8 @@ function render() {
     `<li><span class="ic">🍷</span><span><b>${t('perm_read_t')}</b><br>${t('perm_read_d')}</span></li>` +
     `<li><span class="ic">📝</span><span><b>${t('perm_future_t')}</b><br>${t('perm_future_d')}</span></li>`;
   document.getElementById('note').textContent = t('note');
+  document.getElementById('destLbl').textContent = t('dest_lbl');
+  document.getElementById('destNote').textContent = t('dest_note');
   document.getElementById('approveBtn').textContent = t('approve');
   document.querySelector('.btn-sub').textContent = t('cancel');
   document.getElementById('foot').textContent = t('foot');
@@ -167,10 +177,21 @@ function currentReq(){
 }
 
 let REQ = null;
+// つなぐ先の名前（承認のあとに戻る住所）を、リクエストの中身から読む。出すだけ（確かめるのはサーバー）
+function reqDest(){
+  try {
+    const b = String(REQ).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b + '==='.slice((b.length + 3) % 4)), c => c.charCodeAt(0))));
+    const u = new URL(p.redirect_uri);
+    return (u.protocol === 'https:' || u.protocol === 'http:') ? u.host : '';
+  } catch (e) { return ''; }
+}
 function init(){
   render();
   REQ = currentReq();
   if (!REQ) { showErr(t('err_noreq')); document.getElementById('approveBtn').disabled = true; return; }
+  const host = reqDest();
+  if (host) { document.getElementById('destHost').textContent = host; document.getElementById('dest').style.display = ''; }
 
   const s = getSession();
   if (!s || !s.access_token) {
