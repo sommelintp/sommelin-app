@@ -1752,15 +1752,15 @@ function jsq(s){ return JSON.stringify(String(s==null?'':s)).replace(/[&<>"'\u20
   <!-- 公開/非公開 設定 -->
   <div class="privacy-card">
     <div class="privacy-row">
-      <span class="privacy-icon" id="privacyIcon">🔓</span>
+      <span class="privacy-icon" id="privacyIcon">🔒</span>
       <div class="privacy-info">
         <div class="privacy-title" data-i18n="privacy_title">ワインリストの公開設定</div>
         <div class="privacy-desc">
-          <strong id="privacyStatus" data-i18n="privacy_public">公開中</strong> <span data-i18n="privacy_desc">— ソムリンアプリを使えばどこからでも閲覧できます</span>
+          <strong id="privacyStatus" data-i18n="privacy_private">非公開</strong> <span data-i18n="privacy_desc">— ソムリンアプリを使えばどこからでも閲覧できます</span>
         </div>
       </div>
       <label class="toggle">
-        <input type="checkbox" id="privacyToggle" checked onchange="togglePrivacy(this.checked)">
+        <input type="checkbox" id="privacyToggle" onchange="togglePrivacy(this.checked)">
         <span class="toggle-slider"></span>
       </label>
     </div>
@@ -2872,6 +2872,9 @@ const I18N = {
     toast_line_test_fail: '⚠️ テスト送信に失敗しました',
     toast_list_private: 'ワインリストを非公開にしました 🔒',
     toast_list_public: 'ワインリストを公開しました 🔓',
+    toast_need_verify: 'お店の確認が済むと、公開できます',
+    toast_privacy_fail: '⚠️ 切り替えを保存できませんでした。もう一度お試しください',
+    toast_saved_wait_verify: '保存しました。お店の確認が済むと、公開できます',
     toast_login_unknown: 'ログイン情報を確認できませんでした',
     toast_login_unknown2: 'ログイン情報を確認できません',
     toast_logo_changed: '✓ ロゴを変更しました',
@@ -3430,6 +3433,9 @@ const I18N = {
     toast_line_test_fail: '⚠️ Failed to send the test message',
     toast_list_private: 'Wine list is now private 🔒',
     toast_list_public: 'Wine list is now public 🔓',
+    toast_need_verify: 'You can publish once your business is verified',
+    toast_privacy_fail: '⚠️ Could not save the setting. Please try again',
+    toast_saved_wait_verify: 'Saved. You can publish once your business is verified',
     toast_login_unknown: 'Could not verify your login',
     toast_login_unknown2: 'Could not verify your login',
     toast_logo_changed: '✓ Logo updated',
@@ -3471,6 +3477,8 @@ function applyI18n() {
   document.documentElement.lang = LANG;
   document.title = t('page_title');
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  // 公開・非公開の出し方は、言葉を切りかえても、いまの状態のまま出す
+  try { setPrivacyUi(!restaurant.isPrivate); } catch (e) {}
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
@@ -3497,7 +3505,7 @@ const restaurant = {
   id: 'rest_001',
   name: 'Bistrot Lumière',
   slug: 'bistrot-lumiere',
-  isPrivate: false,
+  isPrivate: true,    // 読み込むまでは「非公開」。設定を読めたら、本当の状態に変わる
   qrUrl: '',                     // ログイン店舗のIDから実URLを生成（loadWineData）
   listVersion: 3,
   listUpdatedAt: '2026-05-19'
@@ -3669,12 +3677,9 @@ async function loadWineData(){
     const rs = await rwFetch('restaurant_settings?owner_id=eq.'+uid+'&select=is_public,display_name,address');
     if (rs.ok){
       const rows = await rs.json();
-      const pub = rows.length ? rows[0].is_public !== false : true;
-      restaurant.isPrivate = !pub;
-      const tgl = document.getElementById('privacyToggle'); if (tgl) tgl.checked = pub;
-      document.getElementById('privacyIcon').textContent = pub ? '🔓' : '🔒';
-      document.getElementById('privacyStatus').textContent = pub ? t('privacy_public') : t('privacy_private');
-      document.getElementById('privacyWarning').classList.toggle('show', !pub);
+      // 設定の行がまだ無いお店は、公開されていない（一覧に出るのは、公開にした行のあるお店だけ）
+      const pub = rows.length ? rows[0].is_public === true : false;
+      setPrivacyUi(pub);
       if (rows.length){
         const nEl = document.getElementById('stkStoreName'); if (nEl && rows[0].display_name) nEl.value = rows[0].display_name;
         const aEl = document.getElementById('stkStoreAddr'); if (aEl && rows[0].address) aEl.value = rows[0].address;
@@ -5333,21 +5338,37 @@ function copyUrl() {
   }
 }
 
+// 公開できる人か（確認が済んだお店・酒屋さん。管理者も）。守りはデータベースの側にある。ここは、理由を画面に出すための判定
+function canPublishNow() {
+  try {
+    const p = JSON.parse(localStorage.getItem('sommelin_profile') || 'null') || {};
+    const roles = JSON.parse(localStorage.getItem('sommelin_roles') || '[]');
+    return p.verification_status === 'approved' || p.verification_status === 'verified' || roles.indexOf('admin') !== -1;
+  } catch (e) { return false; }
+}
+function setPrivacyUi(pub) {
+  restaurant.isPrivate = !pub;
+  const tgl = document.getElementById('privacyToggle'); if (tgl) tgl.checked = pub;
+  document.getElementById('privacyIcon').textContent = pub ? '🔓' : '🔒';
+  document.getElementById('privacyStatus').textContent = pub ? t('privacy_public') : t('privacy_private');
+  document.getElementById('privacyWarning').classList.toggle('show', !pub);
+}
 async function togglePrivacy(isPublic) {
-  restaurant.isPrivate = !isPublic;
-  document.getElementById('privacyIcon').textContent = isPublic ? '🔓' : '🔒';
-  document.getElementById('privacyStatus').textContent = isPublic ? t('privacy_public') : t('privacy_private');
-  document.getElementById('privacyWarning').classList.toggle('show', !isPublic);
+  if (isPublic && !canPublishNow()) { setPrivacyUi(false); showToast(t('toast_need_verify')); return; }
+  setPrivacyUi(isPublic);
   const uid = await rwUid();
-  if (uid) {
-    try {
-      await rwFetch('restaurant_settings', {
-        method:'POST',
-        headers:{ Prefer:'resolution=merge-duplicates' },
-        body: JSON.stringify({ owner_id: uid, is_public: isPublic })
-      });
-    } catch (e) {}
-  }
+  if (!uid) { setPrivacyUi(!isPublic); alert(t('alert_login_again')); return; }
+  let ok = false;
+  try {
+    const r = await rwFetch('restaurant_settings', {
+      method:'POST',
+      headers:{ Prefer:'resolution=merge-duplicates' },
+      body: JSON.stringify({ owner_id: uid, is_public: isPublic })
+    });
+    ok = r.ok;
+  } catch (e) {}
+  // 保存できなかったら、画面を元に戻す（保存されていないのに「公開中」「非公開」と出さない）
+  if (!ok) { setPrivacyUi(!isPublic); showToast(t('toast_privacy_fail')); return; }
   showToast(isPublic ? t('toast_list_public') : t('toast_list_private'));
 }
 
@@ -5581,7 +5602,8 @@ async function publishStock() {
   const uid = await rwUid();
   if (!uid) { alert(t('alert_login_again')); return; }
   try {
-    const settingsBody = { owner_id: uid, display_name: name, address: addr || null, is_public: true };
+    const canPub = canPublishNow();
+    const settingsBody = { owner_id: uid, display_name: name, address: addr || null, is_public: canPub };
     if (storeAddrPicked) {
       if (storeAddrPicked.lat != null) settingsBody.lat = storeAddrPicked.lat;
       if (storeAddrPicked.lng != null) settingsBody.lng = storeAddrPicked.lng;
@@ -5597,10 +5619,8 @@ async function publishStock() {
     const ig = (document.getElementById('stkStoreIg').value || '').trim().replace(/^@/, '').slice(0, 60);
     try { await rwFetch('profiles?id=eq.' + uid, { method:'PATCH', body: JSON.stringify({ instagram: ig || null }) }); } catch (e2) {}
   } catch (e) { showToast(t('toast_publish_fail')); return; }
-  restaurant.isPrivate = false;
-  const tgl = document.getElementById('privacyToggle'); if (tgl) tgl.checked = true;
-  document.getElementById('privacyIcon').textContent = '🔓';
-  document.getElementById('privacyStatus').textContent = t('privacy_public');
+  if (!canPublishNow()) { setPrivacyUi(false); showToast(t('toast_saved_wait_verify')); return; }
+  setPrivacyUi(true);
   showToast(t('toast_published_as').replace('{name}', name));
 }
 
