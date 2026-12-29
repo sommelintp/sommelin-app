@@ -2749,11 +2749,13 @@
       <input type="text" id="profileNickInput" maxlength="20" placeholder="ニックネーム" data-i18n-ph="ph_nickname" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:14px;font-family:inherit;margin-bottom:6px;">
       <button onclick="saveProfileNick()" style="width:100%;padding:10px;border-radius:10px;border:none;background:var(--burgundy);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;margin-bottom:20px;" data-i18n="btn_save_nick">ニックネームを保存</button>
 
-      <label style="display:block;font-size:12.5px;color:var(--text-sub);margin-bottom:6px;" data-i18n="label_handle">ID（半角英数字・一度設定すると変更できません）</label>
+      <label style="display:block;font-size:12.5px;color:var(--text-sub);margin-bottom:6px;" data-i18n="label_handle">アカウント名（@名前）</label>
       <div id="profileHandleLocked" style="display:none;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;color:var(--text);margin-bottom:6px;"></div>
-      <input type="text" id="profileHandleInput" maxlength="20" placeholder="例: taro_wine" data-i18n-ph="ph_handle" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:14px;font-family:inherit;margin-bottom:6px;">
-      <button id="profileHandleSaveBtn" onclick="saveProfileHandle()" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--burgundy);background:#fff;color:var(--burgundy);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;" data-i18n="btn_set_handle">IDを設定する</button>
-      <div id="profileHandleMsg" style="font-size:12px;color:var(--text-sub);margin-top:8px;"></div>
+      <input type="text" id="profileHandleInput" maxlength="31" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例: taro_wine" data-i18n-ph="ph_handle" oninput="onProfileHandleInput()" style="display:none;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:14px;font-family:inherit;margin-bottom:6px;">
+      <button id="profileHandleSaveBtn" onclick="saveProfileHandle()" style="display:none;width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--burgundy);background:#fff;color:var(--burgundy);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;" data-i18n="btn_set_handle">この名前にする</button>
+      <button id="profileHandleChangeBtn" onclick="startProfileHandleChange()" style="display:none;width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;" data-i18n="btn_change_handle">名前を変える</button>
+      <button id="profileHandleLoginBtn" onclick="location.href='login.html'" style="display:none;width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--burgundy);background:#fff;color:var(--burgundy);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;" data-i18n="btn_handle_login">ログインする</button>
+      <div id="profileHandleMsg" style="font-size:12px;color:var(--text-sub);margin-top:8px;line-height:1.6;"></div>
     </div>
   </div>
 </div>
@@ -3108,7 +3110,21 @@ const I18N = {
     wine_history_title: '🍷 飲んだワイン', recorded_n: '{n}本記録済み', no_records_yet: 'まだ記録がありません', unknown_name: '（名称不明）',
     delete_wine_btn: '削除', delete_wine_confirm: 'この記録を削除しますか？', delete_wine_ok: '削除しました', delete_wine_err: '削除に失敗しました',
     profile_edit_title: '👤 プロフィール編集', label_nickname: 'ニックネーム', ph_nickname: 'ニックネーム', btn_save_nick: 'ニックネームを保存',
-    label_handle: 'ID（半角英数字・一度設定すると変更できません）', ph_handle: '例: taro_wine', btn_set_handle: 'IDを設定する',
+    label_handle: 'アカウント名（@名前）', ph_handle: '例: taro_wine', btn_set_handle: 'この名前にする',
+    btn_change_handle: '名前を変える', btn_handle_login: 'ログインする',
+    handle_rule: '半角の英小文字・数字・「_」・「.」で、3〜30文字。インスタグラムと同じ名前にもできます。',
+    handle_legacy_note: '半角英数字とアンダースコアで3〜20文字。一度決めると、変えられません。',
+    handle_change_note: '変えられるのは、1年に1回までです。前の名前は90日のあいだ、ほかの人は取れません。',
+    handle_login_to_set: 'アカウント名を決めるには、ログインが要ります。',
+    handle_login_to_change: 'この端末で前に決めた名前です。ログインすると、アカウントに引き継がれ、変えられるようになります。',
+    handle_available: '@{h} は、使えます。', handle_next_change: '次に変えられる日: {d}',
+    toast_handle_saved: '@{h} に決まりました',
+    handle_err_format: '半角の英小文字・数字・「_」・「.」で、3〜30文字にしてください（先頭と末尾に「.」は使えません）。',
+    handle_err_reserved: 'この名前は、使えません。', handle_err_taken: 'この名前は、もう使われています。',
+    handle_err_held: 'この名前は、いまは取れません（前の持ち主のために、取り置き中です）。',
+    handle_err_too_soon: '名前を変えられるのは、1年に1回までです。',
+    handle_err_login_required: 'アカウント名を決めるには、ログインが要ります。',
+    handle_err_busy: '回数が多すぎます。少し待ってから、もう一度お試しください。',
     toast_nick_saved: 'ニックネームを保存しました',
     handle_invalid: '半角英数字とアンダースコアで3〜20文字にしてください。', handle_set_err: '設定できませんでした。', network_err: '通信エラーが発生しました。',
     sub_title: '💳 サブスクリプション', sub_current: '現在: 無料プラン',
@@ -3299,7 +3315,21 @@ const I18N = {
     wine_history_title: "🍷 Wines You've Had", recorded_n: '{n} recorded', no_records_yet: 'No records yet', unknown_name: '(Unknown wine)',
     delete_wine_btn: 'Delete', delete_wine_confirm: 'Delete this record?', delete_wine_ok: 'Deleted', delete_wine_err: 'Delete failed',
     profile_edit_title: '👤 Edit Profile', label_nickname: 'Nickname', ph_nickname: 'Nickname', btn_save_nick: 'Save Nickname',
-    label_handle: 'ID (alphanumeric — cannot be changed once set)', ph_handle: 'e.g. taro_wine', btn_set_handle: 'Set ID',
+    label_handle: 'Username (@name)', ph_handle: 'e.g. taro_wine', btn_set_handle: 'Use this name',
+    btn_change_handle: 'Change username', btn_handle_login: 'Log in',
+    handle_rule: '3–30 characters: lowercase letters, numbers, "_" and ".". You can use the same name as your Instagram.',
+    handle_legacy_note: '3–20 characters: letters, numbers and underscores. It cannot be changed once set.',
+    handle_change_note: 'You can change it once a year. Your old name is held for 90 days so no one else can take it.',
+    handle_login_to_set: 'Log in to choose a username.',
+    handle_login_to_change: 'This is the name set earlier on this device. Log in to move it to your account and be able to change it.',
+    handle_available: '@{h} is available.', handle_next_change: 'You can change it again on {d}',
+    toast_handle_saved: 'Your username is now @{h}',
+    handle_err_format: 'Use 3–30 characters: lowercase letters, numbers, "_" and "." (no "." at the start or end).',
+    handle_err_reserved: 'This name cannot be used.', handle_err_taken: 'This name is already taken.',
+    handle_err_held: 'This name is not available right now (it is being held for its previous owner).',
+    handle_err_too_soon: 'You can change your username once a year.',
+    handle_err_login_required: 'Log in to choose a username.',
+    handle_err_busy: 'Too many attempts. Please wait a moment and try again.',
     toast_nick_saved: 'Nickname saved',
     handle_invalid: 'Use 3–20 characters: letters, numbers, and underscores.', handle_set_err: 'Could not set the ID.', network_err: 'A network error occurred.',
     sub_title: '💳 Subscription', sub_current: 'Current: Free Plan',
@@ -5475,21 +5505,86 @@ function openProfileEdit() {
   document.getElementById('profileEditModal').classList.add('open');
   let nick = ''; try { nick = localStorage.getItem('sommelin_nickname') || ''; } catch (e) {}
   document.getElementById('profileNickInput').value = nick;
-  document.getElementById('profileHandleMsg').textContent = '';
-  const handleInput = document.getElementById('profileHandleInput');
-  const handleLocked = document.getElementById('profileHandleLocked');
-  const handleBtn = document.getElementById('profileHandleSaveBtn');
-  handleInput.style.display = ''; handleBtn.style.display = ''; handleLocked.style.display = 'none';
+  loadProfileHandle();
+}
+
+// ── アカウント名（@名前。2026-12-30） ──
+// 新しい受け口（/api/handles）が用意できていれば、そちらを使う（ログインした人だけが決められる・1年に1回変えられる）。
+// まだ用意できていないあいだ（503）は、前からの作り（端末で1回だけ決める）のまま動く。
+let HANDLE_MODE = 'loading';      // 'loading' | 'legacy' | 'new'
+let handleCheckTimer = null, handleCheckSeq = 0;
+function handleUi(o) {
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? (id === 'profileHandleLocked' ? 'block' : '') : 'none'; };
+  show('profileHandleLocked', !!o.locked);
+  if (o.locked) document.getElementById('profileHandleLocked').textContent = '@' + o.locked;
+  show('profileHandleInput', !!o.input);
+  show('profileHandleSaveBtn', !!o.input);
+  show('profileHandleChangeBtn', !!o.change);
+  show('profileHandleLoginBtn', !!o.login);
+  document.getElementById('profileHandleMsg').textContent = o.msg || '';
+}
+function handleDate(iso) {
+  try { return new Date(iso).toLocaleDateString(LANG === 'en' ? 'en-US' : 'ja-JP', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return ''; }
+}
+function handleErrText(d) {
+  const key = 'handle_err_' + (d && d.error ? d.error : '');
+  const txt = t(key);
+  if (txt && txt !== key) return txt + (d && d.error === 'too_soon' && d.nextChange ? ' ' + t('handle_next_change').replace('{d}', handleDate(d.nextChange)) : '');
+  return (LANG !== 'en' && d && d.message) || t('handle_set_err');
+}
+function renderProfileHandle(d) {
+  if (d.loginRequired) return handleUi({ locked: d.handle, login: true, msg: t(d.handle ? 'handle_login_to_change' : 'handle_login_to_set') });
+  if (d.handle) {
+    return handleUi({ locked: d.handle, change: !!d.canChange,
+      msg: d.canChange ? '' : (d.nextChange ? t('handle_next_change').replace('{d}', handleDate(d.nextChange)) : '') });
+  }
+  document.getElementById('profileHandleInput').value = '';
+  handleUi({ input: true, msg: t('handle_rule') });
+}
+function loadProfileHandle() {
+  HANDLE_MODE = 'loading';
+  handleUi({});
+  authFetch(CHAT_API_BASE + '/api/handles/me')
+    .then(r => r.json().catch(() => ({})).then(d => ({ status: r.status, d })))
+    .then(({ status, d }) => {
+      if (status === 200) { HANDLE_MODE = 'new'; return renderProfileHandle(d); }
+      if (status === 401) { HANDLE_MODE = 'new'; return renderProfileHandle({ handle: null, loginRequired: true }); }
+      if (status === 503 && d && d.error === 'not_ready') return loadProfileHandleLegacy();
+      handleUi({ msg: t('network_err') });
+    })
+    .catch(() => { handleUi({ msg: t('network_err') }); });
+}
+function loadProfileHandleLegacy() {
+  HANDLE_MODE = 'legacy';
+  document.getElementById('profileHandleInput').value = '';
+  handleUi({ input: true, msg: t('handle_legacy_note') });
   if (!CHAT_UID2) return;
   authFetch(CHAT_API_BASE + '/api/profile/me?userId=' + encodeURIComponent(CHAT_UID2))
     .then(r => r.ok ? r.json() : null)
-    .then(d => {
-      if (d && d.handle) {
-        handleInput.style.display = 'none'; handleBtn.style.display = 'none';
-        handleLocked.style.display = 'block';
-        handleLocked.textContent = '@' + d.handle;
-      }
-    }).catch(() => {});
+    .then(d => { if (d && d.handle) handleUi({ locked: d.handle }); })
+    .catch(() => {});
+}
+function startProfileHandleChange() {
+  document.getElementById('profileHandleInput').value = '';
+  handleUi({ locked: document.getElementById('profileHandleLocked').textContent.replace(/^@/, ''), input: true, msg: t('handle_change_note') });
+}
+function onProfileHandleInput() {
+  if (HANDLE_MODE !== 'new') return;
+  const msgEl = document.getElementById('profileHandleMsg');
+  const v = document.getElementById('profileHandleInput').value.trim();
+  clearTimeout(handleCheckTimer);
+  const seq = ++handleCheckSeq;
+  if (!v) { msgEl.textContent = t('handle_rule'); return; }
+  handleCheckTimer = setTimeout(() => {
+    fetch(CHAT_API_BASE + '/api/handles/check?h=' + encodeURIComponent(v))
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (seq !== handleCheckSeq) return;   // 打ち直したあとに届いた古い答えは、出さない
+        if (!ok) { msgEl.textContent = handleErrText(d); return; }
+        msgEl.textContent = d.available ? t('handle_available').replace('{h}', d.handle) : handleErrText({ error: d.reason, message: d.message });
+      })
+      .catch(() => {});
+  }, 450);
 }
 function saveProfileNick() {
   const v = document.getElementById('profileNickInput').value.trim().slice(0, 20);
@@ -5502,6 +5597,33 @@ function saveProfileNick() {
 function saveProfileHandle() {
   const v = document.getElementById('profileHandleInput').value.trim();
   const msgEl = document.getElementById('profileHandleMsg');
+  if (HANDLE_MODE === 'legacy') return saveProfileHandleLegacy(v, msgEl);
+  if (HANDLE_MODE !== 'new') return;
+  const h = v.replace(/^@+/, '').toLowerCase();
+  if (!/^[a-z0-9_][a-z0-9_.]{1,28}[a-z0-9_]$/.test(h) || h.indexOf('..') >= 0) { msgEl.textContent = t('handle_err_format'); return; }
+  clearTimeout(handleCheckTimer); handleCheckSeq++;
+  const btn = document.getElementById('profileHandleSaveBtn');
+  btn.disabled = true;
+  authFetch(CHAT_API_BASE + '/api/handles/me', {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ handle: h }),
+  })
+    .then(r => r.json().catch(() => ({})).then(d => ({ status: r.status, d })))
+    .then(({ status, d }) => {
+      btn.disabled = false;
+      if (status === 200 && d.ok) {
+        renderProfileHandle({ handle: d.handle, canChange: d.canChange, nextChange: d.nextChange, loginRequired: false });
+        showToastLike(t('toast_handle_saved').replace('{h}', d.handle));
+      } else if (status === 401 || (status === 403 && d.error === 'login_required')) {
+        renderProfileHandle({ handle: null, loginRequired: true });
+      } else {
+        msgEl.textContent = handleErrText(d);
+      }
+    })
+    .catch(() => { btn.disabled = false; msgEl.textContent = t('network_err'); });
+}
+// 前からの作り（新しい受け口が用意できるまで）
+function saveProfileHandleLegacy(v, msgEl) {
   if (!CHAT_UID2) return;
   if (!/^[a-zA-Z0-9_]{3,20}$/.test(v)) {
     msgEl.textContent = t('handle_invalid');
@@ -5511,15 +5633,12 @@ function saveProfileHandle() {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userId: CHAT_UID2, handle: v }),
   })
-    .then(r => r.json().then(d => ({ ok: r.ok, d })))
-    .then(({ ok, d }) => {
+    .then(r => r.json().then(d => ({ ok: r.ok, status: r.status, d })))
+    .then(({ ok, status, d }) => {
       if (ok) {
-        document.getElementById('profileHandleInput').style.display = 'none';
-        document.getElementById('profileHandleSaveBtn').style.display = 'none';
-        const locked = document.getElementById('profileHandleLocked');
-        locked.style.display = 'block';
-        locked.textContent = '@' + d.handle;
-        msgEl.textContent = '';
+        handleUi({ locked: d.handle });
+      } else if (status === 409 && d && d.error === 'moved') {
+        loadProfileHandle();    // 新しい受け口が用意できた。読み直す
       } else {
         msgEl.textContent = (LANG === 'en') ? t('handle_set_err') : (d.message || t('handle_set_err'));
       }
