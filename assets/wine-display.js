@@ -6,7 +6,7 @@
    あり、おすすめ度の数値スコアではない。整数1〜5のみ・半星なし。
    星なし(null)は基本状態（全体の約70%）で、称号なしなだけ＝低評価でも
    集計中でもない。空スロットも「収集中」文言も出さない（DBさん合意）。
-   公開API: window.WineDisplay = { starsHtml, flagOf, ratingLabel, scoreBlock, rankOf, wineHref }
+   公開API: window.WineDisplay = { starsHtml, flagOf, ratingLabel, scoreBlock, rankOf, wineHref, noticeSlot }
    【重要】このファイルを変更したら、読み込み側6ページ（scouter/wine_search/
    producer/prototype/restaurant_admin/wine）の <script src="assets/wine-display.js?v=日付">
    の ?v= も必ず上げること。素のsrcだとスマホのキャッシュに旧版が残り、
@@ -90,10 +90,41 @@
     },
   };
 
+  // ─────────────────────────────────────────────
+  // 2026-12-30: ワインのお知らせ（輸入元の自主回収など）の置き場。
+  //   中身は assets/wine-notice.js が、受け口（/api/v1/wine-notices）に聞いて埋める。
+  //   お知らせの無いワインでは、空のまま＝何も出ない。カタログの番号が無いワインには、置き場を作らない。
+  //   opts: { mode:'badge'（一覧の小さな札）|'full'（くわしい画面の、文つきの箱）, lang, byName:false で、名前では引かない }
+  // ─────────────────────────────────────────────
+  const NOTICE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const noticeAttr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function noticeSlot(wine, opts){
+    opts = opts || {};
+    if (!wine) return '';
+    const mode = opts.mode === 'full' ? 'full' : 'badge';
+    const raw = wine.catalogId || wine.catalog_id;
+    const cid = (typeof raw === 'string' && NOTICE_ID_RE.test(raw)) ? raw.toLowerCase() : '';
+    // くわしい画面では、銘柄の名前でも引く（回収の対象の年そのものは、検索やスキャンに出てこないことがあるため。
+    // となりの年を開いた人にも「この銘柄の◯年は、対象です」を出す）。名前は wineHref と同じく、日本語の名前。
+    let names = '';
+    if (mode === 'full' && opts.byName !== false) {
+      const producer = wine.producer || wine.producerJa || '';
+      const name = wine.name || wine.nameJa || '';
+      if (producer && name && String(producer).length <= 200 && String(name).length <= 200) {
+        names = ` data-wn-p="${noticeAttr(producer)}" data-wn-n="${noticeAttr(name)}"`;
+      }
+    }
+    if (!cid && !names) return '';
+    const lang = opts.lang === 'en' ? 'en' : (opts.lang === 'ja' ? 'ja' : '');
+    return `<span class="wn-slot"${cid ? ` data-wn="${cid}"` : ''} data-wn-mode="${mode}"${names}${lang ? ` data-wn-lang="${lang}"` : ''}></span>`;
+  }
+
   // 味スコアチップ＋ソムスターのワンセット描画。
   //   wine: { tasteScore100, tasteRank, somStar, somPct, somPctNote } を含む任意オブジェクト
-  //   opts: { size=13, lang='ja', showPct=false }
+  //   opts: { size=13, lang='ja', showPct=false, notice }
   //     showPct: somPctがあれば「同価格帯で上位X%」の小さな補足行を付ける（詳細画面向け）
+  //     notice: 'none' で、お知らせの小さな札の置き場を付けない（くわしい画面で、文つきの箱を別に置くとき）。
+  //             省略すると、showPct でない呼び出し（＝一覧の行）にだけ、小さな札の置き場を付ける
   // どちらも無ければ空文字（何も出さない＝no-lie）。
   function scoreBlock(wine, opts){
     opts = opts || {};
@@ -138,7 +169,8 @@
       if (note) pctLine = `<div style="font-size:${Math.round(size*0.78)}px;color:var(--text-sub,#8a7a7d);margin-top:2px;">${note}</div>`;
     }
 
-    const row = `<span style="display:inline-flex;align-items:center;gap:${Math.round(size*0.5)}px;flex-wrap:wrap;">${chip}${stars}</span>`;
+    const badge = (opts.notice === 'none' || opts.showPct) ? '' : noticeSlot(wine, { mode: 'badge', lang: opts.lang });
+    const row = `<span style="display:inline-flex;align-items:center;gap:${Math.round(size*0.5)}px;flex-wrap:wrap;">${chip}${stars}${badge}</span>`;
     return pctLine ? `<span style="display:inline-block;">${row}${pctLine}</span>` : row;
   }
 
@@ -162,5 +194,5 @@
          + '&name=' + encodeURIComponent(name);
   }
 
-  window.WineDisplay = { starsHtml, flagOf, ratingLabel, scoreBlock, rankOf, wineHref };
+  window.WineDisplay = { starsHtml, flagOf, ratingLabel, scoreBlock, rankOf, wineHref, noticeSlot };
 })();

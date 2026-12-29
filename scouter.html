@@ -340,7 +340,8 @@ body{
 </style>
 <link rel="stylesheet" href="assets/sommelin-ui.css?v=20260730">
 <script src="assets/oshi-card.js?v=20261224a"></script>
-<script src="assets/wine-display.js?v=20260818"></script>
+<script src="assets/wine-display.js?v=20261230"></script>
+<script src="assets/wine-notice.js?v=20261230"></script>
 <script src="assets/arena-utils.js?v=1"></script>
 <!-- 2026-07-27 セキュリティ監査対応: getAnonAccessToken/authFetch/linkDeviceIfLoggedInの単一ソース -->
 <script src="assets/somm-auth.js"></script>
@@ -1518,6 +1519,7 @@ function renderShelfCard(b){
       <div class="sh-producer">${esc(w.producer||'')}</div>
       <div class="sh-region">${esc([dispKuni(w.kuni),w.chiiki].filter(v=>v&&v!=='不明').join(' '))}</div>
       ${score?`<div style="margin:12px 16px 2px;text-align:center;">${score}<div style="font-size:10px;color:var(--text-sub,#8a7a7d);margin-top:3px;">${t('score_caption')}</div></div>`:''}
+      ${(window.WineDisplay&&WineDisplay.noticeSlot)?`<div style="margin:0 16px;">${WineDisplay.noticeSlot(w,{mode:'full',lang:LANG})}</div>`:''}
       <div class="sh-grid">
         <div class="sh-cell" style="grid-column:1/-1;"><div class="v">${fmtPrice(w.price)}</div><div class="l">${t('ref_price_label')}${w.sizeNote?`<br>（${esc(w.sizeNote)}）`:''}</div></div>
       </div>

@@ -60,7 +60,8 @@ body{ font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg)
   <div id="list"><div class="empty">読み込み中…</div></div>
 </div>
 
-<script src="assets/wine-display.js?v=20260818"></script>
+<script src="assets/wine-display.js?v=20261230"></script>
+<script src="assets/wine-notice.js?v=20261230"></script>
 <script>
 const API_BASE = 'https://sommelin-trade-platform-1076605563046.asia-northeast1.run.app';
 const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -78,13 +79,16 @@ async function load() {
     listEl.innerHTML = '<div class="empty">URLに ?producer=…&name=… を付けて開いてください</div>';
     return;
   }
+  // この銘柄のお知らせ（輸入元の自主回収など）。対象の年そのものは、下の一覧に出てこないことがあるので、銘柄の名前で引いて、上に出す。
+  // 一覧が空のとき・読めないときにも出す（対象の年しか無い銘柄は、一覧が空になる）。
+  const nameNotice = (window.WineDisplay && window.WineDisplay.noticeSlot) ? window.WineDisplay.noticeSlot({ producer: producerName, name: wineName }, { mode: 'full', lang: 'ja' }) : '';
   try {
     const r = await fetch(API_BASE + '/api/wine-vintages?producer=' + encodeURIComponent(producerName) + '&name=' + encodeURIComponent(wineName));
-    if (!r.ok) throw 0;
-    const d = await r.json();
+    if (r.status !== 404 && !r.ok) throw 0;
+    const d = r.status === 404 ? {} : await r.json();   // 404 は「この名前の行が無い」。読めなかった、とは分ける
     const vintages = d.vintages || [];
     if (!vintages.length) {
-      listEl.innerHTML = '<div class="empty">🔍 このワインの情報が見つかりませんでした</div>';
+      listEl.innerHTML = nameNotice + '<div class="empty">🔍 このワインの情報が見つかりませんでした</div>';
       return;
     }
     const common = d.common || {};
@@ -92,9 +96,12 @@ async function load() {
     if (vintages.length >= 2) document.getElementById('vsec').style.display = 'block';
 
     // ヴィンテージ行ごとに独立表示（設計_生産者ページ_2026-07-23.md §1: 絶対に跨いで混同しない）。
-    listEl.innerHTML = vintages.map(v => {
+    // 下の一覧に出ている年には、その年の札の中にお知らせが出る。上の箱は、一覧に出ていない年の分だけにする
+    const shown = vintages.map(v => String(v.vintageLabel || '')).filter(x => /^[0-9A-Za-z]{1,8}$/.test(x)).join(',');
+    listEl.innerHTML = nameNotice.replace('<span class="wn-slot"', '<span class="wn-slot" data-wn-skip="' + shown + '"') + vintages.map(v => {
       const price = v.price != null ? '¥' + Math.round(v.price).toLocaleString('ja-JP') : '';
-      const stars = window.WineDisplay ? window.WineDisplay.scoreBlock(v, { size: 13 }) : '';
+      const stars = window.WineDisplay ? window.WineDisplay.scoreBlock(v, { size: 13, notice: 'none' }) : '';
+      const notice = (window.WineDisplay && window.WineDisplay.noticeSlot) ? window.WineDisplay.noticeSlot(v, { mode: 'full', lang: 'ja', byName: false }) : '';
       const community = v.communityCount >= 3
         ? `<div class="vcommunity">👥 みんなの評価 ${v.communityAvg.toFixed(1)}（${v.communityCount}件）</div>` : '';
       const vintageNote = v.vintageNote ? `<div class="vnote">${esc(v.vintageNote)}</div>` : '';
@@ -109,6 +116,7 @@ async function load() {
           <span class="vyear">${esc(v.vintageLabel)}</span>
           ${stars}
         </div>
+        ${notice}
         <div class="vrow"><span class="vprice">${price}</span></div>
         ${v.importer ? `<div class="vimporter">輸入元: ${esc(v.importer)}${v.importerOthers > 0 ? ` ほか${v.importerOthers}社` : ''}</div>` : ''}
         ${vintageNote}
@@ -119,7 +127,7 @@ async function load() {
       </div>`;
     }).join('');
   } catch (e) {
-    listEl.innerHTML = '<div class="empty">読み込めませんでした（通信環境をご確認ください）</div>';
+    listEl.innerHTML = nameNotice + '<div class="empty">読み込めませんでした（通信環境をご確認ください）</div>';
   }
 }
 
