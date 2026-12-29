@@ -47,3 +47,4 @@
 [data-ico="qr"] { --cut: 71.429% 100%; }
 [data-ico="profile"] { --cut: 85.714% 100%; }
 [data-ico="ready"] { --cut: 100% 100%; }
+html:lang(ja) #meBiz [lang=en], html:lang(en) #meBiz [lang=ja] { display:none }

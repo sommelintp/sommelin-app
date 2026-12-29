@@ -1,0 +1,217 @@
+/* カウンター */
+.bd-head { padding:var(--top) 0 0 }
+.bd-head-top { justify-content:flex-start; min-height:56px; margin:0; padding:4px 12px 4px 57px }
+.bd-head-top:not(.lab-has-back)::before { width:35px; height:35px; left:13px }
+#bizName { font-size:19px; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#bizRole { flex:none; padding:2px 7px; border-radius:4px; font-weight:700; font-size:12px; color:var(--dark); background:#f3dfbb }
+.personal,#bizNav a { display:flex; align-items:center; justify-content:center; gap:4px; min-height:46px; color:inherit; text-decoration:none }
+.personal { flex:none; margin-left:auto; font-size:13px; padding:0 2px; font-weight:600 }
+.personal::before { width:21px; height:21px }
+#bizNav { display:flex; background:var(--grain),var(--paper); color:var(--sub) }
+#bizNav a { flex:1 1 0; min-width:0; font-size:15px; line-height:1.35; font-weight:600 }
+#bizNav a+a { border-left:1px solid var(--rule) }
+#bizNav [aria-current] { background:var(--wash); color:var(--dark); font-weight:800; box-shadow:inset 0 -4px var(--accent) }
+#bizNav a:focus-visible { outline-offset:-4px }
+#bizNav a:first-child:nth-last-child(n+4),#bizNav a:first-child:nth-last-child(n+4)~a { flex-direction:column; font-size:12px; gap:0; padding:4px 1px 6px }
+#bizSuspended { position:relative; margin:0 -14px; background:#ffebe3; color:#751622; padding:10px 14px; display:flex; gap:8px; font-weight:600; font-size:14px }
+.bd-body { padding:0 14px calc(30px + env(safe-area-inset-bottom,0px)); min-height:0; gap:0 }
+.scene { margin:0 -14px; height:28vw; max-height:130px; background:var(--wood) url(../assets/print/counter.webp) center 73% / cover; border-bottom:3px double #8a603c }
+.stack,.message,#orgCreate,.invitation { position:relative; margin-top:-14px }
+.stack { display:flex; flex-direction:column; gap:14px }
+.ruled { display:flex; align-items:center; gap:7px; color:var(--dark); margin-bottom:10px; letter-spacing:.025em }
+.ruled::before { width:27px; height:27px; color:var(--accent) }
+.ruled::after,.occasion::before,.occasion::after { content:""; flex:1 0 12px; height:4px; border:solid var(--rule); border-width:1px 0 }
+.stack>section:not(.bd-card)>.ruled::after { border-color:#9e997e }
+.bd-label { display:block }
+.bd-sheet-head h2 { min-width:0 }
+.bd-sheet-body { min-height:0 }
+.bd-sheet-head::before { background-position:100% 100% }
+.bd-sheet-head { background:var(--grain),#f6eddb; border-radius:16px 16px 0 0 }
+.bd-btn+.bd-btn.bd-wide { margin-top:10px }
+.bd-sheet { bottom:auto; height:100%; height:100dvh }
+.cut { display:block; flex:none; width:82px; height:82px; mix-blend-mode:multiply; background:transparent url(../assets/print/cuts.webp) var(--place) / 400% 400% no-repeat }
+.apron { --place:100% 0 }
+.letter { --place:33.333% 33.333% }
+.key { --place:100% 33.333% }
+.crate { --place:66.667% 33.333% }
+.case { --place:0 66.667% }
+.book { --place:100% 66.667% }
+.clock,.alert { width:54px; height:54px; background:var(--accent); -webkit-mask:url(../assets/print/marks.svg) 42.857% 40% / 800% 600%; mask:url(../assets/print/marks.svg) 42.857% 40% / 800% 600% }
+.alert { background:var(--ng); -webkit-mask-position:0 40%; mask-position:0 40% }
+.business,.invitation,.message,.ledger { border-color:#bfa783; box-shadow:var(--shadow),inset 0 0 0 4px var(--paper),inset 0 0 0 5px #d3c19f }
+.message,.invitation { padding:26px 21px; text-align:center; color:var(--dark) }
+.message .cut,.invitation .cut { margin:0 auto 14px }
+.message h2 { line-height:1.7 }
+.message .next { margin:10px auto 0; max-width:18em; color:var(--ink); line-height:1.8 }
+html:lang(ja) .message[data-state=gone] .next { max-width:13em }
+html:lang(ja) .message[data-state=empty] .next { max-width:10em }
+html:lang(ja) .message[data-state=nolist] h2 { max-width:10em; margin:auto }
+.message[data-state=none] h2 { font-size:17px }
+.bd-sheet-head h2:focus { outline-offset:2px }
+html:lang(en) #bizName { font-size:17px }
+html:lang(en) .totals h2 { padding:0 7px; font-size:15px }
+html:lang(en) .totals>div { gap:2px; font-size:12px }
+html:lang(en) .totals small { display:none }
+html:lang(en) .totals strong { margin-left:3px }
+html:lang(en) .wine .w-meta { margin-top:6px }
+.message .bd-btn { margin-top:20px }
+.message .cut+.bd-btn { margin-top:4px }
+.message[data-state=error] h2 { color:var(--ng) }
+
+/* 一日の帳簿 */
+.ledger { padding:5px }
+.totals { display:grid; grid-template-columns:auto 1fr 1fr; align-items:center; padding:8px 0; color:var(--dark) }
+.totals h2 { font-size:16px; padding:0 11px }
+.totals>div { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:3px; border-left:1px dashed #b9a583; font-size:13px; font-weight:700; line-height:1.25 }
+.totals>div::before { align-self:center; width:21px; height:21px }
+.totals strong,.w-left b,#todayReport td { font:700 36px/1.1 var(--roman); font-variant-numeric:lining-nums tabular-nums }
+.totals small { font-size:13px }
+#todayLow { display:flex; gap:9px; padding:8px 9px; background:var(--grain),#ffebbf; color:#683804; border-top:1px solid #d6b374 }
+#todayLow h2 { flex:none; display:flex; gap:3px; align-items:center; font:700 14px/1.5 var(--font-body); align-self:flex-start; min-height:24px }
+#todayLow h2::before { width:19px; height:19px }
+#todayLowList { flex:1; min-width:0 }
+#todayLowList li { display:flex; align-items:center; justify-content:space-between; gap:5px; line-height:1.2; min-height:24px }
+#todayLowList li+li { margin-top:6px; padding-top:6px; border-top:1px dotted #b58b51 }
+#todayLow .w-latin { font:700 17px/1.15 var(--roman) }
+#todayLow .w-left { flex:none; max-width:50%; font-size:12px; font-weight:600 }
+#todayLow b:not(.w-latin) { font:700 15px var(--font-body) }
+#todayLow small { font-size:inherit; margin-right:4px }
+#todayWines { display:grid; gap:11px }
+.wine { min-width:0; padding:10px 12px 13px; position:relative }
+.wine.low { border-left:4px solid #b37121; padding-left:9px }
+.wine-top { display:flex; align-items:center; gap:8px; margin-bottom:10px }
+.wine-art { flex:none; width:34px; height:76.5px; background:transparent url(../assets/print/bottles.svg) var(--position,0%) center/300% 100% no-repeat }
+[data-wine=white] { --position:50% }
+[data-wine=rose] { --position:100% }
+.wine .label { flex:1; min-width:0 }
+.wine h3.w-latin { display:block; color:var(--ink); font:700 23px/1.08 var(--roman); margin:0; letter-spacing:0 }
+.wine h3::after { display:none }
+.w-kana { display:block; font-size:12px; color:var(--sub); line-height:1.45; margin:3px 0 }
+html:lang(en) .w-kana { display:none }
+.w-meta { display:inline-block; color:var(--sub); font:700 15px/1.25 var(--roman); font-variant-numeric:lining-nums; background:#f2e9d7; padding:0 6px; border-radius:3px; vertical-align:middle }
+.wine .w-left { flex:none; width:34%; padding:4px 0 4px 9px; border-left:1px dashed var(--edge); font-size:13px; line-height:1.45; color:var(--sub) }
+.w-left span { display:inline-block }
+.wine [data-left=ok] { text-align:center; font-size:12px; font-weight:600; color:var(--dark) }
+.wine .w-left small { display:block; font-size:12px; color:var(--sub) }
+.wine .w-left b { font-size:30px; margin:0 2px }
+.wine [data-left=uncounted] { text-align:center }
+.wide-label .wine-top { flex-wrap:wrap }
+.wide-label .w-left { width:100%; padding:5px 6px; border:0; border-top:1px dashed var(--rule) }
+.wide-label .w-left small { display:inline; margin-right:10px }
+.wine [data-left=off] { color:#751622; font-weight:700; background:#ffebe3 }
+.sales { display:flex; gap:9px }
+.sales .bd-btn { flex:1; min-height:56px; padding:8px 3px; font-size:16px }
+.sales .bd-btn::before { width:28px; height:28px }
+.sales [data-act=more] { flex:0 0 56px; font-size:22px; line-height:1 }
+#todayMoves li,#orgInvites li { display:flex; align-items:center; gap:10px; padding:11px 0 }
+#todayMoves li+li,#orgMembers li+li,#orgInvites li+li { border-top:1px dashed #c9bba0 }
+#todayMoves li:last-child,#orgInvites li:last-child { padding-bottom:0 }
+.m-time { color:var(--sub); font-variant-numeric:tabular-nums; font-size:13px; align-self:flex-start; padding-top:2px }
+.m-name,.r-name { font:700 18px/1.2 var(--roman) }
+.move-meta { font-size:13px; line-height:1.5; color:var(--sub) }
+.m-qty { font-weight:700; margin-left:4px; color:var(--ink) }
+.m-by { display:block }
+#todayMoves button,#orgInvites button { margin-left:auto; flex:none }
+#todayReport table { width:100%; border-collapse:collapse; margin-top:12px; text-align:center; table-layout:fixed }
+#todayReport th:first-child { text-align:left; width:56%; padding-right:7px }
+#todayReport thead { color:var(--dark); background:var(--wash); font-size:13px }
+#todayReport thead th { padding:6px 0 }
+#todayReport thead th:first-child { padding-left:7px }
+#todayReport tbody tr { border-bottom:1px solid var(--rule) }
+#todayReport tbody th { padding:10px 0 }
+#todayReport td { font-size:22px; color:var(--accent); position:relative; padding:4px 0 10px }
+#todayReport td::after { content:""; position:absolute; left:12%; bottom:5px; width:76%; height:4px; background:repeating-linear-gradient(125deg,var(--accent) 0 2px,#698b77 2px 4px) left center/var(--fill,0%) 100% no-repeat,#ebe2d0 }
+#todayReport .r-glasses { border-left:1px dotted var(--rule) }
+.quantity { display:flex; gap:12px; align-items:flex-end }
+.quantity .bd-field { flex:1; min-width:0; margin:0 }
+.quantity .bd-btn { min-width:38% }
+#wineSheet form+form { margin-top:15px }
+#wineSheet .ruled { margin-bottom:5px }
+#wineSheet .bd-label { margin-bottom:4px }
+.settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:end }
+.settings .bd-field { margin:0 }
+.settings .bd-check { min-height:48px; font-weight:600 }
+#wineSheet .bd-label { font-size:14px; line-height:1.4 }
+.initial { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; text-align:left; font:700 19px/1.22 var(--roman) }
+.initial .bd-input { width:84px; flex:none; text-align:right; font-family:var(--font-body) }
+.with-toast { display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden }
+.with-toast .bd-main { flex:1; min-height:0; overflow:auto; scroll-padding-top:calc(110px + var(--top)) }
+#todayToast { padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)); background:var(--grain),#fff0c9; color:#492e1e; border-top:2px solid #ac855f; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; line-height:1.5; box-shadow:0 -3px 8px #29150026; z-index:6 }
+#todayToastText { display:flex; align-items:flex-start; gap:7px; max-height:22vh; overflow:auto }
+#todayToastText::before { color:var(--accent) }
+#todayUndo { flex:none; margin-left:auto }
+
+/* 事業者と担当者 */
+.business { display:flex; align-items:center; gap:14px; padding:18px }
+.business h2 { color:var(--dark); font-size:21px; margin:4px 0 }
+.org-meta,.member,.switch,.switch label { display:flex; align-items:center; gap:9px }
+.org-meta { flex-wrap:wrap; font-size:14px; font-weight:600 }
+#orgStatus[data-status=verified],.p-me { background:var(--wash); color:var(--dark) }
+#orgStatus[data-status=suspended] { background:var(--red); color:white }
+.business p,.i-until,.p-handle { display:block; color:var(--sub); font-size:13px }
+#orgMyRole { margin-left:9px; color:var(--ink) }
+.switch { padding:11px }
+.switch label { flex:none; color:var(--accent); gap:4px; font-weight:600 }
+.member { padding:10px 0 }
+.identity { flex:1; min-width:0; line-height:1.5 }
+.p-me,.p-role { font-size:12px; font-weight:700; padding:3px 6px; border-radius:4px }
+.p-me { border:1px solid #a3baa6 }
+.p-role { background:#eee6d6; color:#554133; text-align:center; min-width:72px; font-size:13px }
+.lab-avatar { width:40px; height:40px }
+#orgMembers li:first-child .lab-avatar { color:#81243c; border-color:#995667; background:#f7e3db }
+#orgMembers li:nth-child(3) .lab-avatar { color:#743a1a; border-color:#a17344; background:#f4e4bf }
+#orgMembers li:nth-child(4) .lab-avatar { color:#38596a; border-color:#54747e; background:#e5ece9 }
+.member-edit { display:flex; justify-content:flex-end; gap:8px; padding-bottom:10px }
+.member-edit button { min-width:82px }
+#inviteStaff { margin-top:12px }
+#inviteBox { padding:12px; margin-top:16px; background:var(--grain),#ffefd9; border:1px dashed var(--edge); border-radius:6px }
+#inviteLink { font-family:monospace }
+#inviteBox .bd-row { flex-wrap:nowrap }
+#inviteBox button { padding:7px 5px; font-size:14px }
+#copyResult { color:var(--accent); font-weight:600; font-size:14px }
+#orgMore summary { display:flex; align-items:center; gap:8px; list-style:none; min-height:54px }
+#orgMore summary::-webkit-details-marker { display:none }
+#orgMore summary::after { content:""; margin-left:auto; margin-right:6px; width:10px; height:10px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg) }
+#orgMore[open] summary::after { transform:rotate(225deg) }
+#orgMore>section,#orgMore form,#orgLeave { margin-top:18px }
+#orgMore form { border-top:1px dashed var(--edge); padding-top:16px }
+#orgInvites li { padding-top:4px }
+.stack>#orgLeave { margin:0 }
+#confirmSheet .bd-sheet-head { padding:22px 16px }
+#confirmSheet .bd-sheet-head::before { background-position:100% 0 }
+#orgCreate fieldset { border:0; padding:0; margin:0 0 16px }
+#orgCreate legend { padding:0; font-weight:bold }
+#orgCreate .bd-check { min-height:48px; border-bottom:1px dashed var(--rule) }
+
+/* 招き状 */
+[data-page=join] .bd-head-top { justify-content:center; padding:0 48px }
+[data-page=join] .scene { height:33vw; max-height:159px; background-image:url(../assets/print/bistro.webp) }
+.invitation { margin-top:-22px; padding:20px 24px 26px }
+.invitation .cut { width:92px; height:92px; margin-bottom:0 }
+.occasion { display:flex; gap:10px; align-items:center; color:var(--sub); font:700 15px/1.6 var(--display); letter-spacing:.05em }
+#question { margin:20px 0 24px; font-size:18px; line-height:1.8; color:var(--ink) }
+#joinOrgName { font-size:23px; color:var(--dark) }
+html:lang(ja) #joinRole::before { content:""; display:block }
+#joinNameForm { text-align:left; padding:14px 0 18px; border-top:1px dashed var(--edge) }
+#joinNameForm .bd-field { margin:0 }
+
+@media (max-width:374px) {
+  .bd-head-top { gap:6px; padding-left:52px; padding-right:9px }
+  #bizName { font-size:18px }
+  .totals h2 { font-size:15px; padding:0 8px }
+  .totals>div { gap:2px }
+  .wine-top { gap:6px }
+  .wine .w-left { padding-left:6px }
+  .wine .w-left b { font-size:27px }
+  .wine h3.w-latin { font-size:22px }
+  .sales { gap:8px }
+  .sales [data-act=more] { flex-basis:50px }
+  .business { gap:10px }
+  .invitation { padding-inline:18px }
+}
+@media (max-height:520px) {
+  .scene { height:64px }
+  .bd-sheet-head h2 { font-size:17px }
+  #todayToast { padding-top:5px; padding-bottom:calc(5px + env(safe-area-inset-bottom,0px)) }
+}
+

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title data-i18n="biz.page.today">ソムリン — 今日</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b35">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230e">
+<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230e">
+<link rel="stylesheet" href="assets/ui/css/biz.css?v=20261230e">
+</head>
+<body data-mode="biz" data-page="today" data-role="staff">
+<div class="bd-main">
+  <header class="bd-head">
+    <div class="bd-head-top">
+      <h1 id="bizName"></h1>
+      <span id="bizRole" hidden></span>
+      <a class="personal" href="me.html" data-ico="swap" data-i18n="biz.personal">個人へ</a>
+    </div>
+    <nav id="bizNav" aria-label="仕事の顔" data-i18n-aria="biz.nav">
+      <a href="biz_today.html" data-nav="today" data-ico="today" aria-current="page" data-i18n="today.title">今日</a>
+      <a href="org.html" data-nav="team" data-ico="people" data-i18n="org.title">担当者</a>
+    </nav>
+  </header>
+  <main class="bd-body">
+    <p id="bizSuspended" data-state="suspended" data-ico="warn" role="alert" hidden data-i18n="biz.suspended">この事業者は、いま止められています。運営にお問い合わせください</p>
+    <div class="scene" aria-hidden="true"></div>
+    <section data-state="loading" class="bd-card message">
+      <span class="cut clock" aria-hidden="true"></span>
+      <h2 data-i18n="biz.loading">読んでいます…</h2>
+
+    </section>
+    <section data-state="error" class="bd-card message" hidden>
+      <span class="cut alert" aria-hidden="true"></span>
+      <h2 data-i18n="biz.error">読み込めませんでした</h2>
+      <button class="bd-btn bd-primary bd-wide" id="retry" data-i18n="biz.retry">もう一度読む</button>
+    </section>
+    <section data-state="soon" class="bd-card message" hidden>
+      <span class="cut book" aria-hidden="true"></span>
+      <h2 data-i18n="biz.soon">まだ用意中です</h2>
+
+    </section>
+    <section data-state="login" class="bd-card message" hidden>
+      <span class="cut key" aria-hidden="true"></span>
+      <h2 data-i18n="org.login">先に、ログインしてください</h2>
+      <a class="bd-btn bd-primary bd-wide" href="login.html" data-ico="key" data-i18n="org.signIn">ログイン</a>
+    </section>
+    <section data-state="nolist" class="bd-card message" hidden>
+      <span class="cut book" aria-hidden="true"></span>
+      <h2 data-i18n="today.nolist">この形の事業者では、まだ使えません</h2>
+
+    </section>
+    <section data-state="empty" class="bd-card message" hidden>
+      <span class="cut crate" aria-hidden="true"></span>
+      <h2 data-i18n="today.empty">まだワインがありません。</h2><p class="next" data-i18n="today.emptyNext">先に、ワインリストに足してください</p>
+      <a class="bd-btn bd-primary bd-wide" href="restaurant_admin.html" data-ico="page" data-i18n="today.list">ワインリストへ</a>
+    </section>
+    <section data-state="start" class="bd-card message" hidden>
+      <span class="cut case" aria-hidden="true"></span>
+      <button class="bd-btn bd-primary bd-wide" id="todayStart" data-min="manager" data-i18n="today.start">いまの在庫の数から始める</button>
+      <p id="todayStartStaff" hidden data-i18n="today.startStaff">店長が、初めの数を入れると使えます</p>
+    </section>
+    <div data-state="ready" class="stack" hidden>
+      <section class="bd-card ledger">
+        <div class="totals">
+          <h2 data-i18n="today.total">今日の合計</h2>
+          <div data-ico="bottle"><span data-i18n="today.bottles">ボトル</span><strong id="todayBottles">0</strong><small data-i18n="today.bt">本</small></div>
+          <div data-ico="glass"><span data-i18n="today.glasses">グラス</span><strong id="todayGlasses">0</strong><small data-i18n="today.gl">杯</small></div>
+        </div>
+        <section id="todayLow" hidden>
+          <h2 data-ico="warn" data-i18n="today.low">要発注</h2>
+          <ul id="todayLowList"></ul>
+          <template id="lowTpl"><li><b class="w-latin"></b><span class="w-left"></span></li></template>
+        </section>
+      </section>
+      <section>
+        <h2 class="ruled" data-ico="rack" data-i18n="today.sales">売れたワインを記録</h2>
+        <ul id="todayWines"></ul>
+        <template id="wineTpl"><li class="bd-card wine">
+          <div class="wine-top">
+            <span class="wine-art" aria-hidden="true"></span>
+            <div class="label"><h3 class="w-latin"></h3><span class="w-kana"></span><span class="w-meta"></span></div>
+            <span class="w-left" data-left="ok"></span>
+          </div>
+          <div class="sales">
+            <button class="bd-btn bd-primary" data-act="bottle" data-ico="bottle" data-i18n="today.bottle">ボトル</button>
+            <button class="bd-btn " data-act="glass" data-ico="glass" data-i18n="today.glass">グラス</button>
+            <button class="bd-btn bd-quiet" data-act="more" aria-haspopup="dialog" aria-label="その他" data-i18n-aria="today.more">…</button>
+          </div>
+        </li></template>
+      </section>
+      <section class="bd-card">
+        <h2 class="ruled" data-ico="journal" data-i18n="today.moves">今日の記録</h2>
+        <p id="noMoves" hidden data-i18n="today.none">今日の記録はまだありません</p>
+        <ul id="todayMoves"></ul>
+        <template id="moveTpl"><li>
+            <time class="m-time"></time>
+            <div><b class="m-name"></b>
+              <div class="move-meta"><span class="m-kind"></span><span class="m-qty"></span><span class="m-by" data-min="manager"></span></div>
+            </div>
+            <button class="bd-btn bd-small" data-act="undo" data-i18n="today.undo">取り消す</button>
+          </li></template>
+      </section>
+      <section class="bd-card" id="todayReport" data-min="manager" hidden>
+        <h2 class="ruled" data-ico="chart" data-i18n="today.report">週のまとめ</h2>
+        <p class="bd-note" data-i18n="today.note">本数と杯数のまとめです。金額は、まだ出ません</p>
+        <table>
+          <thead><tr><th data-i18n="today.wine">ワイン</th><th data-i18n="today.bottles">ボトル</th><th data-i18n="today.glasses">グラス</th></tr></thead>
+          <tbody id="reportRows"></tbody>
+        </table>
+        <template id="reportTpl"><tr><th class="r-name" scope="row"></th><td class="r-bottles"></td><td class="r-glasses"></td></tr></template>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="todayToast" data-state="saved" hidden>
+  <span id="todayToastText" role="status" data-ico="yes"></span>
+  <button class="bd-btn bd-small" id="todayUndo" data-i18n="today.undo">取り消す</button>
+</div>
+<div id="wineSheet" class="bd-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetWineName" data-state="sheet" hidden>
+  <div class="bd-sheet-box">
+    <div class="bd-sheet-head"><h2 id="sheetWineName" tabindex="-1"></h2><button class="bd-sheet-close" id="sheetClose" aria-label="閉じる" data-i18n-aria="biz.close">×</button></div>
+    <div class="bd-sheet-body">
+      <form id="sheetIn">
+        <h2 class="ruled" data-ico="receive" data-i18n="today.in">入荷</h2>
+        <div class="quantity">
+          <div class="bd-field"><label class="bd-label" for="inQty" data-i18n="today.inQty">入った本数</label><input class="bd-input" id="inQty" type="number" required inputmode="numeric" min="1" max="240" step="1" value="1"></div>
+          <button class="bd-btn bd-primary" type="submit" data-i18n="today.save">記録する</button>
+        </div>
+      </form>
+      <form id="sheetWaste">
+        <h2 class="ruled" data-ico="drop" data-i18n="today.waste">捨てた・自家用</h2>
+        <div class="quantity">
+          <div class="bd-field"><label class="bd-label" for="wasteQty" data-i18n="today.wasteQty">減らす本数</label><input class="bd-input" id="wasteQty" type="number" required inputmode="numeric" min="1" max="24" step="1" value="1"></div>
+          <button class="bd-btn bd-primary" type="submit" data-i18n="today.save">記録する</button>
+        </div>
+      </form>
+      <form id="sheetCount" data-min="manager">
+        <h2 class="ruled" data-ico="review" data-i18n="today.count">数え直し</h2>
+        <div class="quantity">
+          <div class="bd-field"><label class="bd-label" for="countQty" data-i18n="today.countQty">いま数えた本数</label><input class="bd-input" id="countQty" type="number" required inputmode="numeric" min="0" max="999" step="1" value=""></div>
+          <button class="bd-btn bd-primary" type="submit" data-i18n="today.save">記録する</button>
+        </div>
+      </form>
+      <form id="sheetSettings" data-min="manager">
+        <h2 class="ruled" data-ico="pen" data-i18n="today.settings">設定</h2>
+        <div class="settings">
+          <div class="bd-field"><label class="bd-label" for="setReorder" data-i18n="today.reorder">発注点（本）</label><input class="bd-input" id="setReorder" type="number" inputmode="numeric" min="0" max="9999" step="1" value=""></div>
+          <div class="bd-field"><label class="bd-label" for="setGlasses" data-i18n="today.pours">1本あたりの杯数</label><input class="bd-input" id="setGlasses" type="number" required inputmode="numeric" min="1" max="20" step="1" value="6"></div>
+          <div class="bd-field"><label class="bd-label" for="setCost" data-i18n="today.cost">原価（円）</label><input class="bd-input" id="setCost" type="number" inputmode="numeric" min="0" max="99999999" step="1" value=""></div>
+          <label class="bd-check"><input type="checkbox" id="setStaple"><span data-i18n="today.staple">定番</span></label>
+        </div>
+        <button class="bd-btn bd-primary bd-wide" type="submit" data-i18n="today.saveSettings">設定を保存</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script src="assets/somm-auth.js?v=20261230e"></script>
+<script src="assets/ui/biz.js?v=20261230e"></script>
+</body>
+</html>

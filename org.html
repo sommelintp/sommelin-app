@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title data-i18n="biz.page.org">ソムリン — 事業者と担当者</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b35">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230e">
+<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230e">
+<link rel="stylesheet" href="assets/ui/css/biz.css?v=20261230e">
+</head>
+<body data-mode="biz" data-page="org" data-role="staff">
+<div class="bd-main">
+  <header class="bd-head">
+    <div class="bd-head-top">
+      <h1 id="bizName"></h1>
+      <span id="bizRole" hidden></span>
+      <a class="personal" href="me.html" data-ico="swap" data-i18n="biz.personal">個人へ</a>
+    </div>
+    <nav id="bizNav" aria-label="仕事の顔" data-i18n-aria="biz.nav">
+      <a href="biz_today.html" data-nav="today" data-ico="today" data-i18n="today.title">今日</a>
+      <a href="org.html" data-nav="team" data-ico="people" aria-current="page" data-i18n="org.title">担当者</a>
+    </nav>
+  </header>
+  <main class="bd-body">
+    <p id="bizSuspended" data-state="suspended" data-ico="warn" role="alert" hidden data-i18n="biz.suspended">この事業者は、いま止められています。運営にお問い合わせください</p>
+    <div class="scene" aria-hidden="true"></div>
+    <section data-state="loading" class="bd-card message">
+      <span class="cut clock" aria-hidden="true"></span>
+      <h2 data-i18n="biz.loading">読んでいます…</h2>
+
+    </section>
+    <section data-state="error" class="bd-card message" hidden>
+      <span class="cut alert" aria-hidden="true"></span>
+      <h2 data-i18n="biz.error">読み込めませんでした</h2>
+      <button class="bd-btn bd-primary bd-wide" id="retry" data-i18n="biz.retry">もう一度読む</button>
+    </section>
+    <section data-state="soon" class="bd-card message" hidden>
+      <span class="cut book" aria-hidden="true"></span>
+      <h2 data-i18n="biz.soon">まだ用意中です</h2>
+
+    </section>
+    <section data-state="login" class="bd-card message" hidden>
+      <span class="cut key" aria-hidden="true"></span>
+      <h2 data-i18n="org.login">先に、ログインしてください</h2>
+      <a class="bd-btn bd-primary bd-wide" href="login.html" data-ico="key" data-i18n="org.signIn">ログイン</a>
+    </section>
+    <section data-state="none" class="bd-card message" hidden>
+      <span class="cut apron" aria-hidden="true"></span>
+      <h2 data-i18n="org.none">お店・酒屋・輸入元の方は、先に業務の登録をしてください</h2>
+      <a class="bd-btn bd-primary bd-wide" href="me.html" data-i18n="org.back">自分のページへ</a>
+    </section>
+    <form id="orgCreate" class="bd-card" data-state="create" hidden>
+      <h2 class="ruled" data-ico="page" data-i18n="org.create">まだ、事業者がありません</h2>
+      <div class="bd-field"><label class="bd-label" for="orgCreateName" data-i18n="org.name">事業者の名前</label><input class="bd-input" id="orgCreateName" type="text" required maxlength="80"></div>
+      <fieldset><legend><span data-i18n="org.kind">種類</span></legend>
+        <label class="bd-check"><input type="radio" name="orgKind" value="restaurant" checked><span data-i18n="org.restaurant">お店</span></label>
+        <label class="bd-check"><input type="radio" name="orgKind" value="retailer"><span data-i18n="org.shop">酒屋</span></label>
+        <label class="bd-check"><input type="radio" name="orgKind" value="importer"><span data-i18n="org.importer">輸入元</span></label>
+      </fieldset>
+      <p class="bd-note" id="orgCreateNote" role="status" hidden></p>
+      <button class="bd-btn bd-primary bd-wide" type="submit" data-i18n="org.register">登録する</button>
+    </form>
+    <div class="stack" data-state="ready" hidden>
+      <div class="switch bd-card" data-state="multi" hidden>
+        <label for="orgSwitch" data-ico="swap" data-i18n="org.switch">切りかえ</label>
+        <select class="bd-input" id="orgSwitch"></select>
+      </div>
+      <section class="bd-card business">
+        <span class="cut apron" aria-hidden="true"></span>
+        <div>
+          <div class="org-meta"><span id="orgKind"></span><span id="orgStatus" class="bd-chip" data-status="draft" data-ico="wait"></span></div>
+          <h2 id="orgName"></h2>
+          <p><span data-i18n="org.my">自分の役</span><b id="orgMyRole"></b></p>
+        </div>
+      </section>
+      <p class="bd-note" id="orgNote" role="status" hidden></p>
+      <section class="bd-card team" data-min="manager">
+        <h2 class="ruled" data-ico="people" data-i18n="org.title">担当者</h2>
+        <ul id="orgMembers"></ul>
+        <template id="memberTpl"><li data-member-role="">
+            <div class="member">
+              <span class="lab-avatar" aria-hidden="true"></span>
+              <div class="identity"><b class="p-name"></b><small class="p-handle"></small></div>
+              <span class="p-me" hidden data-i18n="org.me">自分</span>
+              <span class="p-role"></span>
+            </div>
+            <div class="member-edit" data-min="owner" hidden>
+              <button class="bd-btn bd-small" data-act="role" data-min="owner" data-i18n="org.role">役を変える</button>
+              <button class="bd-btn bd-small bd-danger" data-act="remove" data-min="owner" data-i18n="org.remove">外す</button>
+            </div>
+          </li></template>
+        <p class="bd-note" data-state="solo" hidden data-i18n="org.solo">スタッフを招くと、同じリストを一緒に使えます</p>
+        <button class="bd-btn bd-primary bd-wide" id="inviteStaff" data-min="manager" data-ico="letter" aria-controls="inviteBox" data-i18n="org.inviteStaff">スタッフを招く</button>
+        <div id="inviteBox" data-state="invite" data-min="manager" hidden>
+          <label class="bd-label" for="inviteLink" data-i18n="org.staffLink">スタッフの招待リンク</label>
+          <input id="inviteLink" class="bd-input" type="url" readonly value="">
+          <div class="bd-row">
+            <button class="bd-btn " id="inviteCopy" data-ico="link" data-i18n="org.copy">リンクを写す</button>
+            <button class="bd-btn bd-primary" id="inviteShare" data-ico="send" data-i18n="org.share">送る</button>
+          </div>
+          <p class="bd-note" data-i18n="org.valid">このリンクは7日で切れます。1人が使うと、使えなくなります</p>
+          <p id="copyResult" role="status"></p>
+        </div>
+      </section>
+      <details id="orgMore" class="bd-more" data-min="owner" data-state="more">
+        <summary data-ico="pen" data-i18n="org.more">くわしい設定</summary>
+        <button class="bd-btn bd-wide" id="inviteManager" data-min="owner" data-ico="letter" data-i18n="org.inviteManager">店長を招く</button>
+        <section data-min="owner">
+          <h2 class="ruled" data-ico="letter" data-i18n="org.invites">招きの一覧</h2>
+          <ul id="orgInvites"></ul>
+          <template id="inviteTpl"><li>
+            <div><b class="i-role"></b><small class="i-until"></small></div>
+            <button class="bd-btn bd-small bd-danger" data-act="cancel" data-i18n="org.cancel">取り消す</button>
+          </li></template>
+        </section>
+        <form id="orgRename" data-min="owner">
+          <div class="bd-field"><label class="bd-label" for="orgRenameInput" data-i18n="org.rename">事業者の名前を変える</label><input class="bd-input" id="orgRenameInput" type="text" required maxlength="80" value=""></div>
+          <button class="bd-btn bd-wide" type="submit" data-i18n="org.renameSave">名前を変える</button>
+        </form>
+        <button class="bd-btn bd-wide bd-danger" id="orgLeave" data-i18n="org.leave">自分が抜ける</button>
+      </details>
+    </div>
+  </main>
+</div>
+<div id="confirmSheet" class="bd-sheet" role="dialog" aria-modal="true" aria-labelledby="confirmText" data-state="confirm" hidden>
+  <div class="bd-sheet-box">
+    <div class="bd-sheet-head"><h2 id="confirmText" tabindex="-1"></h2></div>
+    <div class="bd-sheet-body">
+      <button class="bd-btn bd-danger bd-wide" id="confirmYes" data-i18n="org.remove">外す</button>
+      <button class="bd-btn bd-wide bd-quiet" id="confirmNo" data-i18n="biz.cancel">やめる</button>
+    </div>
+  </div>
+</div>
+<script src="assets/somm-auth.js?v=20261230e"></script>
+<script src="assets/ui/biz.js?v=20261230e"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ui/css/base.css?v=20261230c">
-<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230e">
 <link rel="stylesheet" href="assets/ui/css/hub.css?v=20261230c">
 </head>
 <body class="hub" data-hub="me">
@@ -23,6 +23,7 @@
       <a class="hub-row" data-ico="profile" href="prototype.html?tab=mypage"><span><b data-i18n="me.r0.t">マイページ</b><small data-i18n="me.r0.s">プロフィール・アカウント名（@名前）・履歴。</small></span></a>
     </div>
     <div class="hub-list rows">
+      <a id="meBiz" href="biz_today.html" hidden class="hub-row" data-ico="rack"><span><b lang="ja">仕事の顔（お店・酒屋・輸入元）</b><b lang="en">Work (restaurants, wine shops &amp; importers)</b></span></a>
       <a class="hub-row" data-ico="hide" href="filter_mine.html"><span><b data-i18n="me.r1.t">マイフィルター</b><small data-i18n="me.r1.s">自分の選び方。</small></span></a>
       <a class="hub-row" data-ico="link" href="byo.html"><span><b data-i18n="me.r2.t">自分の AI をつなぐ</b><small data-i18n="me.r2.s"></small></span></a>
       <a class="hub-row" id="hubLoginRow" data-ico="key" href="login.html"><span><b data-i18n="me.r3.t">ログイン</b><small data-i18n="me.r3.s"></small></span></a>
@@ -38,6 +39,8 @@
   </main>
 </div>
 <script src="assets/ui/hub.js?v=20261230c"></script>
+<script src="assets/somm-auth.js?v=20261230e" defer></script>
+<script src="assets/ui/biz-entry.js?v=20261230e" defer></script>
 <script src="assets/ui/frame/frame.js?v=20261230c" data-sf-force defer></script>
 </body>
 </html>

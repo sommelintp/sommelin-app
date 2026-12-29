@@ -12,6 +12,7 @@
  *   getAnonAccessToken() → Promise<string|null>  … ログイン中ならそのJWT、無ければ匿名JWT
  *   linkDeviceIfLoggedIn(uid) → void             … ログイン中の端末をsomm_uidに紐付け（冪等・fire-and-forget）
  *   authFetch(url, opts) → Promise<Response>     … fetchのAuthorizationヘッダ付きラッパー
+ *   getAccountAccessToken() → Promise<string|null> … アカウントの証明だけ（匿名は使わない。切れていたら延ばす）
  */
 (function () {
   const SB_URL = 'https://gkhdpzfmqraliwaiubwl.supabase.co';
@@ -68,7 +69,30 @@
     return fetch(url, Object.assign({}, opts, { headers }));
   }
 
+  // アカウントの証明だけを返す（匿名のログインは、使わない・作らない）。切れていたら、1回だけ延ばす。無ければ null。
+  // アカウントが要る受け口（仕事の顔＝お店・酒屋・輸入元の画面）で使う。
+  let accountRefresh = null;
+  async function getAccountAccessToken() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem('sommelin_session') || 'null'); } catch (e) { return null; }
+    if (!s || !s.access_token) return null;
+    if (!s.expires_at || s.expires_at * 1000 > Date.now() + 60000) return s.access_token;
+    if (!s.refresh_token) return null;
+    if (!accountRefresh) {
+      accountRefresh = fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY },
+        body: JSON.stringify({ refresh_token: s.refresh_token }),
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (ns) {
+        if (!ns || !ns.access_token) return null;
+        try { localStorage.setItem('sommelin_session', JSON.stringify(ns)); } catch (e) {}
+        return ns.access_token;
+      }).catch(function () { return null; }).then(function (tk) { accountRefresh = null; return tk; });
+    }
+    return accountRefresh;
+  }
+
   window.getAnonAccessToken = getAnonAccessToken;
+  window.getAccountAccessToken = getAccountAccessToken;
   window.linkDeviceIfLoggedIn = linkDeviceIfLoggedIn;
   window.authFetch = authFetch;
 })();

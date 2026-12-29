@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title data-i18n="biz.page.join">ソムリン — 招きを受ける</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b35">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230e">
+<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230e">
+<link rel="stylesheet" href="assets/ui/css/biz.css?v=20261230e">
+</head>
+<body data-mode="biz" data-page="join" data-role="staff">
+<div class="bd-main">
+  <header class="bd-head">
+    <div class="bd-head-top">
+      <h1 class="bd-title" data-i18n="biz.brand">ソムリン</h1>
+    </div>
+  </header>
+  <main class="bd-body">
+
+    <div class="scene" aria-hidden="true"></div>
+    <section data-state="loading" class="bd-card message">
+      <span class="cut clock" aria-hidden="true"></span>
+      <h2 data-i18n="biz.loading">読んでいます…</h2>
+
+    </section>
+    <section data-state="error" class="bd-card message" hidden>
+      <span class="cut alert" aria-hidden="true"></span>
+      <h2 data-i18n="biz.error">読み込めませんでした</h2>
+      <button class="bd-btn bd-primary bd-wide" id="retry" data-i18n="biz.retry">もう一度読む</button>
+    </section>
+    <section data-state="soon" class="bd-card message" hidden>
+      <span class="cut book" aria-hidden="true"></span>
+      <h2 data-i18n="biz.soon">まだ用意中です</h2>
+
+    </section>
+    <section data-state="login" class="bd-card message" hidden>
+      <span class="cut key" aria-hidden="true"></span>
+      <h2 data-i18n="org.login">先に、ログインしてください</h2><p class="next" data-i18n="org.loginNext">ログインのあと、もう一度、招きのリンクを開いてください</p>
+      <a class="bd-btn bd-primary bd-wide" href="login.html" data-ico="key" data-i18n="org.signIn">ログイン</a>
+    </section>
+    <section data-state="gone" class="bd-card message" hidden>
+      <span class="cut letter" aria-hidden="true"></span>
+      <h2 data-i18n="org.gone">このリンクは、もう使えません。</h2><p class="next" data-i18n="org.goneNext">招いた人に、新しいリンクを頼んでください</p>
+
+    </section>
+    <section data-state="done" class="bd-card message" hidden>
+      <span class="cut apron" aria-hidden="true"></span>
+      <h2 data-i18n="org.done">入りました</h2>
+      <a class="bd-btn bd-primary bd-wide" href="biz_today.html" data-ico="today" data-i18n="org.go">今日へ</a>
+    </section>
+    <section class="bd-card invitation" data-state="ready" hidden>
+      <span class="cut letter" aria-hidden="true"></span>
+      <p class="occasion" data-i18n="org.invitation">お店からの招き</p>
+      <h2 id="question"><span data-i18n="org.before"></span><strong id="joinOrgName"></strong><span data-i18n="org.after">に、</span><b id="joinRole"></b><span data-i18n="org.question">として入りますか</span></h2>
+      <p class="bd-note" id="joinNote" role="status" hidden></p>
+      <button class="bd-btn bd-primary bd-wide" id="joinYes" data-ico="yes" data-i18n="org.join">入る</button>
+      <a class="bd-btn bd-wide bd-quiet" id="joinNo" href="me.html" data-i18n="biz.cancel">やめる</a>
+    </section>
+  </main>
+</div>
+
+<script src="assets/somm-auth.js?v=20261230e"></script>
+<script src="assets/ui/biz.js?v=20261230e"></script>
+</body>
+</html>
