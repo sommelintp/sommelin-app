@@ -816,6 +816,14 @@ window.addEventListener('load', () => {
   updateUsageDisplay();
   initListContext();
 
+  // ホームの「ソムリンに聞く」から来た問い（sessionStorage 'somm_chat_q'）を、そのまま送る。
+  // 1回で消す（読み直しで、同じ問いをもう一度送らない）。
+  try {
+    const q0 = (sessionStorage.getItem('somm_chat_q') || '').trim().slice(0, 500);
+    sessionStorage.removeItem('somm_chat_q');
+    if (q0) setTimeout(() => sendChip(q0), 0);
+  } catch (e) {}
+
   // サーバーから実残数＋季節の挨拶を取得（月次・匿名認証トークン単位で共通）。
   // seen=直近見せた挨拶バリアントid（絶対に同じを出さない＝サーバーが避けて返す・G1）。
   const seen = greetingSeen();
@@ -1273,6 +1281,6 @@ function closeModalOutside(e) { if (e.target === document.getElementById('upgrad
 })();
 </script>
 <script src="assets/somm-bind.js?v=20261230" defer></script>
-<script src="assets/ui/frame/frame.js?v=20261230b" defer></script>
+<script src="assets/ui/frame/frame.js?v=20261230c" defer></script>
 </body>
 </html>

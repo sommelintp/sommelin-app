@@ -8,30 +8,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230b">
-<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230b">
-<link rel="stylesheet" href="assets/ui/css/hub.css?v=20261230b">
+<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/hub.css?v=20261230c">
 </head>
 <body class="hub" data-hub="me">
 <div class="bd-main" data-mode="person">
   <header class="bd-head">
     <div class="bd-head-top"><h1 class="bd-title" data-i18n="me.title">自分</h1></div>
   </header>
-  <div class="bd-body">
+  <main class="bd-body">
     <p class="hub-lead" data-i18n="me.lead">自分のページと設定。</p>
-    <div class="hub-list">
-    <a class="hub-row" data-ico="profile" href="prototype.html?tab=mypage"><span><b data-i18n="me.r0.t">マイページ</b><small data-i18n="me.r0.s">プロフィール・アカウント名（@名前）・履歴。</small></span></a>
-    <a class="hub-row" data-ico="hide" href="filter_mine.html"><span><b data-i18n="me.r1.t">マイフィルター</b><small data-i18n="me.r1.s">自分の選び方。</small></span></a>
-    <a class="hub-row" data-ico="link" href="byo.html"><span><b data-i18n="me.r2.t">自分の AI をつなぐ</b><small data-i18n="me.r2.s"></small></span></a>
-    <a class="hub-row" id="hubLoginRow" data-ico="key" href="login.html"><span><b data-i18n="me.r3.t">ログイン</b><small data-i18n="me.r3.s"></small></span></a>
-    <button type="button" class="hub-row" id="hubLangBtn" data-ico="swap"><span><b data-i18n="me.r4.t">English に切りかえる</b><small data-i18n="me.r4.s">Language</small></span></button>
-    <div class="hub-row hub-soon" data-ico="bell"><span><b data-i18n="me.r5.t">お知らせ</b><small data-i18n="me.r5.s"></small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
-    <a class="hub-row" data-ico="page" href="terms.html"><span><b data-i18n="me.r6.t">利用規約</b><small data-i18n="me.r6.s"></small></span></a>
-    <a class="hub-row" data-ico="lock" href="privacy.html"><span><b data-i18n="me.r7.t">プライバシーポリシー</b><small data-i18n="me.r7.s"></small></span></a>
+    <div class="hub-list hero">
+      <a class="hub-row" data-ico="profile" href="prototype.html?tab=mypage"><span><b data-i18n="me.r0.t">マイページ</b><small data-i18n="me.r0.s">プロフィール・アカウント名（@名前）・履歴。</small></span></a>
     </div>
-  </div>
+    <div class="hub-list rows">
+      <a class="hub-row" data-ico="hide" href="filter_mine.html"><span><b data-i18n="me.r1.t">マイフィルター</b><small data-i18n="me.r1.s">自分の選び方。</small></span></a>
+      <a class="hub-row" data-ico="link" href="byo.html"><span><b data-i18n="me.r2.t">自分の AI をつなぐ</b><small data-i18n="me.r2.s"></small></span></a>
+      <a class="hub-row" id="hubLoginRow" data-ico="key" href="login.html"><span><b data-i18n="me.r3.t">ログイン</b><small data-i18n="me.r3.s"></small></span></a>
+      <button type="button" class="hub-row" id="hubLangBtn" data-ico="swap"><span><b data-i18n="me.r4.t">English に切りかえる</b><small data-i18n="me.r4.s">Language</small></span></button>
+    </div>
+    <div class="hub-list later">
+      <div class="hub-row hub-soon" data-ico="bell"><span><b data-i18n="me.r5.t">お知らせ</b><small data-i18n="me.r5.s"></small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
+    </div>
+    <div class="hub-list legal">
+      <a class="hub-row" data-ico="page" href="terms.html"><span><b data-i18n="me.r6.t">利用規約</b><small data-i18n="me.r6.s"></small></span></a>
+      <a class="hub-row" data-ico="lock" href="privacy.html"><span><b data-i18n="me.r7.t">プライバシーポリシー</b><small data-i18n="me.r7.s"></small></span></a>
+    </div>
+  </main>
 </div>
-<script src="assets/ui/hub.js?v=20261230b"></script>
-<script src="assets/ui/frame/frame.js?v=20261230b" data-sf-force defer></script>
+<script src="assets/ui/hub.js?v=20261230c"></script>
+<script src="assets/ui/frame/frame.js?v=20261230c" data-sf-force defer></script>
 </body>
 </html>

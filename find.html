@@ -8,28 +8,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230b">
-<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230b">
-<link rel="stylesheet" href="assets/ui/css/hub.css?v=20261230b">
+<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/hub.css?v=20261230c">
 </head>
 <body class="hub" data-hub="find">
 <div class="bd-main" data-mode="person">
   <header class="bd-head">
-    <div class="bd-head-top"><h1 class="bd-title" data-i18n="find.title">さがす</h1><a class="hub-head-me" data-ico="person" href="me.html" aria-label="自分" data-i18n-aria="me"></a></div>
+    <div class="bd-head-top"><h1 class="bd-title" data-i18n="find.title">さがす</h1><a class="hub-head-me" data-ico="person" href="me.html" aria-label="自分" data-i18n-aria="me"><span data-i18n="me">自分</span></a></div>
   </header>
-  <div class="bd-body">
+  <main class="bd-body">
+    <div class="hub-scene" aria-hidden="true"></div>
     <p class="hub-lead" data-i18n="find.lead">調べる・知る。</p>
-    <div class="hub-list">
-    <a class="hub-row" data-ico="search" href="wine_search.html"><span><b data-i18n="find.r0.t">ワインをさがす</b><small data-i18n="find.r0.s">名前・生産者・品種から。</small></span></a>
-    <a class="hub-row" data-ico="tag" href="prototype.html?tab=ranking&amp;advanced=1"><span><b data-i18n="find.r1.t">条件でさがす</b><small data-i18n="find.r1.s">値段・産地・評価でしぼる。</small></span></a>
-    <a class="hub-row" data-ico="flag" href="filter_market.html"><span><b data-i18n="find.r2.t">みんなのフィルター</b><small data-i18n="find.r2.s">ほかの人が作った選び方でさがす。</small></span></a>
-    <a class="hub-row" data-ico="today" href="biocal.html"><span><b data-i18n="find.r3.t">ビオカレンダー</b><small data-i18n="find.r3.s">実・花・葉・根の日。見たいときに。</small></span></a>
-    <div class="hub-row hub-soon" data-ico="place"><span><b data-i18n="find.r4.t">産地の地図</b><small data-i18n="find.r4.s">畑・格付け・だれの畑か。</small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
-    <div class="hub-row hub-soon" data-ico="letter"><span><b data-i18n="find.r5.t">読む</b><small data-i18n="find.r5.s">書き手の記事と、みんなの声。</small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
+    <div class="hub-list hero">
+      <a class="hub-row" data-ico="search" href="wine_search.html"><span><b data-i18n="find.r0.t">ワインをさがす</b><small data-i18n="find.r0.s">名前・生産者・品種から。</small></span></a>
     </div>
-  </div>
+    <div class="hub-list rows">
+      <a class="hub-row" data-ico="tag" href="prototype.html?tab=ranking&amp;advanced=1"><span><b data-i18n="find.r1.t">条件でさがす</b><small data-i18n="find.r1.s">値段・産地・評価でしぼる。</small></span></a>
+      <a class="hub-row" data-ico="flag" href="filter_market.html"><span><b data-i18n="find.r2.t">みんなのフィルター</b><small data-i18n="find.r2.s">ほかの人が作った選び方でさがす。</small></span></a>
+      <a class="hub-row" data-ico="today" href="biocal.html"><span><b data-i18n="find.r3.t">ビオカレンダー</b><small data-i18n="find.r3.s">実・花・葉・根の日。見たいときに。</small></span></a>
+    </div>
+    <div class="hub-list later">
+      <div class="hub-row hub-soon" data-ico="place"><span><b data-i18n="find.r4.t">産地の地図</b><small data-i18n="find.r4.s">畑・格付け・だれの畑か。</small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
+      <div class="hub-row hub-soon" data-ico="letter"><span><b data-i18n="find.r5.t">読む</b><small data-i18n="find.r5.s">書き手の記事と、みんなの声。</small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
+    </div>
+  </main>
 </div>
-<script src="assets/ui/hub.js?v=20261230b"></script>
-<script src="assets/ui/frame/frame.js?v=20261230b" data-sf-force defer></script>
+<script src="assets/ui/hub.js?v=20261230c"></script>
+<script src="assets/ui/frame/frame.js?v=20261230c" data-sf-force defer></script>
 </body>
 </html>

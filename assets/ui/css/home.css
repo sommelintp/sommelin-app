@@ -1,0 +1,117 @@
+[data-hub=home] { --scene:url(../assets/print/table.webp) }
+#homeAsk {
+  position:relative; margin-top:-29px; padding:10px 14px 14px; border-color:#bfa17a;
+  box-shadow:var(--shadow),inset 0 0 0 4px var(--paper),inset 0 0 0 5px #e0caa6;
+}
+#homeAsk h2 {
+  display:flex; align-items:center; gap:10px; padding-left:119px;
+  font-size:20px; min-height:44px; margin-bottom:8px; color:var(--dark);
+}
+#homeAsk h2::before {
+  content:""; position:absolute; top:-29px; left:-2px; width:136px; height:100px;
+  background:url(../assets/blind/recommend.webp) center / contain no-repeat;
+}
+.ask-line,.ask-examples { display:flex; gap:8px }
+.ask-line button { flex:none }
+.ask-line button::before { width:21px; height:21px }
+.ask-examples { margin-top:10px }
+.ask-examples button {
+  flex:1 1 0; padding:5px 3px; color:var(--accent); background:#fcf2e4; font-size:14px;
+  font-weight:600; line-height:1.4; border-radius:6px; border:1px solid #c6a789;
+}
+.ask-status { margin-top:12px; color:var(--sub); font-size:14px }
+.ask-status a { display:flex; width:fit-content; min-height:44px; align-items:center; color:var(--accent) }
+
+#homeBio {
+  --tone:#79233a; --tint:#fae8e1; --day:0%;
+  display:flex; align-items:center; gap:8px; min-height:56px; padding:5px 16px 5px 10px;
+  background:var(--grain),var(--tint); color:var(--tone); text-decoration:none; border-radius:6px;
+  border:1px solid #49261138; box-shadow:var(--shadow);
+}
+#homeBio[data-day=flower] { --tone:#883a3b; --tint:#fff0e5; --day:33.333% }
+#homeBio[data-day=leaf] { --tone:#23503f; --tint:#e6eddc; --day:66.667% }
+#homeBio[data-day=root] { --tone:#734018; --tint:#f9ebcc; --day:100% }
+#homeBio::before {
+  content:""; flex:none; width:40px; height:40px;
+  background:url(../assets/print/days.svg) var(--day) 0 / 400% 100% no-repeat;
+}
+#homeBioText { font:700 17px/1.4 var(--display) }
+.bio-link { margin-left:auto; font-size:13px; font-weight:600 }
+.home-heading { display:flex; align-items:center; gap:9px; padding:3px 14px }
+.home-heading::before { order:1; border-color:var(--rule) }
+.home-heading h2 { display:flex; align-items:center; gap:6px; color:var(--dark); letter-spacing:.025em }
+.home-heading h2::before { color:var(--accent); width:27px; height:27px }
+.home-heading a {
+  display:flex; align-items:center; order:2; gap:6px; min-height:44px;
+  text-decoration:none; font-weight:600; font-size:14px; color:var(--accent);
+}
+.home-heading a::after { width:8px; height:8px; margin-right:3px }
+.cellar,.recent { padding:0; border-color:#c7ac8a }
+.wine-name,.w-latin,.w-kana,.w-meta { display:block; min-width:0 }
+.w-latin { font:700 20px/1.22 var(--roman); color:var(--ink) }
+.w-kana { font-size:12px; line-height:1.55; color:var(--sub) }
+html:lang(en) .wine-name .w-kana { display:none }
+.w-meta { font-size:13px; color:var(--sub); font-variant-numeric:tabular-nums }
+[data-wine=red] { --bottle:0%; --wine:#81243c }
+[data-wine=white] { --bottle:50%; --wine:#dfb24d }
+[data-wine=rose] { --bottle:100%; --wine:#d97e70 }
+#homeCellar {
+  display:flex; text-align:center; border-top:1px solid var(--rule);
+  background:linear-gradient(#552c1221,transparent 14px,transparent 87px,#8f582829 94px,#c79763 94px,#e5bf86 97px,#72472b 98px,#956039 102px,#5e361d 104px,#6337082b 104px,transparent 110px),
+    linear-gradient(#f2e4cb,#f8edd9) top/100% 95px no-repeat;
+}
+#homeCellar li { flex:1; min-width:0; padding:0 4px 12px }
+#homeCellar .wine-art {
+  display:block; width:42px; height:94.5px; margin:3px auto 14px;
+  background:url(../assets/print/bottles.svg) var(--bottle,0%) 0 / 300% 100% no-repeat;
+}
+#homeCellar .w-meta { margin-top:3px }
+#homeCellar .w-latin { font-size:19px }
+#homeRecent { margin:0 14px 5px }
+.recent {
+  background:linear-gradient(90deg,transparent 54px,#ac704e33 54px 55px,transparent 55px),var(--grain),var(--paper);
+}
+.recent .home-heading { background:var(--grain),var(--paper); border-radius:6px 6px 0 0 }
+#homeRecent li { display:flex; align-items:center; gap:14px; border-top:1px dashed #c4ac91; padding:10px 0 }
+#homeRecent .wine-name { flex:1 }
+#homeRecent .w-meta { max-width:38%; text-align:right; color:var(--dark); font-weight:600 }
+#homeRecent .w-meta small { display:block; font-size:12px; font-weight:400; color:var(--sub) }
+#homeRecent .wine-art {
+  width:34px; height:34px; flex:none; background:linear-gradient(var(--wood) 33%,var(--wine) 33% 53%,var(--wood) 53%);
+  -webkit-mask:url(../assets/print/marks.svg) 85.714% 20% / 800% 600%;
+  mask:url(../assets/print/marks.svg) 85.714% 20% / 800% 600%;
+}
+.empty {
+  --print:66.667% 33.333%; margin:0 14px; padding:14px 0; border-top:1px dashed var(--edge);
+  display:flex; align-items:center; gap:14px; font-size:14px; color:var(--sub);
+}
+.empty b { display:block; color:var(--ink); margin-bottom:3px; font-size:15px }
+#homeRecentEmpty { --print:0 0 }
+#homeGuest { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; padding:4px 2px }
+#homeGuest p { flex:1 1 180px; font-size:14px; color:var(--wood) }
+@media (max-width:389px) {
+  #homeAsk h2 { font-size:18px; padding-left:112px }
+  #homeAsk h2::before { width:128px; top:-27px }
+  .ask-examples button { font-size:13px }
+  .home-heading { gap:6px; padding:3px 10px }
+  #homeBio { gap:5px; padding-left:6px; padding-right:12px }
+  #homeBioText { font-size:16px }
+  .bio-link { font-size:12px }
+  #homeRecent li { gap:12px }
+  #homeRecent .w-meta { font-size:12px }
+  #homeRecent .w-latin { font-size:18px }
+}
+@media (max-width:349px) {
+  #homeAsk h2 { padding-left:85px }
+  #homeAsk h2::before { width:98px; top:-24px }
+  #homeAsk h2::after,.home-heading::before { display:none }
+  .home-heading { justify-content:space-between }
+}
+
+/* 本物のデータ：日本語だけの名前・長い名前・読めなかったとき */
+[hidden] { display:none !important }
+[data-name-ja="1"] .w-latin { font:700 16px/1.4 var(--display) }
+#homeCellar [data-name-ja="1"] .w-latin { font-size:14px }
+.w-latin,.w-kana { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
+#homeCellar .w-latin { -webkit-line-clamp:3 }
+.empty[data-state=fail]::before { opacity:.45 }

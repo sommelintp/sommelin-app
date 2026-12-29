@@ -8,27 +8,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230b">
-<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230b">
-<link rel="stylesheet" href="assets/ui/css/hub.css?v=20261230b">
+<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/hub.css?v=20261230c">
 </head>
 <body class="hub" data-hub="people">
 <div class="bd-main" data-mode="person">
   <header class="bd-head">
-    <div class="bd-head-top"><h1 class="bd-title" data-i18n="people.title">なかま</h1><a class="hub-head-me" data-ico="person" href="me.html" aria-label="自分" data-i18n-aria="me"></a></div>
+    <div class="bd-head-top"><h1 class="bd-title" data-i18n="people.title">なかま</h1><a class="hub-head-me" data-ico="person" href="me.html" aria-label="自分" data-i18n-aria="me"><span data-i18n="me">自分</span></a></div>
   </header>
-  <div class="bd-body">
+  <main class="bd-body">
+    <div class="hub-scene" aria-hidden="true"></div>
     <p class="hub-lead" data-i18n="people.lead">人とつながる。</p>
-    <div class="hub-list">
-    <a class="hub-row" data-ico="people" href="wine_social.html"><span><b data-i18n="people.r0.t">好みの近い人</b><small data-i18n="people.r0.s">好みが似ている人を見つける。</small></span></a>
-    <a class="hub-row" data-ico="review" href="reviewer_hub.html"><span><b data-i18n="people.r1.t">レビュアーをさがす</b><small data-i18n="people.r1.s">信頼できる書き手を見つける。</small></span></a>
-    <a class="hub-row" data-ico="cup" href="blind.html"><span><b data-i18n="people.r2.t">ブラインド対決</b><small data-i18n="people.r2.s">持ち寄りで遊ぶ。</small></span></a>
-    <div class="hub-row hub-soon" data-ico="tag"><span><b data-i18n="people.r3.t">一緒に飲んだ人</b><small data-i18n="people.r3.s">「あなたも飲みましたか？」</small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
-    <div class="hub-row hub-soon" data-ico="letter"><span><b data-i18n="people.r4.t">購読している書き手</b><small data-i18n="people.r4.s"></small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
+    <div class="hub-list visitors">
+      <a class="hub-row" data-ico="people" href="wine_social.html"><span><b data-i18n="people.r0.t">好みの近い人</b><small data-i18n="people.r0.s">好みが似ている人を見つける。</small></span></a>
+      <a class="hub-row" data-ico="review" href="reviewer_hub.html"><span><b data-i18n="people.r1.t">レビュアーをさがす</b><small data-i18n="people.r1.s">信頼できる書き手を見つける。</small></span></a>
+      <a class="hub-row feed" data-ico="people" href="prototype.html"><span><b data-i18n="people.r5.t">みんなのワイン</b><small data-i18n="people.r5.s">気になる人・好みの近い人が飲んだワイン。</small></span></a>
     </div>
-  </div>
+    <a class="hub-row play" data-ico="cup" href="blind.html"><span><b data-i18n="people.r2.t">ブラインド対決</b><small data-i18n="people.r2.s">持ち寄りで遊ぶ。</small></span></a>
+    <div class="hub-list later">
+      <div class="hub-row hub-soon" data-ico="tag"><span><b data-i18n="people.r3.t">一緒に飲んだ人</b><small data-i18n="people.r3.s">「あなたも飲みましたか？」</small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
+      <div class="hub-row hub-soon" data-ico="letter"><span><b data-i18n="people.r4.t">購読している書き手</b><small data-i18n="people.r4.s"></small><em class="hub-chip" data-i18n="soon">まだ使えません</em></span></div>
+    </div>
+  </main>
 </div>
-<script src="assets/ui/hub.js?v=20261230b"></script>
-<script src="assets/ui/frame/frame.js?v=20261230b" data-sf-force defer></script>
+<script src="assets/ui/hub.js?v=20261230c"></script>
+<script src="assets/ui/frame/frame.js?v=20261230c" data-sf-force defer></script>
 </body>
 </html>

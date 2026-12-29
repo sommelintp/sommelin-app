@@ -1,9 +1,9 @@
 /* 共通の下のタブ（ホーム・さがす・撮る・手帳・なかま）。
    どの画面にも同じ1つの部品として付ける。画面の中身には触らない。名前は sf- で始める。 */
 .sf-tabs {
-  position:fixed; z-index:600; bottom:0; left:0; right:0; margin:auto; box-sizing:border-box;
+  position:fixed; z-index:6; bottom:0; left:0; right:0; margin:auto; box-sizing:border-box;
   width:100%; max-width:480px; height:calc(66px + env(safe-area-inset-bottom,0px)); padding:0 0 env(safe-area-inset-bottom,0px);
-  display:flex; background:#fffaf0; border-top:1px solid #aa9477; box-shadow:0 -3px 10px #4121121a;
+  display:flex; background:#fffaf0; border-top:1px solid #ae8a6a; box-shadow:inset 0 2px #fffaf0,inset 0 3px #dac9ae,0 -3px 10px #4121121a;
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
 }
 .sf-tab {
@@ -23,13 +23,26 @@
 .sf-tab[data-sf-ico=camera] { --sf-cut:14.286% 80% }
 .sf-tab[data-sf-ico=journal] { --sf-cut:14.286% 0% }
 .sf-tab[data-sf-ico=people] { --sf-cut:42.857% 0% }
-/* まん中の「撮る」：いちばん使う動きなので、大きく */
+/* カメラはアーチ型のラベル。旧画面では入力欄の高さを守る。 */
 .sf-tab.sf-big {
-  flex:0 0 72px; align-self:flex-start; height:72px; margin:-16px 4px 0; border-radius:50%;
-  color:#fffaf0; background:#81243c; border:3px solid #fffaf0; box-shadow:0 2px 0 #613a1733,0 4px 9px #48250426; font-weight:800; gap:0;
+  flex:0 0 78px; align-self:flex-end; height:74px; margin:0 3px 4px; gap:0;
+  border-radius:50% 50% 9px 9px / 39% 39% 9px 9px;
+  background:#81243c; color:#fffaf0; border:3px solid #fffaf0;
+  box-shadow:inset 0 0 0 3px #81243c,inset 0 0 0 4px #eccaa0,0 2px 0 #5e152e,0 0 0 1px #aa9477;
+  font-weight:800;
 }
-.sf-tab.sf-big::before { width:30px; height:30px }
-.sf-tab.sf-big.on { color:#fffaf0; background:#5e152e; box-shadow:0 0 0 2px #81243c,0 4px 9px #48250426 }
+.sf-tab.sf-big::before { width:34px; height:34px }
+.sf-tab.sf-big.on {
+  background:#5e152e; box-shadow:inset 0 0 0 3px #5e152e,inset 0 0 0 5px #eccaa0,0 0 0 2px #81243c;
+  text-decoration:underline; text-underline-offset:2px;
+}
+body:not(.hub) .sf-tab.sf-big { height:64px; margin-bottom:1px }
+body:not(.hub) .sf-tab.sf-big::before { width:29px; height:29px }
+.sf-tab:focus-visible { outline:3px solid #1562ad; outline-offset:-4px }
+.sf-tab.sf-big:focus-visible { outline-offset:1px }
+@media (orientation:landscape) {
+  .sf-tabs { max-width:min(480px, calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))) }
+}
 /* いままでの下のタブは、消さずに、見えない・押せない形で場所だけ残す（入力欄がタブの下にもぐらないように） */
 html.sf-on .scouter-nav, html.sf-on .search-nav, html.sf-on .chat-nav, html.sf-on nav.bottom-nav, html.sf-on div.bottom-nav {
   visibility:hidden !important; pointer-events:none !important; box-sizing:border-box !important; overflow:hidden !important;
@@ -38,4 +51,9 @@ html.sf-on .scouter-nav, html.sf-on .search-nav, html.sf-on .chat-nav, html.sf-o
 }
 /* 下のタブを持っていなかった画面は、タブの分だけ下を空ける */
 html.sf-pad body { padding-bottom:calc(66px + env(safe-area-inset-bottom,0px)) !important }
+/* 対決内の切り替えは共通タブのすぐ上に残す。 */
+html.sf-pad nav.bd-tabs { bottom:calc(66px + env(safe-area-inset-bottom,0px)); padding-bottom:0 }
 @media print { .sf-tabs { display:none } }
+
+/* 下に出る小さな知らせが、タブに隠れないように */
+html.sf-pad #toast, html.sf-pad .toast { bottom:calc(84px + env(safe-area-inset-bottom,0px)) !important }

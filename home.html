@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ソムリン — ホーム</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f1e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/hub.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/home.css?v=20261230c">
+</head>
+<body class="hub" data-hub="home">
+<div class="bd-main" data-mode="person">
+  <header class="bd-head">
+    <div class="bd-head-top">
+      <h1 class="bd-title" data-i18n="home.title">ホーム</h1>
+      <a class="hub-head-me" data-ico="person" href="me.html" aria-label="自分" data-i18n-aria="me"><span data-i18n="me">自分</span></a>
+    </div>
+  </header>
+  <main class="bd-body">
+    <div class="hub-scene" aria-hidden="true"></div>
+    <form id="homeAsk" class="bd-card" action="sommelier-chat.html">
+      <h2><label for="homeAskInput" data-i18n="home.ask">ソムリンに聞く</label></h2>
+      <div class="ask-line">
+        <input class="bd-input" id="homeAskInput" type="text" required enterkeyhint="send" placeholder="ワインの質問をどうぞ">
+        <button class="bd-btn bd-primary" type="submit" data-ico="send" data-i18n="home.send">送る</button>
+      </div>
+      <div class="ask-examples">
+        <button type="button" data-i18n="home.dish" data-ask="お寿司に合う白は？">お寿司に合う白は？</button>
+        <button type="button" data-i18n="home.chill" data-ask="赤も冷やしていい？">赤も冷やしていい？</button>
+      </div>
+    </form>
+
+    <a id="homeBio" class="arrow" href="biocal.html" data-day="fruit" hidden>
+      <span id="homeBioText" data-i18n="home.fruit">今日は実の日</span>
+      <span class="bio-link" data-i18n="find.r3.t">ビオカレンダー</span>
+    </a>
+
+    <section class="bd-card cellar">
+      <div class="home-heading">
+        <h2 data-ico="rack" data-i18n="home.cellar">セラーから</h2>
+        <a class="arrow" href="cellar.html" data-i18n-aria="home.allBottles" data-i18n="home.all">すべて見る</a>
+      </div>
+      <ul id="homeCellar"></ul>
+      <div class="empty" id="homeCellarEmpty" hidden>
+        <p><b data-i18n="home.noBottles">セラーはまだ空です</b><span data-i18n="home.addBottles">手元のワインを登録すると、ここに並びます。</span></p>
+      </div>
+    </section>
+
+    <section class="bd-card recent">
+      <div class="home-heading">
+        <h2 data-ico="journal" data-i18n="home.recent">最近の記録</h2>
+        <a class="arrow" href="cellar.html?tab=journal" data-i18n-aria="home.allRecords" data-i18n="home.all">すべて見る</a>
+      </div>
+      <ul id="homeRecent"></ul>
+      <div class="empty" id="homeRecentEmpty" hidden>
+        <p><b data-i18n="home.noRecords">飲んだ記録はまだありません</b><span data-i18n="home.addRecords">手帳に残したワインを、ここでふりかえれます。</span></p>
+      </div>
+    </section>
+    <template id="homeWineTpl">
+      <li>
+        <span class="wine-art" aria-hidden="true"></span>
+        <span class="wine-name"><b class="w-latin"></b><span class="w-kana" lang="ja"></span></span>
+        <span class="w-meta"></span>
+      </li>
+    </template>
+
+    <a class="hub-row play" data-ico="cup" href="blind.html">
+      <span><small data-i18n="home.play">遊ぶ</small><b data-i18n="home.duel">持ち寄りブラインド対決</b></span>
+    </a>
+    <div id="homeGuest">
+      <p data-i18n="home.guest">ログインすると、記録とセラーが残ります</p>
+      <a class="bd-btn bd-small" data-ico="key" href="login.html" data-i18n="me.r3.t">ログイン</a>
+    </div>
+  </main>
+</div>
+<script src="assets/somm-auth.js"></script>
+<script src="assets/biocal.js?v=20261230c"></script>
+<script src="assets/ui/hub.js?v=20261230c"></script>
+<script src="assets/ui/home-data.js?v=20261230c"></script>
+<script src="assets/ui/frame/frame.js?v=20261230c" data-sf-force defer></script>
+</body>
+</html>

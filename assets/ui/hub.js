@@ -1,8 +1,35 @@
-/* 入口の画面（さがす・手帳・なかま・自分）の言葉。日本語と英語。画面の文は、この1か所にまとめる。 */
+/* 入口の画面（ホーム・さがす・手帳・なかま・自分）の言葉。日本語と英語。画面の文は、この1か所にまとめる。 */
 (function () {
   'use strict';
   var DICT = {
  "ja": {
+  "home.title": "ホーム",
+  "home.ask": "ソムリンに聞く",
+  "home.send": "送る",
+  "home.placeholder": "ワインの質問をどうぞ",
+  "home.dish": "お寿司に合う白は？",
+  "home.chill": "赤も冷やしていい？",
+  "home.fruit": "暦では、いまは実の日",
+  "home.flower": "暦では、いまは花の日",
+  "home.leaf": "暦では、いまは葉の日",
+  "home.root": "暦では、いまは根の日",
+  "home.cellar": "セラーから",
+  "home.all": "すべて見る",
+  "home.allBottles": "セラーのワインをすべて見る",
+  "home.allRecords": "記録をすべて見る",
+  "home.noBottles": "セラーはまだ空です",
+  "home.addBottles": "手元のワインを登録すると、ここに並びます。",
+  "home.recent": "最近の記録",
+  "home.noRecords": "飲んだ記録はまだありません",
+  "home.addRecords": "手帳に残したワインを、ここでふりかえれます。",
+  "home.play": "遊ぶ",
+  "home.duel": "持ち寄りブラインド対決",
+  "home.guest": "ログインすると、記録とセラーが残ります",
+  "home.bottles": "{n}本",
+  "home.vintage": "{y}年産",
+  "home.noName": "名前なし",
+  "home.fail": "読み込めませんでした",
+  "home.failSub": "電波のよい所で、もう一度開いてください。",
   "find.title": "さがす",
   "find.lead": "調べる・知る。",
   "find.r0.t": "ワインをさがす",
@@ -37,6 +64,8 @@
   "people.r0.s": "好みが似ている人を見つける。",
   "people.r1.t": "レビュアーをさがす",
   "people.r1.s": "信頼できる書き手を見つける。",
+  "people.r5.t": "みんなのワイン",
+  "people.r5.s": "気になる人・好みの近い人が飲んだワイン。",
   "people.r2.t": "ブラインド対決",
   "people.r2.s": "持ち寄りで遊ぶ。",
   "people.r3.t": "一緒に飲んだ人",
@@ -65,6 +94,33 @@
   "me": "自分"
  },
  "en": {
+  "home.title": "Home",
+  "home.ask": "Ask Sommelin",
+  "home.send": "Send",
+  "home.placeholder": "Ask about wine",
+  "home.dish": "White for sushi?",
+  "home.chill": "Can I chill red wine?",
+  "home.fruit": "Fruit day now",
+  "home.flower": "Flower day now",
+  "home.leaf": "Leaf day now",
+  "home.root": "Root day now",
+  "home.cellar": "From my cellar",
+  "home.all": "See all",
+  "home.allBottles": "See all wines in my cellar",
+  "home.allRecords": "See all tastings",
+  "home.noBottles": "Your cellar is empty",
+  "home.addBottles": "Wines you add to your cellar will appear here.",
+  "home.recent": "Recent tastings",
+  "home.noRecords": "No tastings yet",
+  "home.addRecords": "Wines you record in your journal will appear here.",
+  "home.play": "Play",
+  "home.duel": "Blind tasting challenge",
+  "home.guest": "Log in to save your journal and cellar.",
+  "home.bottles": "{n} btl",
+  "home.vintage": "{y} vintage",
+  "home.noName": "No name",
+  "home.fail": "Could not load",
+  "home.failSub": "Please try again with a better connection.",
   "find.title": "Explore",
   "find.lead": "Look things up and learn.",
   "find.r0.t": "Search wines",
@@ -99,6 +155,8 @@
   "people.r0.s": "Find people with similar taste.",
   "people.r1.t": "Find reviewers",
   "people.r1.s": "Find writers you can trust.",
+  "people.r5.t": "What others drink",
+  "people.r5.s": "Wines from people you follow and people like you.",
   "people.r2.t": "Blind duel",
   "people.r2.s": "Bring bottles and play.",
   "people.r3.t": "Drank together",
@@ -130,18 +188,46 @@
   var lang = 'ja';
   try { lang = (localStorage.getItem('somm_lang') || ((navigator.language || '').indexOf('ja') === 0 ? 'ja' : 'en')) === 'en' ? 'en' : 'ja'; } catch (e) {}
   var hub = document.body.getAttribute('data-hub');
+  if (hub === 'home') {
+    var query = new URLSearchParams(location.search);
+    var preview = query.get('lang');
+    if (preview === 'ja' || preview === 'en') {
+      lang = preview;
+      // 確認用の言語は端末に保存しない。
+      window.addEventListener('DOMContentLoaded', function () {
+        var tabs = document.querySelector('.sf-tabs');
+        if (!tabs) return;
+        tabs.setAttribute('aria-label', lang === 'en' ? 'Menu' : 'メニュー');
+        var labels = { home: 'home.title', search: 'find.title', journal: 'book.title', people: 'people.title' };
+        tabs.querySelectorAll('[data-sf-ico]').forEach(function (tab) {
+          var icon = tab.getAttribute('data-sf-ico');
+          if (icon === 'camera') tab.textContent = lang === 'en' ? 'Scan' : '撮る';
+          else if (labels[icon]) tab.textContent = DICT[lang][labels[icon]];
+        });
+      });
+    }
+    var day = query.get('day');
+    if (['fruit', 'flower', 'leaf', 'root'].indexOf(day) !== -1) {
+      document.getElementById('homeBio').setAttribute('data-day', day);
+      document.getElementById('homeBioText').setAttribute('data-i18n', 'home.' + day);
+    }
+    document.getElementById('homeAskInput').placeholder = DICT[lang]['home.placeholder'];
+  }
   function apply() {
     var d = DICT[lang];
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var v = d[el.getAttribute('data-i18n')];
       if (v == null) return;
+      if (el.hasAttribute('data-ask')) el.setAttribute('data-ask', v);
       el.textContent = v; el.hidden = (v === '' && el.tagName === 'SMALL');
     });
     document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { var v = d[el.getAttribute('data-i18n-aria')]; if (v) el.setAttribute('aria-label', v); });
     document.title = (lang === 'en' ? 'Sommelin — ' : 'ソムリン — ') + d[hub + '.title'];
   }
   apply();
+  // ほかの部品（ホームのデータ）が、同じ言葉・同じ辞書を使うための口
+  window.SommHub = { lang: lang, t: function (k) { var v = DICT[lang][k]; return v == null ? k : v; } };
   // 自分：言葉の切りかえ（ほかの画面と同じ置き場 somm_lang に入れる。下のタブも切りかわるよう、読み直す）
   var lb = document.getElementById('hubLangBtn');
   if (lb) lb.addEventListener('click', function () {
