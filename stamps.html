@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ソムリン — スタンプ帳</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f1e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui/css/base.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/hub.css?v=20261230c">
+<link rel="stylesheet" href="assets/ui/css/stamps.css?v=20261230d">
+</head>
+<body class="hub" data-hub="stamps">
+<div class="bd-main" data-mode="person">
+  <header class="bd-head">
+    <div class="bd-head-top lab-has-back"><a class="bd-icon-btn lab-back" data-ico="back" href="book.html" aria-label="手帳へ戻る" data-i18n-aria="back"></a><h1 class="bd-title" data-i18n="title">スタンプ帳</h1><a class="hub-head-me" data-ico="person" href="me.html" aria-label="自分" data-i18n-aria="me"><span data-i18n="me">自分</span></a></div>
+  </header>
+  <main class="bd-body">
+    <p class="st-lead" id="stLead" data-i18n="lead">飲んだ記録から、生産者ごとに印がたまります。</p>
+    <p class="st-state" id="stState" role="status" data-i18n="loading">読んでいます…</p>
+    <div class="st-main" id="stMain"></div>
+    <div class="st-foot">
+      <p data-i18n="foot.private">印は、あなただけに見えます。</p>
+      <p data-i18n="foot.same">同じ銘柄かどうかは、記録の名前で見分けています。分かれて出ることがあります。</p>
+    </div>
+  </main>
+</div>
+<script src="assets/somm-auth.js"></script>
+<script src="assets/somm-bind.js?v=20261230"></script>
+<script src="assets/ui/stamps.js?v=20261230d"></script>
+<script src="assets/ui/frame/frame.js?v=20261230d" data-sf-force defer></script>
+</body>
+</html>

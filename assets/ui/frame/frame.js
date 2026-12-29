@@ -26,6 +26,7 @@
     'filter_market.html': 'find', 'filter_view.html': 'find', 'filter_creator.html': 'find',
     'scouter.html': 'snap',
     'book.html': 'book', 'cellar.html': 'book', 'taste.html': 'book', 'gift.html': 'book',
+    'stamps.html': 'book',
     'people.html': 'people', 'prototype.html': 'people', 'wine_social.html': 'people', 'reviewer_hub.html': 'people', 'blind.html': 'people',
     'me.html': '', 'byo.html': '', 'filter_mine.html': ''
   };
