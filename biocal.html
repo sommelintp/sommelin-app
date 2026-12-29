@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ソムリン — ビオカレンダー</title>
+<meta name="description" content="実の日・花の日・葉の日・根の日。月の位置から計算する、ビオディナミの暦。">
+<!--
+  biocal.html — ビオカレンダー（実の日・花の日・葉の日・根の日）。見たいときに開く。
+  ・月の位置から、この端末の中で計算する（assets/biocal.js。通信なし）。市販の暦の写しではない。
+  ・暦の考え方を出すだけ。ソムリンの評価・おすすめの並びには、まぜない。
+  ・言葉は、下の辞書（WORDS）にまとめてある（日本語と英語）。日付と時刻は、その端末の書き方で出す。
+-->
+<link rel="stylesheet" href="assets/sommelin-ui.css?v=20260730">
+<style>
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:var(--font-body,-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif); background:var(--paper,#FBF7F0); color:var(--wine-ink,#2A161B); -webkit-font-smoothing:antialiased; }
+  .wrap{ max-width:520px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); }
+  .top{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
+  .top a, .top button{ font:inherit; font-size:13px; font-weight:700; color:var(--wine,#7A1F3D); background:none; border:1px solid var(--line,#E5D9C9); border-radius:999px; padding:9px 14px; text-decoration:none; cursor:pointer; min-height:40px; display:inline-flex; align-items:center; }
+  h1{ font-family:var(--font-display,"Shippori Mincho","Hiragino Mincho ProN",serif); font-size:26px; font-weight:700; margin:14px 2px 6px; letter-spacing:.02em; }
+  .lead{ font-size:13.5px; line-height:1.85; color:var(--text-sub,#8A7A6E); margin:0 2px 16px; }
+  .card{ background:#fff; border:1px solid var(--line,#E5D9C9); border-radius:var(--r-card,14px); padding:18px 16px; margin-bottom:14px; box-shadow:var(--shadow-card,0 1px 4px rgba(42,22,27,.05)); }
+  .card h2{ font-family:var(--font-display,"Shippori Mincho","Hiragino Mincho ProN",serif); font-size:16px; font-weight:700; margin:0 0 12px; color:var(--wine-deep,#4A1220); }
+  .now .label{ font-size:12px; font-weight:700; color:var(--text-sub,#8A7A6E); letter-spacing:.08em; }
+  .now .kind{ font-family:var(--font-display,"Shippori Mincho","Hiragino Mincho ProN",serif); font-size:34px; font-weight:700; color:var(--wine,#7A1F3D); margin:2px 0 8px; line-height:1.3; }
+  .now p{ font-size:14px; line-height:1.85; margin:0 0 12px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{ font-size:12px; font-weight:700; border-radius:999px; padding:5px 11px; border:1px solid var(--line,#E5D9C9); color:var(--text-sub,#8A7A6E); background:var(--paper,#FBF7F0); white-space:nowrap; }
+  .chip.good{ border-color:var(--wine,#7A1F3D); color:var(--wine,#7A1F3D); background:var(--burgundy-pale,#F3E4E9); }
+  .note{ font-size:12.5px; line-height:1.8; color:var(--text-sub,#8A7A6E); margin:12px 0 0; }
+  .rows{ list-style:none; margin:0; padding:0; }
+  .rows li{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:11px 0; border-top:1px solid var(--line,#E5D9C9); }
+  .rows li:first-child{ border-top:none; padding-top:0; }
+  .rows .main{ min-width:0; flex:1; }
+  .rows .t{ font-size:14px; font-weight:700; display:block; }
+  .rows .m{ font-size:12px; color:var(--text-sub,#8A7A6E); display:block; line-height:1.7; margin-top:2px; }
+  .rows .chips{ justify-content:flex-end; flex:none; max-width:55%; }
+  .today-mark{ font-size:11px; font-weight:700; color:var(--wine,#7A1F3D); margin-left:6px; }
+  .err{ font-size:13.5px; line-height:1.8; color:var(--text-sub,#8A7A6E); padding:8px 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a id="back" href="prototype.html"></a>
+    <button id="langBtn" type="button"></button>
+  </div>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <div id="body"></div>
+</div>
+<script src="assets/biocal.js?v=20261230"></script>
+<script>
+(function () {
+'use strict';
+var WORDS = {
+  ja: {
+    title: 'ビオカレンダー',
+    guide: 'ビオディナミ（月や星の動きに合わせる農法）の暦です。月がどの星座の前にいるかで、日を4つに分けます。',
+    now: 'いま', until: 'まで', then: 'そのあとは', from: 'から', days: 'これから2週間', four: '4つの日',
+    kind: { fruit: '実の日', flower: '花の日', leaf: '葉の日', root: '根の日' },
+    say: {
+      fruit: 'ワインを飲むのに、いちばん良いと言われる日です。果実の味がよく出る、と言われます。',
+      flower: 'ワインを飲むのに、良いと言われる日です。香りが華やかに出る、と言われます。',
+      leaf: 'ワインを飲むのには、あまり向かないと言われる日です。青い感じが出やすい、と言われます。',
+      root: 'ワインを飲むのには、向かないと言われる日です。香りが閉じて感じられる、と言われます。'
+    },
+    good: '飲むのに良いと言われる', sign: '月のいる星座',
+    signs: { aries: 'おひつじ', taurus: 'おうし', gemini: 'ふたご', cancer: 'かに', leo: 'しし', virgo: 'おとめ', libra: 'てんびん', scorpius: 'さそり', ophiuchus: 'へびつかい', sagittarius: 'いて', capricornus: 'やぎ', aquarius: 'みずがめ', pisces: 'うお' },
+    belief: 'ビオディナミの暦の考え方です。日によって味が変わるかを確かめた研究（2017年、PLoS ONE。専門家19人・ピノ・ノワール12本・実の日と根の日）では、味のちがいは見つかりませんでした。楽しみの1つとして見てください。ソムリンの評価やおすすめには、使っていません。',
+    proto: '市販の暦とは別の、独自の計算です（月の位置を、天文の式で出しています）。切りかわりの時刻は、ほかの暦と、ふつう1〜2時間、星座によっては3〜7時間ちがうことがあります。日食・月食は、まだ入れていません。',
+    home: '今日は', open: '暦を見る',
+    moon: '月のできごと（これから30日）',
+    moonGuide: 'ビオディナミの暦には、月が地球にいちばん近い時・遠い時や、月の通り道が太陽の通り道を横切る時を、試飲や畑の作業に向かないとする流儀があります。何時間を向かないとするかは、流儀で分かれます（3〜24時間）。ここでは長さを決めずに、天文のできごととして、時刻だけを出します。',
+    ev: { perigee: '月が地球にいちばん近い', apogee: '月が地球からいちばん遠い', node_asc: '月が太陽の通り道を横切る（南から北へ）', node_desc: '月が太陽の通り道を横切る（北から南へ）' },
+    evShort: { perigee: '月が近い', apogee: '月が遠い', node_asc: '交点', node_desc: '交点' },
+    evTerm: { perigee: '近地点', apogee: '遠地点', node_asc: '昇交点', node_desc: '降交点' },
+    about: 'ごろ', km: 'km', moonNone: 'この期間には、ありません。',
+    moonNote: '時刻は、天文の式から自分たちで計算しています。月がいちばん近い時・遠い時は、ほかの表と15分ほどちがうことがあります。'
+  },
+  en: {
+    title: 'Biodynamic calendar',
+    guide: 'A calendar from biodynamic farming, which follows the moon and the stars. Days fall into four kinds, by the constellation the moon is passing.',
+    now: 'Now', until: 'until', then: 'Then', from: 'from', days: 'Next two weeks', four: 'The four kinds of day',
+    kind: { fruit: 'Fruit day', flower: 'Flower day', leaf: 'Leaf day', root: 'Root day' },
+    say: {
+      fruit: 'Said to be the best day for drinking wine. Fruit flavours are said to show well.',
+      flower: 'Said to be a good day for drinking wine. Aromas are said to open up.',
+      leaf: 'Said to be a less suitable day for wine. Green notes are said to stand out.',
+      root: 'Said to be an unsuitable day for wine. Aromas are said to feel closed.'
+    },
+    good: 'Said to be good for drinking', sign: 'Moon in',
+    signs: { aries: 'Aries', taurus: 'Taurus', gemini: 'Gemini', cancer: 'Cancer', leo: 'Leo', virgo: 'Virgo', libra: 'Libra', scorpius: 'Scorpius', ophiuchus: 'Ophiuchus', sagittarius: 'Sagittarius', capricornus: 'Capricornus', aquarius: 'Aquarius', pisces: 'Pisces' },
+    belief: 'This is a biodynamic tradition. A study that tested whether wine tastes different by day (2017, PLoS ONE; 19 wine professionals, 12 Pinot noirs, fruit days and root days) found no difference. Please enjoy it as one more way to look at wine. Sommelin’s ratings and suggestions do not use it.',
+    proto: 'This is our own calculation from the moon’s position, not a copy of any published calendar. Switch times usually differ from other calendars by one or two hours, and by three to seven hours for some constellations. Eclipses are not included yet.',
+    home: 'Today:', open: 'Open the calendar',
+    moon: 'Moon events (next 30 days)',
+    moonGuide: 'Some biodynamic traditions treat the moments when the moon is closest to or farthest from the earth, or crosses the sun’s path, as unsuitable for tasting or vineyard work. How many hours count as unsuitable varies by tradition (3 to 24 hours). We do not set a length here; we only show the times, as astronomical events.',
+    ev: { perigee: 'Moon closest to the earth', apogee: 'Moon farthest from the earth', node_asc: 'Moon crosses the sun’s path (south to north)', node_desc: 'Moon crosses the sun’s path (north to south)' },
+    evShort: { perigee: 'Moon near', apogee: 'Moon far', node_asc: 'Node', node_desc: 'Node' },
+    evTerm: { perigee: 'perigee', apogee: 'apogee', node_asc: 'ascending node', node_desc: 'descending node' },
+    about: 'about', km: 'km', moonNone: 'None in this period.',
+    moonNote: 'Times are our own calculation from astronomical formulas. The closest and farthest moments can differ from other tables by about 15 minutes.'
+  }
+};
+
+var EXTRA = {
+  ja: { back: 'アプリにもどる', other: 'English', goodChip: '良い', today: '今日', fail: '暦を計算できませんでした。ページを開き直してください。', doc: 'ソムリン — ビオカレンダー' },
+  en: { back: 'Back to the app', other: '日本語', goodChip: 'Good', today: 'Today', fail: 'The calendar could not be calculated. Please reload the page.', doc: 'Sommelin — Biodynamic calendar' }
+};
+var GOOD = ['fruit', 'flower'], KINDS = ['fruit', 'flower', 'leaf', 'root'];
+var LANG = (function () { try { return localStorage.getItem('somm_lang') || ((navigator.language || '').indexOf('ja') === 0 ? 'ja' : 'en'); } catch (e) { return 'ja'; } })();
+if (LANG !== 'en') LANG = 'ja';
+function w() { return WORDS[LANG]; }
+function x() { return EXTRA[LANG]; }
+function h(tag, cls, kids) {
+  var el = document.createElement(tag);
+  if (cls) el.className = cls;
+  (Array.isArray(kids) ? kids : [kids]).forEach(function (k) { if (k == null || k === false) return; el.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
+  return el;
+}
+function dayText(d) { return new Intl.DateTimeFormat(LANG, { month: 'numeric', day: 'numeric', weekday: 'short' }).format(d); }
+function timeText(d) { return new Intl.DateTimeFormat(LANG, { hour: 'numeric', minute: '2-digit' }).format(d); }
+function whenText(ms) { var d = new Date(ms); return dayText(d) + ' ' + timeText(d); }
+function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+function kindChip(kind) { return h('span', 'chip' + (GOOD.indexOf(kind) >= 0 ? ' good' : ''), w().kind[kind]); }
+function sep() { return LANG === 'ja' ? '、' : ', '; }
+
+// その日（端末の時刻で）に掛かる区切りを、日ごとに並べる
+function byDay(list, at, days) {
+  var out = [], s = new Date(at), i, d0, d1;
+  s.setHours(0, 0, 0, 0);
+  for (i = 0; i < days; i++) {
+    d0 = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
+    d1 = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i + 1);
+    out.push({ day: d0, parts: list.filter(function (g) { return g.to > Math.max(d0.getTime(), at) && g.from < d1.getTime(); }) });
+  }
+  return out.filter(function (r) { return r.parts.length; });
+}
+function evTime(e) {
+  var t = timeText(new Date(e.at));
+  if (e.type !== 'perigee' && e.type !== 'apogee') return t;
+  return LANG === 'ja' ? t + w().about : w().about + ' ' + t;
+}
+
+function render() {
+  var W = w(), X = x(), B = window.SommBioCal, body = document.getElementById('body');
+  document.documentElement.lang = LANG;
+  document.title = X.doc;
+  document.getElementById('back').textContent = X.back;
+  document.getElementById('langBtn').textContent = X.other;
+  document.getElementById('title').textContent = W.title;
+  document.getElementById('lead').textContent = W.guide;
+  body.textContent = '';
+  var at = Date.now(), list, moon;
+  try {
+    list = B.byKind(B.segments(at, at + 14 * 86400000));
+    moon = B.moonEvents(at, at + 30 * 86400000);
+  } catch (e) { body.appendChild(h('p', 'err', X.fail)); return; }
+  var now = list[0], next = list[1] || null;
+
+  body.appendChild(h('section', 'card now', [
+    h('div', 'label', W.now),
+    h('div', 'kind', W.kind[now.kind]),
+    h('p', '', W.say[now.kind]),
+    h('div', 'chips', [kindChip(now.kind), h('span', 'chip', W.sign + (LANG === 'ja' ? '：' : ' ') + now.signs.map(function (s) { return W.signs[s]; }).join('・'))]),
+    h('p', 'note', LANG === 'ja'
+      ? whenText(now.to) + ' ' + W.until + '。' + (next ? W.then + '「' + W.kind[next.kind] + '」です。' : '')
+      : W.until + ' ' + whenText(now.to) + '. ' + (next ? W.then + ': ' + W.kind[next.kind] + '.' : ''))
+  ]));
+
+  var today = new Date(at);
+  body.appendChild(h('section', 'card', [h('h2', '', W.days), h('ul', 'rows', byDay(list, at, 14).map(function (r) {
+    var change = r.parts.slice(1).map(function (g) {
+      var t = timeText(new Date(g.from));
+      return LANG === 'ja' ? t + ' ' + W.from + '「' + W.kind[g.kind] + '」' : W.kind[g.kind] + ' ' + W.from + ' ' + t;
+    });
+    var evs = moon.filter(function (e) { return sameDay(new Date(e.at), r.day); }).map(function (e) { return W.evShort[e.type] + ' ' + evTime(e); });
+    return h('li', '', [
+      h('div', 'main', [
+        h('span', 't', [dayText(r.day), sameDay(r.day, today) ? h('span', 'today-mark', X.today) : null]),
+        change.length ? h('span', 'm', change.join(sep())) : null,
+        evs.length ? h('span', 'm', evs.join(sep())) : null
+      ]),
+      h('div', 'chips', r.parts.map(function (g) { return kindChip(g.kind); }))
+    ]);
+  }))]));
+
+  body.appendChild(h('section', 'card', [h('h2', '', W.four), h('ul', 'rows', KINDS.map(function (k) {
+    return h('li', '', [h('div', 'main', [h('span', 't', W.kind[k]), h('span', 'm', W.say[k])]), GOOD.indexOf(k) >= 0 ? h('div', 'chips', h('span', 'chip good', X.goodChip)) : null]);
+  }))]));
+
+  body.appendChild(h('section', 'card', [h('h2', '', W.moon), h('p', 'note', W.moonGuide),
+    moon.length ? h('ul', 'rows', moon.map(function (e) {
+      var d = new Date(e.at);
+      return h('li', '', h('div', 'main', [
+        h('span', 't', W.ev[e.type]),
+        h('span', 'm', dayText(d) + ' ' + evTime(e) + (e.km ? (LANG === 'ja' ? '・' : ' · ') + new Intl.NumberFormat(LANG).format(e.km) + ' ' + W.km : '')),
+        h('span', 'm', W.evTerm[e.type])
+      ]));
+    })) : h('p', 'err', W.moonNone),
+    h('p', 'note', W.moonNote)]));
+
+  body.appendChild(h('section', 'card', [h('p', 'note', W.belief), h('p', 'note', W.proto)]));
+}
+
+document.getElementById('langBtn').addEventListener('click', function () {
+  LANG = LANG === 'ja' ? 'en' : 'ja';
+  try { localStorage.setItem('somm_lang', LANG); } catch (e) {}
+  render();
+});
+render();
+})();
+</script>
+</body>
+</html>
