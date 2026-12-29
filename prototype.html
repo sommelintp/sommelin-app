@@ -2753,6 +2753,7 @@
       <div id="profileHandleLocked" style="display:none;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;color:var(--text);margin-bottom:6px;"></div>
       <input type="text" id="profileHandleInput" maxlength="31" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例: taro_wine" data-i18n-ph="ph_handle" oninput="onProfileHandleInput()" style="display:none;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:14px;font-family:inherit;margin-bottom:6px;">
       <button id="profileHandleSaveBtn" onclick="saveProfileHandle()" style="display:none;width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--burgundy);background:#fff;color:var(--burgundy);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;" data-i18n="btn_set_handle">この名前にする</button>
+      <button id="profileHandleCancelBtn" onclick="cancelProfileHandleChange()" style="display:none;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;" data-i18n="btn_cancel_handle">やめる（いまの名前のまま）</button>
       <button id="profileHandleChangeBtn" onclick="startProfileHandleChange()" style="display:none;width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;" data-i18n="btn_change_handle">名前を変える</button>
       <button id="profileHandleLoginBtn" onclick="location.href='login.html'" style="display:none;width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--burgundy);background:#fff;color:var(--burgundy);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;" data-i18n="btn_handle_login">ログインする</button>
       <div id="profileHandleMsg" style="font-size:12px;color:var(--text-sub);margin-top:8px;line-height:1.6;"></div>
@@ -3112,9 +3113,13 @@ const I18N = {
     profile_edit_title: '👤 プロフィール編集', label_nickname: 'ニックネーム', ph_nickname: 'ニックネーム', btn_save_nick: 'ニックネームを保存',
     label_handle: 'アカウント名（@名前）', ph_handle: '例: taro_wine', btn_set_handle: 'この名前にする',
     btn_change_handle: '名前を変える', btn_handle_login: 'ログインする',
+    btn_cancel_handle: 'やめる（いまの名前のまま）', btn_confirm_change: '変える（次に変えられるのは1年後）',
+    handle_confirm_change: '@{a} をやめて、@{b} にします。次に変えられるのは1年後です。よければ、下のボタンをもう一度押してください。',
+    handle_change_reserved: '注意：@{h} は、いちど手放すと、この画面からは取り直せません。',
+    handle_same: 'いまの名前と同じです。',
     handle_rule: '半角の英小文字・数字・「_」・「.」で、3〜30文字。インスタグラムと同じ名前にもできます。',
     handle_legacy_note: '半角英数字とアンダースコアで3〜20文字。一度決めると、変えられません。',
-    handle_change_note: '変えられるのは、1年に1回までです。前の名前は90日のあいだ、ほかの人は取れません。',
+    handle_change_note: 'いまの名前は @{h} です。変えるときだけ、新しい名前を入れてください。変えられるのは、1年に1回までです。前の名前は90日のあいだ、ほかの人は取れません。',
     handle_login_to_set: 'アカウント名を決めるには、ログインが要ります。',
     handle_login_to_change: 'この端末で前に決めた名前です。ログインすると、アカウントに引き継がれ、変えられるようになります。',
     handle_available: '@{h} は、使えます。', handle_next_change: '次に変えられる日: {d}',
@@ -3317,9 +3322,13 @@ const I18N = {
     profile_edit_title: '👤 Edit Profile', label_nickname: 'Nickname', ph_nickname: 'Nickname', btn_save_nick: 'Save Nickname',
     label_handle: 'Username (@name)', ph_handle: 'e.g. taro_wine', btn_set_handle: 'Use this name',
     btn_change_handle: 'Change username', btn_handle_login: 'Log in',
+    btn_cancel_handle: 'Cancel (keep my name)', btn_confirm_change: 'Change it (next change in 1 year)',
+    handle_confirm_change: 'You are changing @{a} to @{b}. You cannot change it again for 1 year. Press the button below again to confirm.',
+    handle_change_reserved: 'Note: once you give up @{h}, you cannot get it back from this screen.',
+    handle_same: 'That is already your username.',
     handle_rule: '3–30 characters: lowercase letters, numbers, "_" and ".". You can use the same name as your Instagram.',
     handle_legacy_note: '3–20 characters: letters, numbers and underscores. It cannot be changed once set.',
-    handle_change_note: 'You can change it once a year. Your old name is held for 90 days so no one else can take it.',
+    handle_change_note: 'Your username is @{h}. Enter a new name only if you want to change it. You can change it once a year. Your old name is held for 90 days so no one else can take it.',
     handle_login_to_set: 'Log in to choose a username.',
     handle_login_to_change: 'This is the name set earlier on this device. Log in to move it to your account and be able to change it.',
     handle_available: '@{h} is available.', handle_next_change: 'You can change it again on {d}',
@@ -5513,6 +5522,10 @@ function openProfileEdit() {
 // まだ用意できていないあいだ（503）は、前からの作り（端末で1回だけ決める）のまま動く。
 let HANDLE_MODE = 'loading';      // 'loading' | 'legacy' | 'new'
 let handleCheckTimer = null, handleCheckSeq = 0;
+let HANDLE_LAST = null;           // サーバーが最後に返した、いまの名前の様子
+let HANDLE_CHANGING = false;      // 「名前を変える」を押したあとか
+let handleConfirm = null;         // 変える前の確かめを出した名前
+let handleCurReserved = false;    // いまの名前が、新しくは取れない名前か（手放すと取り直せない）
 function handleUi(o) {
   const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? (id === 'profileHandleLocked' ? 'block' : '') : 'none'; };
   show('profileHandleLocked', !!o.locked);
@@ -5520,8 +5533,20 @@ function handleUi(o) {
   show('profileHandleInput', !!o.input);
   show('profileHandleSaveBtn', !!o.input);
   show('profileHandleChangeBtn', !!o.change);
+  show('profileHandleCancelBtn', !!o.cancel);
   show('profileHandleLoginBtn', !!o.login);
+  HANDLE_CHANGING = !!o.cancel;
+  handleConfirmReset();
   document.getElementById('profileHandleMsg').textContent = o.msg || '';
+}
+function handleConfirmReset() {
+  handleConfirm = null;
+  const b = document.getElementById('profileHandleSaveBtn');
+  if (b) b.textContent = t('btn_set_handle');
+}
+function handleChangeNote() {
+  const cur = (HANDLE_LAST && HANDLE_LAST.handle) || '';
+  return t('handle_change_note').replace('{h}', cur) + (handleCurReserved ? ' ' + t('handle_change_reserved').replace('{h}', cur) : '');
 }
 function handleDate(iso) {
   try { return new Date(iso).toLocaleDateString(LANG === 'en' ? 'en-US' : 'ja-JP', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return ''; }
@@ -5533,6 +5558,7 @@ function handleErrText(d) {
   return (LANG !== 'en' && d && d.message) || t('handle_set_err');
 }
 function renderProfileHandle(d) {
+  HANDLE_LAST = d;
   if (d.loginRequired) return handleUi({ locked: d.handle, login: true, msg: t(d.handle ? 'handle_login_to_change' : 'handle_login_to_set') });
   if (d.handle) {
     return handleUi({ locked: d.handle, change: !!d.canChange,
@@ -5565,8 +5591,24 @@ function loadProfileHandleLegacy() {
     .catch(() => {});
 }
 function startProfileHandleChange() {
+  const cur = HANDLE_LAST && HANDLE_LAST.handle;
+  if (!cur) return;
   document.getElementById('profileHandleInput').value = '';
-  handleUi({ locked: document.getElementById('profileHandleLocked').textContent.replace(/^@/, ''), input: true, msg: t('handle_change_note') });
+  handleCurReserved = false;
+  handleUi({ locked: cur, input: true, cancel: true, msg: handleChangeNote() });
+  // いまの名前が「新しくは取れない名前」なら、手放すと取り直せない、と先に出す
+  fetch(CHAT_API_BASE + '/api/handles/check?h=' + encodeURIComponent(cur))
+    .then(r => r.json())
+    .then(d => {
+      if (!d || d.reason !== 'reserved' || !HANDLE_CHANGING || !HANDLE_LAST || HANDLE_LAST.handle !== cur) return;
+      handleCurReserved = true;
+      if (!document.getElementById('profileHandleInput').value.trim()) document.getElementById('profileHandleMsg').textContent = handleChangeNote();
+    })
+    .catch(() => {});
+}
+function cancelProfileHandleChange() {
+  clearTimeout(handleCheckTimer); handleCheckSeq++;
+  if (HANDLE_LAST) renderProfileHandle(HANDLE_LAST); else loadProfileHandle();
 }
 function onProfileHandleInput() {
   if (HANDLE_MODE !== 'new') return;
@@ -5574,7 +5616,8 @@ function onProfileHandleInput() {
   const v = document.getElementById('profileHandleInput').value.trim();
   clearTimeout(handleCheckTimer);
   const seq = ++handleCheckSeq;
-  if (!v) { msgEl.textContent = t('handle_rule'); return; }
+  handleConfirmReset();
+  if (!v) { msgEl.textContent = HANDLE_CHANGING ? handleChangeNote() : t('handle_rule'); return; }
   handleCheckTimer = setTimeout(() => {
     fetch(CHAT_API_BASE + '/api/handles/check?h=' + encodeURIComponent(v))
       .then(r => r.json().then(d => ({ ok: r.ok, d })))
@@ -5601,8 +5644,28 @@ function saveProfileHandle() {
   if (HANDLE_MODE !== 'new') return;
   const h = v.replace(/^@+/, '').toLowerCase();
   if (!/^[a-z0-9_][a-z0-9_.]{1,28}[a-z0-9_]$/.test(h) || h.indexOf('..') >= 0) { msgEl.textContent = t('handle_err_format'); return; }
-  clearTimeout(handleCheckTimer); handleCheckSeq++;
+  clearTimeout(handleCheckTimer); const seq = ++handleCheckSeq;
   const btn = document.getElementById('profileHandleSaveBtn');
+  const cur = HANDLE_CHANGING && HANDLE_LAST && HANDLE_LAST.handle;
+  if (cur && h === cur) { msgEl.textContent = t('handle_same'); return; }
+  if (cur && handleConfirm !== h) {
+    // 1年変えられなくなるので、空いているかを見てから、もう一度押してもらう
+    btn.disabled = true;
+    fetch(CHAT_API_BASE + '/api/handles/check?h=' + encodeURIComponent(h))
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        btn.disabled = false;
+        if (seq !== handleCheckSeq) return;
+        if (!ok) { msgEl.textContent = handleErrText(d); return; }
+        if (!d.available) { msgEl.textContent = handleErrText({ error: d.reason, message: d.message }); return; }
+        handleConfirm = h;
+        btn.textContent = t('btn_confirm_change');
+        msgEl.textContent = t('handle_confirm_change').replace('{a}', cur).replace('{b}', h)
+          + (handleCurReserved ? ' ' + t('handle_change_reserved').replace('{h}', cur) : '');
+      })
+      .catch(() => { btn.disabled = false; msgEl.textContent = t('network_err'); });
+    return;
+  }
   btn.disabled = true;
   authFetch(CHAT_API_BASE + '/api/handles/me', {
     method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -5617,10 +5680,11 @@ function saveProfileHandle() {
       } else if (status === 401 || (status === 403 && d.error === 'login_required')) {
         renderProfileHandle({ handle: null, loginRequired: true });
       } else {
+        handleConfirmReset();
         msgEl.textContent = handleErrText(d);
       }
     })
-    .catch(() => { btn.disabled = false; msgEl.textContent = t('network_err'); });
+    .catch(() => { btn.disabled = false; handleConfirmReset(); msgEl.textContent = t('network_err'); });
 }
 // 前からの作り（新しい受け口が用意できるまで）
 function saveProfileHandleLegacy(v, msgEl) {
