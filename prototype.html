@@ -6158,6 +6158,8 @@ function handleEnter(e) {
       document.getElementById('rankSortBar')?.scrollIntoView({ block: 'start' });
     }
   }
+  // 入口の画面「自分」から開いた場合は、マイページを前面に（2026-12-30）
+  if (_qs.get('tab') === 'mypage') switchTab('mypage');
 })();
 </script>
 <script>
@@ -6195,5 +6197,6 @@ function handleEnter(e) {
 })();
 </script>
 <script src="assets/somm-bind.js?v=20261230" defer></script>
+<script src="assets/ui/frame/frame.js?v=20261230b" defer></script>
 </body>
 </html>

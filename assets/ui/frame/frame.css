@@ -1,0 +1,41 @@
+/* 共通の下のタブ（ホーム・さがす・撮る・手帳・なかま）。
+   どの画面にも同じ1つの部品として付ける。画面の中身には触らない。名前は sf- で始める。 */
+.sf-tabs {
+  position:fixed; z-index:600; bottom:0; left:0; right:0; margin:auto; box-sizing:border-box;
+  width:100%; max-width:480px; height:calc(66px + env(safe-area-inset-bottom,0px)); padding:0 0 env(safe-area-inset-bottom,0px);
+  display:flex; background:#fffaf0; border-top:1px solid #aa9477; box-shadow:0 -3px 10px #4121121a;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+}
+.sf-tab {
+  display:flex; flex:1 1 0; flex-direction:column; justify-content:center; align-items:center; box-sizing:border-box;
+  color:#65544a; font-size:12px; line-height:1.45; gap:2px; font-weight:600; text-decoration:none; min-height:44px; min-width:44px;
+  -webkit-tap-highlight-color:transparent;
+}
+.sf-tab::before {
+  content:""; display:block; flex:none; width:33px; height:33px; background-color:currentColor;
+  -webkit-mask:url(../assets/print/marks.svg) var(--sf-cut) / 800% 600% no-repeat;
+  mask:url(../assets/print/marks.svg) var(--sf-cut) / 800% 600% no-repeat;
+}
+.sf-tab.on { color:#81243c; font-weight:800; background:#f7e3db; box-shadow:inset 0 4px #81243c }
+.sf-tab:active { filter:brightness(.9) }
+.sf-tab[data-sf-ico=home] { --sf-cut:0% 0% }
+.sf-tab[data-sf-ico=search] { --sf-cut:85.714% 80% }
+.sf-tab[data-sf-ico=camera] { --sf-cut:14.286% 80% }
+.sf-tab[data-sf-ico=journal] { --sf-cut:14.286% 0% }
+.sf-tab[data-sf-ico=people] { --sf-cut:42.857% 0% }
+/* まん中の「撮る」：いちばん使う動きなので、大きく */
+.sf-tab.sf-big {
+  flex:0 0 72px; align-self:flex-start; height:72px; margin:-16px 4px 0; border-radius:50%;
+  color:#fffaf0; background:#81243c; border:3px solid #fffaf0; box-shadow:0 2px 0 #613a1733,0 4px 9px #48250426; font-weight:800; gap:0;
+}
+.sf-tab.sf-big::before { width:30px; height:30px }
+.sf-tab.sf-big.on { color:#fffaf0; background:#5e152e; box-shadow:0 0 0 2px #81243c,0 4px 9px #48250426 }
+/* いままでの下のタブは、消さずに、見えない・押せない形で場所だけ残す（入力欄がタブの下にもぐらないように） */
+html.sf-on .scouter-nav, html.sf-on .search-nav, html.sf-on .chat-nav, html.sf-on nav.bottom-nav, html.sf-on div.bottom-nav {
+  visibility:hidden !important; pointer-events:none !important; box-sizing:border-box !important; overflow:hidden !important;
+  height:calc(66px + env(safe-area-inset-bottom,0px)) !important; min-height:0 !important; flex:none !important;
+  padding-top:0 !important; padding-bottom:0 !important; border:0 !important;
+}
+/* 下のタブを持っていなかった画面は、タブの分だけ下を空ける */
+html.sf-pad body { padding-bottom:calc(66px + env(safe-area-inset-bottom,0px)) !important }
+@media print { .sf-tabs { display:none } }

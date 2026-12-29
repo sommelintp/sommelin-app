@@ -2033,6 +2033,13 @@ function switchTab(tab) {
   });
   if (tab === 'gifts') loadGifts();
 }
+// 入口の画面「手帳」から開いた場合は、そのタブを前面に（2026-12-30）
+window.addEventListener('DOMContentLoaded', function () {
+  try {
+    var t = new URLSearchParams(location.search).get('tab');
+    if (['journal', 'stats', 'gifts'].indexOf(t) >= 0) switchTab(t);
+  } catch (e) {}
+});
 
 function filterCat(cat, el) {
   currentCat = cat;
@@ -3016,5 +3023,6 @@ loadCellarsFromServer().then(() => { renderSummary(); renderCellar(); renderStat
   }catch(e){}
 })();
 </script>
+<script src="assets/ui/frame/frame.js?v=20261230b" defer></script>
 </body>
 </html>
