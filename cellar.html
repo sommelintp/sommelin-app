@@ -729,6 +729,7 @@ body {
 <!-- 2026-07-27 セキュリティ監査対応: getAnonAccessToken/authFetch/linkDeviceIfLoggedInの単一ソース -->
 <script src="assets/somm-auth.js"></script>
 <script src="assets/somm-bind.js?v=20261230" defer></script>
+<script src="assets/wine-notice.js?v=20261230" defer></script>
 <script>
 /* ===== 多言語対応（i18n）。scouter.htmlと同方式・somm_lang共有。言語切替UIはホームのマイページ側 ===== */
 const I18N = {
@@ -1552,6 +1553,7 @@ function renderServerBottleCards(){
               <div class="cellar-vintage">${esc(b.vintage||'')}</div>
             </div>
             <div class="cellar-producer">${esc(b.producer||'—')}</div>
+            ${b.catalog_id?`<div><span class="wn-slot" data-wn="${esc(b.catalog_id)}" data-wn-mode="badge" data-wn-lang="${LANG==='en'?'en':'ja'}"></span></div>`:''}
             ${b.region?`<div class="cellar-region">📍 ${esc(b.region)}</div>`:''}
             ${(b.photos&&b.photos.length>1)?`<div class="cellar-region">🏷 ${t('sb_photos_n', { n: b.photos.length })}</div>`:''}
             ${prov ? `<div class="cellar-prov">${esc(prov)}</div>` : ''}
@@ -2310,6 +2312,7 @@ function openServerDetail(id){
         <div style="font-size:13px;color:var(--text-sub);">${esc(b.producer || '')}</div>
       </div>
     </div>
+    ${b.catalog_id?`<div class="detail-section" style="padding-top:0;padding-bottom:0;border:0;"><span class="wn-slot" data-wn="${esc(b.catalog_id)}" data-wn-mode="full" data-wn-lang="${LANG==='en'?'en':'ja'}"></span></div>`:''}
     <div class="detail-section">
       ${row(t('detail_vintage'), esc(b.vintage || '—'))}
       ${b.region ? row(t('detail_region'), esc(b.region)) : ''}
