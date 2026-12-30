@@ -2739,6 +2739,7 @@ const I18N = {
     venue_claim_sub: 'このお店に来店したお客様がスカウターで記録した内容です。取り込むワインを選んでください（公開設定は今のあなたの設定に従います）',
     toast_enter_store_name: '店舗名を入力してください',
     toast_publish_fail: '⚠️ 公開に失敗しました（通信環境をご確認ください）',
+    toast_name_reserved: 'この店舗名は、使えません。別の名前を入れてください',
     toast_published: '🌐 公開しました。ワイン検索に「{name}」として表示されます ✓',
     // 試飲メモ
     tn_title: '📸 試飲会で撮った写真を、良かったワインリストに',
@@ -3305,6 +3306,7 @@ const I18N = {
     venue_claim_sub: 'These were recorded with the scouter by customers who visited your store. Select the wines to import (visibility follows your current settings)',
     toast_enter_store_name: 'Please enter a store name',
     toast_publish_fail: '⚠️ Publishing failed (please check your connection)',
+    toast_name_reserved: 'This store name can\'t be used. Please enter a different name.',
     toast_published: '🌐 Published. Your store appears in wine search as "{name}" ✓',
     tn_title: '📸 Turn tasting event photos into your favorite wines list',
     tn_desc: 'Import wine photos taken with your camera and AI will identify the labels. Add the importer\'s name and they\'ll know your store liked their wine.',
@@ -5615,7 +5617,11 @@ async function publishStock() {
       headers:{ Prefer:'resolution=merge-duplicates' },
       body: JSON.stringify(settingsBody)
     });
-    if (!r.ok) throw 0;
+    if (!r.ok) {
+      let j = null; try { j = await r.json(); } catch (e3) {}
+      if (j && j.message === 'name_reserved') { showToast(t('toast_name_reserved')); return; }   // 使えない名前（データベースの見張り）
+      throw 0;
+    }
     // Instagram（任意）はprofilesへ＝レビュアー一覧にリンク表示される
     const ig = (document.getElementById('stkStoreIg').value || '').trim().replace(/^@/, '').slice(0, 60);
     try { await rwFetch('profiles?id=eq.' + uid, { method:'PATCH', body: JSON.stringify({ instagram: ig || null }) }); } catch (e2) {}

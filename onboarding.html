@@ -788,10 +788,29 @@ function initModalLogic(m) {
 }
 
 /* ===== ACTION HANDLERS ===== */
-function doNickname() {
+// ニックネームを保存する。返り: 'ok' / 'reserved'（使えない名前）/ 'fail'（通信など。前と同じく、先へ進める）
+async function saveNickname(v) {
+  const tok = authToken(); const u = sessionUser();
+  if (!tok || !u) return 'fail';
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/profiles?id=eq.' + u.id, {
+      method: 'PATCH',
+      headers: { 'Content-Type':'application/json', 'apikey':SB_KEY, 'Authorization':'Bearer '+tok, 'Prefer':'return=minimal' },
+      body: JSON.stringify({ display_name: v })
+    });
+    if (r.ok) return 'ok';
+    let j = null; try { j = await r.json(); } catch(e){}
+    return (j && j.message === 'name_reserved') ? 'reserved' : 'fail';
+  } catch(e){ return 'fail'; }
+}
+let nickSaving = false;
+async function doNickname() {
   const v = document.getElementById('nicknameInput')?.value.trim();
-  if (!v) return;
-  patchProfile({ display_name: v });               // 配線: ニックネーム → profiles.display_name
+  if (!v || nickSaving) return;
+  nickSaving = true;
+  const res = await saveNickname(v);               // 配線: ニックネーム → profiles.display_name
+  nickSaving = false;
+  if (res === 'reserved') { showToast('この名前は、使えません。別の名前を入れてください'); return; }
   try { localStorage.setItem('sommelin_nickname', v); } catch(e){}
   completeMission('nickname');
 }
