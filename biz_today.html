@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ui/css/base.css?v=20261230e">
 <link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230e">
-<link rel="stylesheet" href="assets/ui/css/biz.css?v=20261230e">
+<link rel="stylesheet" href="assets/ui/css/biz.css?v=20261230f">
 </head>
 <body data-mode="biz" data-page="today" data-role="staff">
 <div class="bd-main">
@@ -61,6 +61,7 @@
     <section data-state="start" class="bd-card message" hidden>
       <span class="cut case" aria-hidden="true"></span>
       <button class="bd-btn bd-primary bd-wide" id="todayStart" data-min="manager" data-i18n="today.start">いまの在庫の数から始める</button>
+      <p class="next" data-min="manager" data-i18n="today.startHint">ワインリストの在庫を写します。リストは変わりません</p>
       <p id="todayStartStaff" hidden data-i18n="today.startStaff">店長が、初めの数を入れると使えます</p>
     </section>
     <div data-state="ready" class="stack" hidden>
@@ -159,6 +160,6 @@
   </div>
 </div>
 <script src="assets/somm-auth.js?v=20261230e"></script>
-<script src="assets/ui/biz.js?v=20261230e"></script>
+<script src="assets/ui/biz.js?v=20261230f"></script>
 </body>
 </html>

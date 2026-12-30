@@ -47,6 +47,7 @@ html:lang(ja) .message[data-state=gone] .next { max-width:13em }
 html:lang(ja) .message[data-state=empty] .next { max-width:10em }
 html:lang(ja) .message[data-state=nolist] h2 { max-width:10em; margin:auto }
 .message[data-state=none] h2 { font-size:17px }
+.message[data-state=start] .next { max-width:none; white-space:pre-line }
 .bd-sheet-head h2:focus { outline-offset:2px }
 html:lang(en) #bizName { font-size:17px }
 html:lang(en) .totals h2 { padding:0 7px; font-size:15px }
