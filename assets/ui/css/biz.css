@@ -104,6 +104,40 @@ html:lang(en) .w-kana { display:none }
 .sales .bd-btn { flex:1; min-height:56px; padding:8px 3px; font-size:16px }
 .sales .bd-btn::before { width:28px; height:28px }
 .sales [data-act=more] { flex:0 0 56px; font-size:22px; line-height:1 }
+/* ワインの写真（お店が撮った物。無いときは、前からの絵） */
+button.wine-art { min-width:0; min-height:0; padding:0; border:0; border-radius:5px; cursor:default; position:relative }
+button.wine-art[data-can] { cursor:pointer }
+button.wine-art[data-can=add]::after { content:"+"; position:absolute; right:-5px; bottom:-2px; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff; font:700 16px/20px var(--font-body); text-align:center; box-shadow:0 0 0 2px var(--paper) }
+.wine-art.has-photo { width:58px; background:#e9e2d3; overflow:hidden; box-shadow:0 0 0 1px var(--edge),0 2px 5px #1f0c0926 }
+.wine-art img { display:block; width:100%; height:100%; object-fit:cover }
+.wine .w-sold { display:inline-block; margin-top:5px; padding:1px 7px; border-radius:9px; background:#efe6d2; color:var(--dark); font-size:12px; font-weight:700; line-height:1.6 }
+.wine .w-left .w-count { display:block; margin:5px auto 0; min-height:36px; min-width:0; padding:4px 10px; font-size:13px }
+.wide-label .w-left .w-count { display:inline-block; margin:0 0 0 8px; vertical-align:middle }
+#todayStartBar { padding:14px 14px 12px; border-color:#d6b374; background:var(--grain),#fff6e2 }
+#todayStartCount { margin:0 0 10px; color:var(--dark); font-weight:700; line-height:1.6 }
+#photoRecord { margin:0 0 12px; min-height:52px }
+#sheetPhoto { margin-bottom:16px }
+.photo-row { display:flex; gap:12px; align-items:flex-start }
+#sheetPhotoImg { flex:none; width:96px; height:128px; object-fit:cover; border-radius:6px; background:#e9e2d3; box-shadow:0 0 0 1px var(--edge) }
+.photo-acts { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; align-items:flex-start }
+.photo-acts .bd-note { margin:0 }
+/* 写真で記録 */
+.pm-acts { display:flex; gap:9px }
+.pm-acts .bd-btn { flex:1; min-height:52px }
+#pmStatus { margin:12px 0 0; padding:8px 10px; border-radius:6px; background:#efe6d2; color:var(--dark); font-size:14px; font-weight:600; line-height:1.6 }
+#pmList { margin:12px 0 0; padding:0; list-style:none }
+.pm-item { display:flex; gap:10px; padding:10px 0; border-top:1px dashed var(--rule) }
+.pm-item.done { opacity:.55 }
+.pm-thumb { flex:none; width:64px; height:86px; object-fit:cover; border-radius:5px; background:#e9e2d3; box-shadow:0 0 0 1px var(--edge) }
+.pm-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px }
+.pm-read { color:var(--sub); font-size:12px; line-height:1.5; overflow-wrap:anywhere }
+.pm-item.unsure .pm-read::before { content:attr(data-check); display:inline-block; margin-right:6px; padding:0 6px; border-radius:8px; background:#ffebbf; color:#683804; font-weight:700 }
+.pm-row { display:flex; gap:7px; align-items:center }
+.pm-row .pm-kind { flex:1; min-width:0 }
+.pm-row .pm-qty { flex:0 0 64px; margin:0; text-align:center }
+.pm-item .bd-check { min-height:36px; font-size:13px }
+.pm-err { color:var(--ng); font-size:13px; font-weight:700 }
+#pmSave { margin-top:14px }
 #todayMoves li,#orgInvites li { display:flex; align-items:center; gap:10px; padding:11px 0 }
 #todayMoves li+li,#orgMembers li+li,#orgInvites li+li { border-top:1px dashed #c9bba0 }
 #todayMoves li:last-child,#orgInvites li:last-child { padding-bottom:0 }

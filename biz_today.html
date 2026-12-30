@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ui/css/base.css?v=20261230e">
 <link rel="stylesheet" href="assets/ui/css/marks.css?v=20261230e">
-<link rel="stylesheet" href="assets/ui/css/biz.css?v=20261230f">
+<link rel="stylesheet" href="assets/ui/css/biz.css?v=20261230g">
 </head>
 <body data-mode="biz" data-page="today" data-role="staff">
 <div class="bd-main">
@@ -77,13 +77,19 @@
           <template id="lowTpl"><li><b class="w-latin"></b><span class="w-left"></span></li></template>
         </section>
       </section>
+      <section class="bd-card" id="todayStartBar" data-min="manager" hidden>
+        <p id="todayStartCount"></p>
+        <button class="bd-btn bd-primary bd-wide" id="todayStartMore" data-i18n="today.startMore">リストの在庫の数から始める</button>
+        <p class="bd-note" data-i18n="today.startMoreHint">まだ数えていないワインにだけ、リストの在庫の数を入れます。記録のあるワインは、変わりません</p>
+      </section>
       <section>
         <h2 class="ruled" data-ico="rack" data-i18n="today.sales">売れたワインを記録</h2>
+        <button class="bd-btn bd-wide" id="photoRecord" data-ico="camera" aria-haspopup="dialog" hidden data-i18n="today.pm.open">写真で記録</button>
         <ul id="todayWines"></ul>
         <template id="wineTpl"><li class="bd-card wine">
           <div class="wine-top">
-            <span class="wine-art" aria-hidden="true"></span>
-            <div class="label"><h3 class="w-latin"></h3><span class="w-kana"></span><span class="w-meta"></span></div>
+            <button class="wine-art" type="button" data-act="photo"></button>
+            <div class="label"><h3 class="w-latin"></h3><span class="w-kana"></span><span class="w-meta"></span><span class="w-sold" hidden></span></div>
             <span class="w-left" data-left="ok"></span>
           </div>
           <div class="sales">
@@ -125,6 +131,25 @@
   <div class="bd-sheet-box">
     <div class="bd-sheet-head"><h2 id="sheetWineName" tabindex="-1"></h2><button class="bd-sheet-close" id="sheetClose" aria-label="閉じる" data-i18n-aria="biz.close">×</button></div>
     <div class="bd-sheet-body">
+      <section id="sheetPhoto" hidden>
+        <h2 class="ruled" data-ico="camera" data-i18n="today.photo">写真</h2>
+        <div class="photo-row">
+          <img id="sheetPhotoImg" alt="" hidden>
+          <div class="photo-acts">
+            <p class="bd-note" id="sheetPhotoNote"></p>
+            <button class="bd-btn" type="button" id="photoPick" data-ico="camera"></button>
+            <button class="bd-btn bd-quiet bd-small" type="button" id="photoRemove" data-min="manager" data-i18n="today.photoRemove">写真を外す</button>
+          </div>
+        </div>
+        <input type="file" id="photoFile" accept="image/*" hidden>
+      </section>
+      <form id="sheetGlass">
+        <h2 class="ruled" data-ico="glass" data-i18n="today.glassSold">グラスで売った</h2>
+        <div class="quantity">
+          <div class="bd-field"><label class="bd-label" for="glassQty" data-i18n="today.glassQty">売れた杯数</label><input class="bd-input" id="glassQty" type="number" required inputmode="numeric" min="1" max="24" step="1" value="1"></div>
+          <button class="bd-btn bd-primary" type="submit" data-i18n="today.save">記録する</button>
+        </div>
+      </form>
       <form id="sheetIn">
         <h2 class="ruled" data-ico="receive" data-i18n="today.in">入荷</h2>
         <div class="quantity">
@@ -153,13 +178,46 @@
           <div class="bd-field"><label class="bd-label" for="setGlasses" data-i18n="today.pours">1本あたりの杯数</label><input class="bd-input" id="setGlasses" type="number" required inputmode="numeric" min="1" max="20" step="1" value="6"></div>
           <div class="bd-field"><label class="bd-label" for="setCost" data-i18n="today.cost">原価（円）</label><input class="bd-input" id="setCost" type="number" inputmode="numeric" min="0" max="99999999" step="1" value=""></div>
           <label class="bd-check"><input type="checkbox" id="setStaple"><span data-i18n="today.staple">定番</span></label>
+          <label class="bd-check" id="setByGlassBox" hidden><input type="checkbox" id="setByGlass"><span data-i18n="today.byGlass">グラスでも売る</span></label>
         </div>
         <button class="bd-btn bd-primary bd-wide" type="submit" data-i18n="today.saveSettings">設定を保存</button>
       </form>
     </div>
   </div>
 </div>
+<div id="photoSheet" class="bd-sheet" role="dialog" aria-modal="true" aria-labelledby="photoSheetTitle" data-state="sheet" hidden>
+  <div class="bd-sheet-box">
+    <div class="bd-sheet-head"><h2 id="photoSheetTitle" tabindex="-1" data-i18n="today.pm.title">写真で記録</h2><button class="bd-sheet-close" id="photoSheetClose" aria-label="閉じる" data-i18n-aria="biz.close">×</button></div>
+    <div class="bd-sheet-body">
+      <p class="bd-note" data-i18n="today.pm.how">売れたボトルを撮ると、リストの中から当てます。記録する前に、確かめて直せます</p>
+      <div class="pm-acts">
+        <button class="bd-btn bd-primary" type="button" id="pmShoot" data-ico="camera" data-i18n="today.pm.shoot">撮る</button>
+        <button class="bd-btn" type="button" id="pmPick" data-i18n="today.pm.pick">写真を選ぶ</button>
+      </div>
+      <input type="file" id="pmCamera" accept="image/*" capture="environment" hidden>
+      <input type="file" id="pmFiles" accept="image/*" multiple hidden>
+      <p id="pmStatus" role="status" hidden></p>
+      <ul id="pmList"></ul>
+      <template id="pmTpl"><li class="pm-item">
+        <img class="pm-thumb" alt="">
+        <div class="pm-body">
+          <span class="pm-read"></span>
+          <select class="bd-input pm-wine" aria-label="ワイン" data-i18n-aria="today.wine"></select>
+          <div class="pm-row">
+            <select class="bd-input pm-kind" aria-label="売り方" data-i18n-aria="today.pm.kind"><option value="sold_bottle" data-i18n="today.bottle">ボトル</option><option value="sold_glass" data-i18n="today.glass">グラス</option></select>
+            <input class="bd-input pm-qty" type="number" inputmode="numeric" min="1" max="24" step="1" value="1" aria-label="数" data-i18n-aria="today.pm.qty">
+            <button class="bd-btn bd-small bd-quiet pm-drop" type="button" data-i18n="today.pm.drop">外す</button>
+          </div>
+          <label class="bd-check pm-keep" hidden><input type="checkbox"><span data-i18n="today.pm.keep">この写真を、リストの写真にも使う</span></label>
+          <span class="pm-err" role="alert" hidden></span>
+        </div>
+      </li></template>
+      <p class="bd-note" data-i18n="today.pm.ai">写真は、ワインを当てるために AI に送ります。保存はしません（「リストの写真にも使う」を選んだ物だけ、お店の写真として残ります）</p>
+      <button class="bd-btn bd-primary bd-wide" type="button" id="pmSave" disabled></button>
+    </div>
+  </div>
+</div>
 <script src="assets/somm-auth.js?v=20261230e"></script>
-<script src="assets/ui/biz.js?v=20261230f"></script>
+<script src="assets/ui/biz.js?v=20261230g"></script>
 </body>
 </html>

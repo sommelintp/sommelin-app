@@ -123,7 +123,7 @@
           "today.and": "と",
           "today.uncounted": "まだ数えていません",
           "today.off": "数が合っていません。数え直してください",
-          "today.recorded": "{wine} {kind}1{unit} を記録しました",
+          "today.recorded": "{wine} {kind}{n}{unit} を記録しました",
           "today.undone": "記録を取り消しました",
           "today.saved": "保存しました",
           "today.actions": "{wine}のその他の操作",
@@ -146,6 +146,50 @@
           "today.started": "{n}銘柄を、いまの在庫の数から始めました",
           "today.startNone": "ワインリストに、在庫の数が入っていません。ワインごとの「…」から「数え直し」で入れてください",
           "today.reportNone": "この7日間の記録は、まだありません",
+          "today.startMore": "リストの在庫の数から始める",
+          "today.startMoreHint": "まだ数えていないワインにだけ、リストの在庫の数を入れます。記録のあるワインは、変わりません",
+          "today.startLeft": "リストに在庫の数が入っていて、まだ数え始めていないワインが、{n}銘柄あります",
+          "today.countBtn": "数を入れる",
+          "today.soldToday": "今日 {parts}",
+          "today.soldSep": "・",
+          "today.photo": "写真",
+          "today.photoNone": "まだ写真がありません",
+          "today.photoStaff": "写真の差しかえは、店長からです",
+          "today.photoAdd": "写真を付ける",
+          "today.photoChange": "写真を差しかえる",
+          "today.photoRemove": "写真を外す",
+          "today.photoRemoveSure": "もう一度押すと、外します",
+          "today.photoSaved": "写真を付けました",
+          "today.photoRemoved": "写真を外しました",
+          "today.photoBad": "この写真は、読めませんでした。別の写真でお試しください",
+          "today.photoAria": "{wine}の写真",
+          "today.photoAddAria": "{wine}に写真を付ける",
+          "today.glassSold": "グラスで売った",
+          "today.glassQty": "売れた杯数",
+          "today.byGlass": "グラスでも売る",
+          "today.notReady": "この機能は、まだ用意中です",
+          "today.pm.open": "写真で記録",
+          "today.pm.title": "写真で記録",
+          "today.pm.how": "売れたボトルを撮ると、リストの中から当てます。記録する前に、確かめて直せます",
+          "today.pm.shoot": "撮る",
+          "today.pm.pick": "写真を選ぶ",
+          "today.pm.kind": "売り方",
+          "today.pm.qty": "数",
+          "today.pm.drop": "外す",
+          "today.pm.keep": "この写真を、リストの写真にも使う",
+          "today.pm.ai": "写真は、ワインを当てるために AI に送ります。保存はしません（「リストの写真にも使う」を選んだ物だけ、お店の写真として残ります）",
+          "today.pm.none": "— 当てはまらない —",
+          "today.pm.check": "確かめて",
+          "today.pm.reading": "写真を読んでいます…（{i} / {n}）",
+          "today.pm.noLabel": "ラベルを読めませんでした。ワインを手で選んでください",
+          "today.pm.aiDown": "写真から読み取れませんでした。ワインを手で選んでください",
+          "today.pm.tooMany": "今日は、写真で記録できる枚数をこえました。ワインを手で選んでください",
+          "today.pm.save": "{n}件を記録する",
+          "today.pm.saveNone": "ワインを選ぶと、記録できます",
+          "today.pm.saving": "記録しています…（{i} / {n}）",
+          "today.pm.saved": "{n}件を記録しました",
+          "today.pm.partly": "{n}件を記録しました。{m}件は、記録できませんでした",
+          "today.pm.failedOne": "記録できませんでした",
           "org.until": "{date}まで",
           "org.renameAsk": "確認済みの事業者の名前を変えると、確認がやり直しになります。変えますか",
           "org.renamed": "名前を変えました",
@@ -153,6 +197,7 @@
         "org.listOwner": "お店のワインリストの持ち主は、外せません・抜けられません",
           "org.roleRequired": "お店・酒屋・輸入元として登録が済んだ方だけ、作れます。種類を確かめてください",
           "org.badName": "名前は、1〜80字で入れてください",
+          "org.nameReserved": "この名前は、使えません。別の名前を入れてください",
           "org.tooMany": "作れる事業者の数の上限です",
           "org.tooManyInvites": "招きは10本までです。使っていない招きを取り消してください",
           "org.loginNext": "ログインのあと、もう一度、招きのリンクを開いてください",
@@ -273,7 +318,7 @@
           "today.and": "+",
           "today.uncounted": "Not counted yet",
           "today.off": "Stock doesn’t match. Please recount.",
-          "today.recorded": "Recorded 1 {kind} of {wine}.",
+          "today.recorded": "Recorded: {wine} — {kind} × {n}",
           "today.undone": "Record undone.",
           "today.saved": "Saved.",
           "today.actions": "More actions for {wine}",
@@ -296,6 +341,50 @@
           "today.started": "Started {n} wines from your current stock counts.",
           "today.startNone": "Your wine list has no stock counts. Use “…” then Recount on each wine to enter them.",
           "today.reportNone": "No sales in the last 7 days.",
+          "today.startMore": "Start from wine list stock",
+          "today.startMoreHint": "Copies the stock count from your wine list for wines not counted yet. Wines with records stay as they are.",
+          "today.startLeft": "{n} wines have a stock count on your list but haven’t been started yet",
+          "today.countBtn": "Enter count",
+          "today.soldToday": "Today: {parts}",
+          "today.soldSep": ", ",
+          "today.photo": "Photo",
+          "today.photoNone": "No photo yet.",
+          "today.photoStaff": "Only a manager can replace the photo.",
+          "today.photoAdd": "Add a photo",
+          "today.photoChange": "Replace photo",
+          "today.photoRemove": "Remove photo",
+          "today.photoRemoveSure": "Tap again to remove",
+          "today.photoSaved": "Photo added.",
+          "today.photoRemoved": "Photo removed.",
+          "today.photoBad": "Couldn’t read this photo. Please try another one.",
+          "today.photoAria": "Photo of {wine}",
+          "today.photoAddAria": "Add a photo of {wine}",
+          "today.glassSold": "Sold by the glass",
+          "today.glassQty": "Glasses sold",
+          "today.byGlass": "Also sold by the glass",
+          "today.notReady": "This feature isn’t ready yet.",
+          "today.pm.open": "Record from photos",
+          "today.pm.title": "Record from photos",
+          "today.pm.how": "Take photos of the bottles you sold and we’ll match them to your list. You can check and correct before recording.",
+          "today.pm.shoot": "Take photo",
+          "today.pm.pick": "Choose photos",
+          "today.pm.kind": "Sold as",
+          "today.pm.qty": "Quantity",
+          "today.pm.drop": "Remove",
+          "today.pm.keep": "Also use this as the wine’s photo",
+          "today.pm.ai": "Photos are sent to an AI service to match the wine. They aren’t stored, except the ones you choose to use as the wine’s photo.",
+          "today.pm.none": "— No match —",
+          "today.pm.check": "Check",
+          "today.pm.reading": "Reading photos… ({i} / {n})",
+          "today.pm.noLabel": "Couldn’t read a label. Please choose the wine yourself.",
+          "today.pm.aiDown": "Couldn’t read this photo. Please choose the wine yourself.",
+          "today.pm.tooMany": "You’ve reached today’s photo limit. Please choose the wine yourself.",
+          "today.pm.save": "Record {n}",
+          "today.pm.saveNone": "Choose a wine to record",
+          "today.pm.saving": "Recording… ({i} / {n})",
+          "today.pm.saved": "Recorded {n}.",
+          "today.pm.partly": "Recorded {n}. {m} couldn’t be recorded.",
+          "today.pm.failedOne": "Couldn’t record this one.",
           "org.until": "Until {date}",
           "org.renameAsk": "Renaming a verified business resets its verification. Rename it?",
           "org.renamed": "Name changed.",
@@ -303,6 +392,7 @@
         "org.listOwner": "The owner of the shop’s wine list can’t be removed or leave.",
           "org.roleRequired": "Only registered restaurants, wine shops and importers can create a business. Check the business type.",
           "org.badName": "Enter a name of 1–80 characters.",
+          "org.nameReserved": "This name can’t be used. Please enter a different one.",
           "org.tooMany": "You’ve reached the limit for businesses.",
           "org.tooManyInvites": "You can have up to 10 open invitations. Cancel one you no longer need.",
           "org.loginNext": "After logging in, open the invitation link again.",
@@ -367,7 +457,7 @@
   }
 
   // ── 受け口を呼ぶ。だれの呼び出しかは、ログインの証明だけで伝える（番号・役は、送らない）──
-  async function call(method, path, body, anonOk) {
+  async function call(method, path, body, anonOk, waitMs) {
     let token = null;
     try {
       token = window.getAccountAccessToken ? await window.getAccountAccessToken() : null;
@@ -375,7 +465,7 @@
     } catch (e) { token = null; }
     if (!token) return { status: 401, body: { error: 'login_required' } };
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = setTimeout(() => { if (ctl) ctl.abort(); }, 15000);
+    const timer = setTimeout(() => { if (ctl) ctl.abort(); }, waitMs || 15000);
     try {
       const opts = { method: method, cache: 'no-store', headers: { Authorization: 'Bearer ' + token } };
       if (ctl) opts.signal = ctl.signal;
@@ -445,6 +535,38 @@
     } catch (e) { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12); }
   }
 
+  // 写真を、送れる大きさの JPEG にする（長い辺 1280px まで。向きは、写真のとおり）。読めない写真は null
+  async function shrink(file) {
+    let src = null, url = null;
+    try {
+      if (window.createImageBitmap) {
+        try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { src = null; }
+      }
+      if (!src) {
+        url = URL.createObjectURL(file);
+        src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+      }
+      const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+      if (!w || !h) return null;
+      const k = Math.min(1, 1280 / Math.max(w, h));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * k));
+      c.height = Math.max(1, Math.round(h * k));
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(src, 0, 0, c.width, c.height);
+      for (const q of [0.82, 0.7, 0.55]) {
+        const out = c.toDataURL('image/jpeg', q);
+        if (out.indexOf('data:image/jpeg;base64,') === 0 && out.length < 1150000) return out;
+      }
+      return null;
+    } catch (e) { return null; } finally {
+      if (url) URL.revokeObjectURL(url);
+      if (src && src.close) src.close();
+    }
+  }
+
   // ════ お店の「今日」 ════
   function today() {
     const tz = -new Date().getTimezoneOffset();   // 端末の「今日」の区切り（日本は 540）
@@ -454,7 +576,19 @@
     const SOLD = { sold_bottle: 'bottle', sold_glass: 'glass' };
     let org = null, base = '', wines = [], moves = [], totals = { bottle: 0, glass: 0 }, stopped = false;
     let loadedAt = 0, busy = false, refreshTimer = null, toastTimer = null;
+    let can = { glassSetting: false, photo: false, photoMatch: false };   // いま使える物（サーバーが返す）
     const skipKey = () => 'somm_biz_start_skip:' + (org ? org.id : '');
+    // 写真の住所は、読み直すたびに変わる（期限つき）。同じ写真は、前の住所のまま使う（絵が、ちらつかないように）
+    const photoSeen = new Map();
+    function photoOf(w) {
+      if (!w || !w.photo) { if (w) photoSeen.delete(w.id); return null; }
+      const key = String(w.photo).split('?')[0];
+      const had = photoSeen.get(w.id);
+      if (had && had.key === key && Date.now() - had.at < 45 * 60000) return had.url;
+      photoSeen.set(w.id, { key: key, url: w.photo, at: Date.now() });
+      return w.photo;
+    }
+    const showsGlass = (w) => (w.glass === undefined ? w.priceGlass != null : !!w.glass);
 
     const unit = (kind) => t(kind === 'sold_glass' ? 'today.gls' : 'today.btl');
     function remaining(w) {
@@ -470,7 +604,7 @@
       label.textContent = t('today.remaining');
       f.append(label);
       count(w.bottles, t('today.btl'));
-      if (w.priceGlass != null || w.openGlasses > 0) { f.append(t('today.and')); count(w.openGlasses, t('today.gls')); }
+      if (showsGlass(w) || w.openGlasses > 0) { f.append(t('today.and')); count(w.openGlasses, t('today.gls')); }
       return f;
     }
     function fill(li, w) {
@@ -491,10 +625,51 @@
         rest.textContent = s.slice(2);
         left.append(s.slice(0, 2), rest);
       } else left.textContent = t('today.' + status);
+      // 数が無い・合っていないワインは、店長なら、ここから数を入れられる
+      if (status !== 'ok' && boss() && !stopped) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bd-btn bd-small w-count';
+        b.dataset.act = 'count';
+        b.textContent = t('today.countBtn');
+        left.append(b);
+      }
       li.classList.toggle('wide-label', Array.from(String(w.name || '')).length > 32 || status === 'off');
       li.classList.toggle('low', !!w.low);
+      // 写真（お店が撮った物）。無いときは、前からの絵
+      const art = $('.wine-art', li);
+      if (art) {
+        const url = photoOf(w);
+        let img = $('img', art);
+        if (url) {
+          if (!img) {
+            img = document.createElement('img');
+            img.alt = '';
+            img.decoding = 'async';
+            img.onerror = () => { art.classList.remove('has-photo'); img.remove(); };
+            art.append(img);
+          }
+          if (img.getAttribute('src') !== url) img.src = url;
+        } else if (img) img.remove();
+        art.classList.toggle('has-photo', !!url);
+        const canAdd = can.photo && !stopped && !url;
+        if (url) art.dataset.can = 'view'; else if (canAdd) art.dataset.can = 'add'; else delete art.dataset.can;
+        art.disabled = !url && !canAdd;
+        if (art.disabled) { art.setAttribute('aria-hidden', 'true'); art.removeAttribute('aria-label'); }
+        else { art.removeAttribute('aria-hidden'); art.setAttribute('aria-label', t(url ? 'today.photoAria' : 'today.photoAddAria', { wine: w.name })); }
+      }
+      // 今日、このワインが、いくつ売れたか
+      const soldEl = $('.w-sold', li);
+      if (soldEl) {
+        const sb = w.soldToday ? Number(w.soldToday.bottle) || 0 : 0, sg = w.soldToday ? Number(w.soldToday.glass) || 0 : 0;
+        const parts = [];
+        if (sb) parts.push(sb + t('today.btl'));
+        if (sg) parts.push(sg + t('today.gls'));
+        soldEl.hidden = !parts.length;
+        soldEl.textContent = parts.length ? t('today.soldToday', { parts: parts.join(t('today.soldSep')) }) : '';
+      }
       const glass = $('[data-act=glass]', li);
-      if (glass) glass.hidden = w.priceGlass == null;
+      if (glass) glass.hidden = !showsGlass(w);
       const more = $('[data-act=more]', li);
       if (more) more.setAttribute('aria-label', t('today.actions', { wine: w.name }));
       if (stopped) all('.sales', li).forEach((el) => el.remove());
@@ -635,7 +810,7 @@
         const row = { id: mv.id, at: mv.at, kind: kind, wineId: w.id, name: w.name, qty: mv.qty, mine: true, canUndo: kind !== 'adjust', by: null };
         moves.unshift(row);
         drawMoves();
-        if (sold) notify(t('today.recorded', { wine: w.name, kind: t('today.kind.' + kind).toLowerCase(), unit: lang === 'en' ? '' : unit(kind) }), () => undo(row));
+        if (sold) notify(t('today.recorded', { wine: w.name, kind: t('today.kind.' + kind).toLowerCase(), n: Number(mv.qty) || 1, unit: lang === 'en' ? '' : unit(kind) }), () => undo(row));
         else notify(t('today.saved'));
         refreshSoon();
         return true;
@@ -657,9 +832,65 @@
       } finally { busy = false; }
     }
     const intOf = (el) => { const n = Number(el.value); return el.value !== '' && Number.isInteger(n) ? n : null; };
-    function edit(w, trigger) {
+    // ── ワインの写真（お店が撮った物）──
+    function photoFailed(r) {
+      const e = r.body.error;
+      if (r.status === 413 || (r.status === 400 && e === 'bad_photo')) notify(t('today.photoBad'));
+      else if (r.status === 403 && e === 'photo_locked') { notify(t('today.photoStaff')); load(true); }
+      else if (r.status === 503) notify(t('today.notReady'));
+      else failed(r);
+    }
+    async function savePhoto(w, file) {
+      if (busy || stopped) return false;
+      busy = true;
+      try {
+        const image = await shrink(file);
+        if (!image) { notify(t('today.photoBad')); return false; }
+        const r = await call('PUT', base + '/wines/' + encodeURIComponent(w.id) + '/photo?tz=' + tz, { image: image }, false, 30000);
+        if (r.status !== 200 || !r.body.wine) { photoFailed(r); return false; }
+        putWine(r.body.wine);
+        notify(t('today.photoSaved'));
+        return true;
+      } finally { busy = false; }
+    }
+    async function removePhoto(w) {
+      if (busy || stopped) return;
+      busy = true;
+      try {
+        const r = await call('DELETE', base + '/wines/' + encodeURIComponent(w.id) + '/photo?tz=' + tz);
+        if (r.status !== 200 || !r.body.wine) { photoFailed(r); return; }
+        putWine(r.body.wine);
+        notify(t('today.photoRemoved'));
+      } finally { busy = false; }
+    }
+    let photoFor = null;
+    function pickPhoto(w) {
+      const f = $('#photoFile');
+      if (!f || stopped) return;
+      photoFor = w;
+      f.value = '';
+      f.click();
+    }
+    if ($('#photoFile')) $('#photoFile').onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      const w = photoFor;
+      photoFor = null;
+      if (file && w) savePhoto(w, file);
+    };
+    function edit(w, trigger, focusOn) {
       dismiss();
       set('#sheetWineName', w.name);
+      const url = photoOf(w);
+      const pBox = $('#sheetPhoto'), pImg = $('#sheetPhotoImg'), pick = $('#photoPick'), pRemove = $('#photoRemove');
+      pBox.hidden = !(can.photo || url);
+      pImg.hidden = !url;
+      if (url) pImg.src = url; else pImg.removeAttribute('src');
+      set('#sheetPhotoNote', !url ? t('today.photoNone') : (!boss() && can.photo ? t('today.photoStaff') : ''));
+      $('#sheetPhotoNote').hidden = !$('#sheetPhotoNote').textContent;
+      pick.textContent = t(url ? 'today.photoChange' : 'today.photoAdd');
+      pick.hidden = !can.photo || stopped || (!!url && !boss());
+      if (pRemove) { pRemove.hidden = !url || !can.photo || stopped; pRemove.textContent = t('today.photoRemove'); delete pRemove.dataset.sure; }
+      $('#glassQty').value = 1;
       $('#inQty').value = 1;
       $('#wasteQty').value = 1;
       if ($('#sheetCount')) $('#countQty').value = '';
@@ -668,17 +899,30 @@
         $('#setReorder').value = w.reorderPoint == null ? '' : w.reorderPoint;
         $('#setStaple').checked = !!w.staple;
         $('#setCost').value = w.cost == null ? '' : w.cost;
+        $('#setByGlassBox').hidden = !can.glassSetting;
+        $('#setByGlass').checked = !!w.byGlass;
       }
       const close = openSheet(sheet, trigger, $('#sheetWineName'));
       $('#sheetClose').onclick = close;
+      const jump = focusOn === 'count' ? $('#countQty') : null;
+      if (jump) { jump.scrollIntoView({ block: 'center' }); jump.focus({ preventScroll: true }); }
+      pick.onclick = () => { pickPhoto(w); close(); };
+      if (pRemove) pRemove.onclick = () => {
+        // 1回目は、聞くだけ。もう一度押すと、外す
+        if (!pRemove.dataset.sure) { pRemove.dataset.sure = '1'; pRemove.textContent = t('today.photoRemoveSure'); return; }
+        close();
+        removePhoto(w);
+      };
       sheet.onsubmit = async (e) => {
         e.preventDefault();
         const id = e.target.id;
-        if (id === 'sheetIn') { const q = intOf($('#inQty')); close(); if (q !== null) await record(w, 'in', { qty: q }); }
+        if (id === 'sheetGlass') { const q = intOf($('#glassQty')); close(); if (q !== null) await record(w, 'sold_glass', { qty: q }); }
+        else if (id === 'sheetIn') { const q = intOf($('#inQty')); close(); if (q !== null) await record(w, 'in', { qty: q }); }
         else if (id === 'sheetWaste') { const q = intOf($('#wasteQty')); close(); if (q !== null) await record(w, 'waste', { qty: q }); }
         else if (id === 'sheetCount') { const q = intOf($('#countQty')); close(); if (q !== null) await record(w, 'adjust', { count: q }); }
         else if (id === 'sheetSettings') {
           const body = { reorderPoint: intOf($('#setReorder')), glassesPerBottle: intOf($('#setGlasses')), costJpy: intOf($('#setCost')), staple: $('#setStaple').checked };
+          if (can.glassSetting) body.byGlass = $('#setByGlass').checked;
           close();
           if (busy || body.glassesPerBottle === null) return;
           busy = true;
@@ -692,6 +936,149 @@
       };
     }
 
+    // ── 写真で記録：売れたボトルの写真から、リストの中のワインを当てる。記録するのは、人が見て直したあと ──
+    const pm = { items: [], queue: [], reading: false, saving: false, total: 0, at: 0, note: '' };
+    const pmSheet = $('#photoSheet');
+    let pmClose = () => {};
+    function pmSay(text) { const el = $('#pmStatus'); el.textContent = text || ''; el.hidden = !text; }
+    function pmCount() {
+      const n = pm.items.filter((it) => !it.done && it.sel.value).length;
+      const button = $('#pmSave');
+      button.disabled = pm.reading || pm.saving || !n;
+      button.textContent = n ? t('today.pm.save', { n: n }) : t('today.pm.saveNone');
+    }
+    function pmKeep(it) {
+      const w = wines.find((x) => x.id === it.sel.value);
+      const ok = !!w && can.photo && it.single && (!w.photo || boss());
+      it.keepBox.hidden = !ok;
+      if (!ok) it.keep.checked = false;
+      else if (!it.touched) it.keep.checked = !w.photo;
+    }
+    function pmAdd(image, b, single) {
+      const li = clone('#pmTpl');
+      const it = { li: li, image: image, sel: $('.pm-wine', li), kind: $('.pm-kind', li), qty: $('.pm-qty', li), keepBox: $('.pm-keep', li), keep: $('.pm-keep input', li), err: $('.pm-err', li), key: newKey(), single: !!single, done: false, touched: false };
+      $('.pm-thumb', li).src = image;
+      const read = $('.pm-read', li);
+      read.textContent = b && b.read ? b.read : '';
+      read.dataset.check = t('today.pm.check');
+      const hit = b && wines.some((w) => w.id === b.wineId) ? b.wineId : '';
+      li.classList.toggle('unsure', !!hit && !b.sure);
+      const none = document.createElement('option');
+      none.value = '';
+      none.textContent = t('today.pm.none');
+      it.sel.append(none);
+      wines.forEach((w) => {
+        const o = document.createElement('option');
+        o.value = w.id;
+        o.textContent = [w.name, w.producer, w.vintage].filter(Boolean).join(' / ');
+        it.sel.append(o);
+      });
+      it.sel.value = hit;
+      it.sel.onchange = () => { li.classList.remove('unsure'); pmKeep(it); pmCount(); };
+      it.keep.onchange = () => { it.touched = true; };
+      $('.pm-drop', li).onclick = () => { pm.items = pm.items.filter((x) => x !== it); li.remove(); pmCount(); };
+      pmKeep(it);
+      pm.items.push(it);
+      $('#pmList').append(li);
+    }
+    async function pmPump() {
+      if (pm.reading) return;
+      pm.reading = true;
+      pmCount();
+      while (pm.queue.length && !pmSheet.hidden) {
+        const file = pm.queue.shift();
+        pm.at += 1;
+        pmSay(t('today.pm.reading', { i: pm.at, n: pm.total }));
+        const image = await shrink(file);
+        if (!image) { pm.note = t('today.photoBad'); continue; }
+        const r = await call('POST', base + '/photo-match', { image: image }, false, 50000);
+        if (pmSheet.hidden) break;
+        if (needLogin(r)) { pmClose(); show('login'); break; }
+        if (r.status === 200 && Array.isArray(r.body.bottles)) {
+          const bs = r.body.bottles;
+          if (!bs.length) { pmAdd(image, null, true); pm.note = t('today.pm.noLabel'); }
+          else { bs.forEach((b) => pmAdd(image, b, bs.length === 1)); pm.note = ''; }
+        } else if (r.status === 413 || (r.status === 400 && r.body.error === 'bad_photo')) pm.note = t('today.photoBad');
+        else {
+          pmAdd(image, null, true);
+          pm.note = r.status === 429 ? t(r.body.error === 'too_many_photos' ? 'today.pm.tooMany' : 'biz.busy') : stoppedOrg(r) ? t('biz.suspended') : t('today.pm.aiDown');
+        }
+        pmCount();
+      }
+      pm.queue.length = 0;
+      pm.reading = false;
+      pm.total = 0;
+      pm.at = 0;
+      pmSay(pm.note);
+      pmCount();
+    }
+    function pmTake(files) {
+      const list = Array.from(files || []).slice(0, 20);   // 1回に、20枚まで
+      if (!list.length || pm.saving) return;
+      pm.queue.push(...list);
+      pm.total += list.length;
+      pm.note = '';
+      pmPump();
+    }
+    async function pmSaveAll() {
+      if (pm.saving || pm.reading || stopped) return;
+      const todo = pm.items.filter((it) => !it.done && it.sel.value);
+      if (!todo.length) return;
+      pm.saving = true;
+      pmCount();
+      let ok = 0, ng = 0, i = 0;
+      for (const it of todo) {
+        i += 1;
+        pmSay(t('today.pm.saving', { i: i, n: todo.length }));
+        const w = wines.find((x) => x.id === it.sel.value);
+        const q = intOf(it.qty);
+        let why = null;
+        if (!w || q === null || q < 1 || q > 24) why = t('today.pm.failedOne');
+        else {
+          // 鍵は、行ごとに1つ。もう一度押しても、同じ記録が2つにならない
+          const r = await call('POST', base + '/moves?tz=' + tz, { wineId: w.id, kind: it.kind.value, qty: q, clientKey: it.key });
+          if (needLogin(r)) { pm.saving = false; pmClose(); show('login'); return; }
+          if (r.status !== 200 || !r.body.move) why = r.status === 404 ? t('today.gone') : sorry(r);
+          else if (it.keep.checked && !it.keepBox.hidden) {
+            // 写真は、付かなくても、記録は成功のまま
+            await call('PUT', base + '/wines/' + encodeURIComponent(w.id) + '/photo?tz=' + tz, { image: it.image }, false, 30000);
+          }
+        }
+        if (why) { ng += 1; it.err.textContent = why; it.err.hidden = false; continue; }
+        ok += 1;
+        it.done = true;
+        it.err.hidden = true;
+        it.li.classList.add('done');
+        all('select, input, button', it.li).forEach((el) => { el.disabled = true; });
+      }
+      pm.saving = false;
+      await load(true);
+      if (!ng) { pmClose(); notify(t('today.pm.saved', { n: ok })); }
+      else { pmSay(t('today.pm.partly', { n: ok, m: ng })); pmCount(); }
+    }
+    function pmOpen(trigger) {
+      if (stopped || !can.photoMatch) return;
+      dismiss();
+      pm.items = [];
+      pm.queue.length = 0;
+      pm.total = 0;
+      pm.at = 0;
+      pm.note = '';
+      $('#pmList').textContent = '';
+      pmSay('');
+      pmCount();
+      pmClose = openSheet(pmSheet, trigger, $('#photoSheetTitle'));
+      $('#photoSheetClose').onclick = pmClose;
+    }
+    if (pmSheet) {
+      $('#photoRecord').onclick = (e) => pmOpen(e.currentTarget);
+      $('#pmShoot').onclick = () => { const f = $('#pmCamera'); f.value = ''; f.click(); };
+      $('#pmPick').onclick = () => { const f = $('#pmFiles'); f.value = ''; f.click(); };
+      $('#pmCamera').onchange = (e) => pmTake(e.target.files);
+      $('#pmFiles').onchange = (e) => pmTake(e.target.files);
+      $('#pmSave').onclick = pmSaveAll;
+    }
+
     function draw(d) {
       org = d.org;
       base = '/api/v1/orgs/' + encodeURIComponent(org.id);
@@ -702,6 +1089,7 @@
       wines = d.wines;
       moves = (Array.isArray(d.moves) ? d.moves : []).filter((m) => !m.isUndo && !m.undone);   // 取り消した行と、その取り消しは、出さない
       totals = { bottle: Number(d.totals && d.totals.bottle) || 0, glass: Number(d.totals && d.totals.glass) || 0 };
+      can = Object.assign({ glassSetting: false, photo: false, photoMatch: false }, d.can && typeof d.can === 'object' ? d.can : {});
       if (!d.hasList) return show('nolist', stopped);
       if (!wines.length) return show('empty', stopped);
       drawTotals();
@@ -710,11 +1098,22 @@
       let skip = false;
       try { skip = sessionStorage.getItem(skipKey()) === '1'; } catch (e) {}
       const fresh = !wines.some((w) => w.counted) && !moves.length;
-      if (fresh && !stopped && !(boss() && skip)) {
+      // リストの在庫の数から始められるワインの数（古いサーバーは返さない＝分からないときは、前と同じに出す）
+      const startable = typeof d.startable === 'number' ? d.startable : null;
+      if (fresh && !stopped && !(boss() && (skip || startable === 0))) {
         const staffNote = $('#todayStartStaff');
         if (staffNote) staffNote.hidden = boss();
         return show('start', stopped);
       }
+      // 記録が1つでもあると、初めの札は出ない。数えていないワインが残っている間は、ここから始められる（店長から）
+      const bar = $('#todayStartBar');
+      if (bar) {
+        const left = startable === null ? wines.filter((w) => !w.counted).length : startable;
+        bar.hidden = !left || stopped || skip;
+        set('#todayStartCount', t('today.startLeft', { n: left }));
+      }
+      const byPhoto = $('#photoRecord');
+      if (byPhoto) byPhoto.hidden = !can.photoMatch || stopped;
       show('ready', stopped);
     }
     async function load(quiet) {
@@ -746,6 +1145,8 @@
       const w = wines.find((x) => x.id === button.closest('li').dataset.id);
       if (!w) return;
       if (button.dataset.act === 'more') edit(w, button);
+      else if (button.dataset.act === 'count') edit(w, button, 'count');
+      else if (button.dataset.act === 'photo') { if (w.photo || !can.photo) edit(w, button); else pickPhoto(w); }
       else if (button.dataset.act === 'bottle') record(w, 'sold_bottle');
       else if (button.dataset.act === 'glass') record(w, 'sold_glass');
     };
@@ -757,7 +1158,7 @@
     };
     // 数え始める（店長から）。前からのワインリストの「在庫」の数を、初めの数にする
     document.addEventListener('click', async (e) => {
-      const button = e.target.closest('#todayStart');
+      const button = e.target.closest('#todayStart, #todayStartMore');
       if (!button || busy) return;
       busy = true;
       button.disabled = true;
@@ -773,7 +1174,7 @@
     });
     // 画面に戻ってきたとき、1分より古ければ、読み直す
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && loadedAt && Date.now() - loadedAt > 60000 && sheet.hidden) load(true);
+      if (!document.hidden && loadedAt && Date.now() - loadedAt > 60000 && sheet.hidden && (!pmSheet || pmSheet.hidden)) load(true);
     });
     load(false);
   }
@@ -800,6 +1201,7 @@
       else if (r.status === 409 && e === 'list_owner') note(t('org.listOwner'));
       else if (r.status === 409 && e === 'too_many_invites') note(t('org.tooManyInvites'));
       else if (r.status === 400 && e === 'bad_name') note(t('org.badName'));
+      else if (r.status === 400 && e === 'name_reserved') note(t('org.nameReserved'));
       else note(sorry(r));
     }
     function confirmAction(trigger, message, label, danger, run) {
@@ -1012,6 +1414,7 @@
         const err = r.body.error;
         if (r.status === 403 && err === 'role_required') say(t('org.roleRequired'));
         else if (r.status === 400 && err === 'bad_name') say(t('org.badName'));
+        else if (r.status === 400 && err === 'name_reserved') say(t('org.nameReserved'));
         else if (r.status === 409 && err === 'too_many') say(t('org.tooMany'));
         else say(sorry(r));
         return null;
